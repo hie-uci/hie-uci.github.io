@@ -86,10 +86,19 @@ interface Member {
 const phdStudents: Member[] = [
   { name: 'Mahdi Alesheikh', scholar: 'https://scholar.google.com/citations?user=gA_Bu2YAAAAJ', initials: 'MA', image: '/images/members/phd-alesheikh.png', focus: 'Analog/RF circuits', bio: 'BSc in Electronics from Sharif University of Technology, Tehran, Iran. BSc thesis on IoT circuits under Prof. Safarian. MSc in ECE from University of Alberta, with master\'s work on RFIC and microwave circuits under Prof. Karumudi and Hossain. Currently pursuing PhD at UCI.' },
   { name: 'Yilun (Allen) Huang', scholar: 'https://scholar.google.com/citations?user=Fpr6OqsAAAAJ', initials: 'YH', image: '/images/members/phd-allen-huang.png', focus: 'Analog, RF, and mm-wave circuits, AI-driven IC design', bio: 'received the B.S. from Iowa State (2022) and M.S. from UCLA (2024). Currently a Ph.D. student at UCI, his research focuses on analog, RF, and mm-wave IC design, and AI-driven optimization for circuits and radar systems.' },
-  { name: 'Zhengyang (Mark) Zhang', scholar: 'https://scholar.google.com/citations?user=L1xO0-0AAAAJ', initials: 'ZZ', image: '/images/members/phd-mark-zhang.png', focus: 'Radar, Analog/mixed-signal/RF circuits', bio: 'BSEE (2024) from SUSTech, Shenzhen, China, with work on integrated power management for wireline transceivers. MSEE (2026) from UCI. Currently pursuing PhD at UCI. Current research focuses on radar systems.' },
   { name: 'Mohammadamin (Amin) Montazar', initials: 'AM', image: '/images/members/phd-montazar.png', focus: 'mm-wave and terahertz integrated circuits', bio: 'B.S. and M.S. in Electrical Engineering from UC Davis (2020, 2022). Under Prof. Omeed Momeni, designed LC VCO in C-band with thesis on low power, low phase noise VCO for PLL applications. Senior RF Design Engineer for two years specializing in military communication systems VHF to C-Band.' },
   { name: 'Yuncheng Tu', initials: 'YT', image: '/images/members/phd-yuncheng-tu.png', focus: 'Analog, RF, and mm-wave circuits', bio: 'B.S. in Electrical Engineering from Southern University of Science and Technology, Shenzhen, China (2025). Currently pursuing Ph.D. at UCI.' },
+  { name: 'Zhengyang (Mark) Zhang', scholar: 'https://scholar.google.com/citations?user=L1xO0-0AAAAJ', initials: 'ZZ', image: '/images/members/phd-mark-zhang.png', focus: 'Radar, Analog/mixed-signal/RF circuits', bio: 'BSEE (2024) from SUSTech, Shenzhen, China, with work on integrated power management for wireline transceivers. MSEE (2026) from UCI. Currently pursuing PhD at UCI. Current research focuses on radar systems.' },
 ];
+
+/**
+ * PhD cards wrap in centred rows so a short last row sits in the middle instead of hanging left.
+ * Four students lay out 2 x 2 (a 3 + 1 split looks lopsided); any other count uses three per row.
+ */
+const phdCardWidth =
+  phdStudents.length === 4
+    ? 'w-full sm:w-[calc(50%-0.75rem)]'
+    : 'w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]';
 
 const undergradResearchers: Member[] = [
   { name: 'Albert Huang', initials: 'AH', image: '/images/members/undergrad-albert-huang.png', focus: 'Analog circuit design', bio: 'Pursuing BSc in Electrical and Computer Engineering at UCI, specializing in Electronic Circuit Design, Semiconductors, and RF, Antennas, and Microwaves.' },
@@ -162,9 +171,9 @@ function photoPosition(name: string) {
   return 'object-[center_15%]';
 }
 
-function MemberCard({ member, label = 'PhD student' }: { member: Member; label?: string }) {
+function MemberCard({ member, label = 'PhD student', className = '' }: { member: Member; label?: string; className?: string }) {
   return (
-    <motion.div variants={cardVariants} className="glass-ios rounded-2xl p-6 flex flex-col items-center text-center">
+    <motion.div variants={cardVariants} className={`glass-ios rounded-2xl p-6 flex flex-col items-center text-center ${className}`}>
       <Image
         src={member.image}
         alt={member.name}
@@ -328,9 +337,9 @@ export default function TeamPage() {
       {/* PhD Students */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
         <SectionHeader title="PhD Students" subtitle="Current doctoral researchers advancing the frontiers of integrated electronics." />
-        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className={`flex flex-wrap justify-center gap-6 mx-auto ${phdStudents.length === 4 ? 'max-w-3xl' : ''}`}>
           {phdStudents.map((m) => (
-            <MemberCard key={m.name} member={m} />
+            <MemberCard key={m.name} member={m} className={phdCardWidth} />
           ))}
         </motion.div>
       </section>
