@@ -1,5 +1,6 @@
 'use client';
 
+import { cardWidthClass, rowContainerClass, sortByLastName } from '@/lib/teamLayout';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { GraduationCap } from 'lucide-react';
@@ -83,7 +84,7 @@ interface Member {
   bio: string;
 }
 
-const phdStudents: Member[] = [
+const phdStudentsData: Member[] = [
   { name: 'Mahdi Alesheikh', scholar: 'https://scholar.google.com/citations?user=gA_Bu2YAAAAJ', initials: 'MA', image: '/images/members/phd-alesheikh.png', focus: 'Analog/RF circuits', bio: 'BSc in Electronics from Sharif University of Technology, Tehran, Iran. BSc thesis on IoT circuits under Prof. Safarian. MSc in ECE from University of Alberta, with master\'s work on RFIC and microwave circuits under Prof. Karumudi and Hossain. Currently pursuing PhD at UCI.' },
   { name: 'Yilun (Allen) Huang', scholar: 'https://scholar.google.com/citations?user=Fpr6OqsAAAAJ', initials: 'YH', image: '/images/members/phd-allen-huang.png', focus: 'Analog, RF, and mm-wave circuits, AI-driven IC design', bio: 'received the B.S. from Iowa State (2022) and M.S. from UCLA (2024). Currently a Ph.D. student at UCI, his research focuses on analog, RF, and mm-wave IC design, and AI-driven optimization for circuits and radar systems.' },
   { name: 'Mohammadamin (Amin) Montazar', initials: 'AM', image: '/images/members/phd-montazar.png', focus: 'mm-wave and terahertz integrated circuits', bio: 'B.S. and M.S. in Electrical Engineering from UC Davis (2020, 2022). Under Prof. Omeed Momeni, designed LC VCO in C-band with thesis on low power, low phase noise VCO for PLL applications. Senior RF Design Engineer for two years specializing in military communication systems VHF to C-Band.' },
@@ -91,18 +92,13 @@ const phdStudents: Member[] = [
   { name: 'Zhengyang (Mark) Zhang', scholar: 'https://scholar.google.com/citations?user=L1xO0-0AAAAJ', initials: 'ZZ', image: '/images/members/phd-mark-zhang.png', focus: 'Radar, Analog/mixed-signal/RF circuits', bio: 'BSEE (2024) from SUSTech, Shenzhen, China, with work on integrated power management for wireline transceivers. MSEE (2026) from UCI. Currently pursuing PhD at UCI. Current research focuses on radar systems.' },
 ];
 
-/**
- * PhD cards wrap in centred rows so a short last row sits in the middle instead of hanging left.
- * Four students lay out 2 x 2 (a 3 + 1 split looks lopsided); any other count uses three per row.
- */
-const phdCardWidth =
-  phdStudents.length === 4
-    ? 'w-full sm:w-[calc(50%-0.75rem)]'
-    : 'w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]';
-
-const undergradResearchers: Member[] = [
+const undergradData: Member[] = [
   { name: 'Albert Huang', initials: 'AH', image: '/images/members/undergrad-albert-huang.png', focus: 'Analog circuit design', bio: 'Pursuing BSc in Electrical and Computer Engineering at UCI, specializing in Electronic Circuit Design, Semiconductors, and RF, Antennas, and Microwaves.' },
 ];
+
+// Every list is kept in surname order automatically; just add people anywhere.
+const phdStudents = sortByLastName(phdStudentsData);
+const undergradResearchers = sortByLastName(undergradData);
 
 interface Alumnus {
   name: string;
@@ -114,14 +110,14 @@ interface Alumnus {
   bio?: string;
 }
 
-const phdAlumni: Alumnus[] = [
+const phdAlumniData: Alumnus[] = [
   { name: 'Masoud Berahman', scholar: 'https://scholar.google.com/citations?user=BZgCwmkAAAAJ', initials: 'MB', image: '/images/members/alumni-berahman.png', detail: 'Ph.D./Postdoc', now: undefined, bio: 'Completed PhD in electrical engineering and postdoctoral fellowship in physics. Primary research interests in two and one-dimensional materials applications in future electronic devices.' },
   { name: 'Xuyang Liu', scholar: 'https://scholar.google.com/citations?user=X43HexAAAAAJ', initials: 'XL', image: '/images/members/alumni-xuyang-liu.png', detail: '2020-2025', now: 'Staff Engineer, Marvell Technology', bio: 'BS in Electronic Information Engineering from Jilin University, China (2018), MS in Electrical Engineering from Columbia University (2019), PhD from UCI (2025). Research interests in mmWave front-end, VCO and PLL, FMCW radar system.' },
   { name: 'Behnam Moradi Shahrbabak', initials: 'BM', image: '/images/members/alumni-behnam.jpg', detail: '2019-2024', now: 'Senior RFIC Engineer, Kyocera', bio: 'Research interests in analog, RF, millimeter-wave circuits, and system design.' },
   { name: 'Md Hedayatullah Maktoomi', scholar: 'https://scholar.google.com/citations?user=WlRBLIUAAAAJ', initials: 'MH', image: '/images/members/phd-maktoomi.png', detail: '2020-2026', now: 'Nokia', bio: 'B. Engg. from Jamia Millia Islamia, New Delhi (2015), M.S. from Washington State University (2020). Intern and research assistant at IIIT Delhi (2016-2017) on passive RF/microwave circuits. RF engineering intern at Wolfspeed Inc. (2019) working on Doherty power amplifier design. Published in IEEE TCAS-II and IEEE TMTT. Frequent reviewer for multiple IEEE journals. Research focus: RF/microwave and power amplifier design.' },
 ];
 
-const otherAlumni: Alumnus[] = [
+const otherAlumniData: Alumnus[] = [
   { name: 'Xuzhe Zhao', initials: 'XZ', image: '/images/members/alumni-xuzhe-zhao.png', detail: 'M.S.' },
   { name: 'Tanqin He', initials: 'TH', image: '/images/members/alumni-tanqin-he.png', detail: 'M.S.' },
   { name: 'Pooya Khajeh', initials: 'PK', image: '/images/members/alumni-pooya.jpg', detail: 'M.S.', now: 'R&D Test Engineer, Broadcom' },
@@ -194,9 +190,12 @@ function MemberCard({ member, label = 'PhD student', className = '' }: { member:
   );
 }
 
-function AlumnusCard({ alumnus }: { alumnus: Alumnus }) {
+const phdAlumni = sortByLastName(phdAlumniData);
+const otherAlumni = sortByLastName(otherAlumniData);
+
+function AlumnusCard({ alumnus, className = '' }: { alumnus: Alumnus; className?: string }) {
   return (
-    <motion.div variants={cardVariants} className="glass-ios rounded-2xl p-6 flex flex-col items-center text-center">
+    <motion.div variants={cardVariants} className={`glass-ios rounded-2xl p-6 flex flex-col items-center text-center ${className}`}>
       <Image
         src={alumnus.image}
         alt={alumnus.name}
@@ -337,9 +336,9 @@ export default function TeamPage() {
       {/* PhD Students */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
         <SectionHeader title="PhD Students" subtitle="Current doctoral researchers advancing the frontiers of integrated electronics." />
-        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className={`flex flex-wrap justify-center gap-6 mx-auto ${phdStudents.length === 4 ? 'max-w-3xl' : ''}`}>
+        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className={rowContainerClass(phdStudents.length)}>
           {phdStudents.map((m) => (
-            <MemberCard key={m.name} member={m} className={phdCardWidth} />
+            <MemberCard key={m.name} member={m} className={cardWidthClass(phdStudents.length)} />
           ))}
         </motion.div>
       </section>
@@ -348,9 +347,9 @@ export default function TeamPage() {
       <section className="py-20 bg-white/35 dark:bg-transparent">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <SectionHeader title="Undergraduate Researchers" />
-          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-3xl mx-auto">
+          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className={rowContainerClass(undergradResearchers.length)}>
             {undergradResearchers.map((m) => (
-              <MemberCard key={m.name} member={m} label="Undergraduate researcher" />
+              <MemberCard key={m.name} member={m} label="Undergraduate researcher" className={cardWidthClass(undergradResearchers.length)} />
             ))}
           </motion.div>
         </div>
@@ -359,9 +358,9 @@ export default function TeamPage() {
       {/* PhD / Postdoc Alumni */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
         <SectionHeader title="PhD & Postdoc Alumni" />
-        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className={rowContainerClass(phdAlumni.length)}>
           {phdAlumni.map((a) => (
-            <AlumnusCard key={a.name} alumnus={a} />
+            <AlumnusCard key={a.name} alumnus={a} className={cardWidthClass(phdAlumni.length)} />
           ))}
         </motion.div>
       </section>
