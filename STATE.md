@@ -185,7 +185,7 @@ line in `ToolView.tsx` (the type checker asks for it).
   `useElementWidth.ts`, `useMediaQuery.ts`,
   `useMotionMode.ts`, and `basePath.ts` and `metadata.ts`.
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
-  14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), 1 logo.
+  14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), and the logo's files.
 
 ### Added on this branch
 
@@ -196,8 +196,9 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 |---|---|---|
 | Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
 | Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipScene.ts`, `studioLight.ts`; geometry in `lib/chipModel.ts` (tested); models in `public/chips3d/<slug>.json` |
-| Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts`, sizes in `data/fingertip.ts` (tested against `chips.ts`); the print in `public/fingertip/` is computed, nobody's |
+| Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts` (motion, input), `fingertipPaint.ts` (WebGL 2), paths and pace in `lib/zoomPath.ts` (tested), sizes in `data/fingertip.ts` (tested against `chips.ts`); `public/fingertip/print.webp` is computed, nobody's: alpha holds the ridges, colour the ink |
 | `/spectrum` | 7,772 papers by year and by the frequency in their titles | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` |
+| Everywhere | the new logo, chosen by the maintainer from ten (2026-12-27); two more ideas are kept in `archive/images/logo/ideas/` | `components/Logo.tsx`, `app/icon.svg` |
 | Topic pages | one playable figure each | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
 
 - **3D chips come from the published die photos only.** Heights are display levels. Layout databases and process data stay out;
@@ -265,8 +266,9 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - **First-screen text must not wait for scripts.** Framer Motion's `initial={{ opacity: 0 }}` hides it until hydration; use the CSS
   classes `rise` and `rise-in` above the fold.
 - **Round computed positions in server-rendered markup** (`toFixed`): Node and Chrome can differ in the last digit of a logarithm.
-- **The logo needs its real dimensions.** `width={922} height={137}` plus
-  `object-contain` and `w-auto`; anything else squashes it.
+- **The logo is code:** `src/components/Logo.tsx` (`mark` for the chip alone). Files for slides and posters are in
+  `public/images/logo/`, `-dark` for dark backgrounds, `-name` with the lab's name. `src/app/icon.svg` is a cut of its own for
+  browser tabs, on a 16-unit grid; `favicon.ico` is rendered from it, `apple-icon.png` from `hie-mark-dark.svg`.
 - **Changed a source image and nothing changed?** Delete the `.next/` cache directory,
   then **restart** the dev server — it does not recover on its own.
 - **Previewing `out/` locally**: serve it and append a query string (`?v=2`). The

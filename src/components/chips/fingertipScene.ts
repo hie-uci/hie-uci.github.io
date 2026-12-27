@@ -1,293 +1,329 @@
 import type { ChipBlock } from '@/data/chips';
 import type { FingertipChip } from '@/data/fingertip';
-import { zoomPath, type View, type ZoomPath } from '@/lib/zoomPath';
+import { flight, zoomPath, type Drift, type View } from '@/lib/zoomPath';
+import { FingertipPainter, type Box, type Rgba, type Texture } from './fingertipPaint';
 
 export interface FingertipDie extends FingertipChip {
   src: string;
+  /** Height of the photo over its width. */
+  ratio: number;
   blocks: ChipBlock[];
-}
-
-export interface FingertipHandle {
-  choose(index: number): void;
-  home(): void;
-  /** Start inside the smallest coil and pull back until the whole fingertip is in view. */
-  pullBack(): void;
-  dispose(): void;
 }
 
 interface Options {
   dies: FingertipDie[];
-  prints: { sharp: string; soft: string };
+  print: string;
   still: boolean;
   /** The visitor chose a die in the picture, or -1 for none. */
   onChoose(index: number): void;
-  /** Length of the scale bar in px, and what it stands for. */
-  onScale(px: number, text: string): void;
+  /** The first picture stands. */
+  onReady(): void;
 }
 
-const PRINT = { w: 18.5, h: 24 }; // mm covered by the print's picture
+interface Trip {
+  at(elapsed: number): View;
+  elapsed: number;
+  ms: number;
+}
+
 const HOME: View = { x: 0, y: -0.7, w: 21 };
 const START_SLUG = 'negative-inductance';
 const WIDE = 900;
 const SCALES = [10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01];
-const INK = '#4f9fd6';
-const FONT = 'ui-sans-serif, system-ui, -apple-system, sans-serif';
+const [GOLD, WHITE]: Rgba[] = [[1, 0.824, 0, 1], [1, 1, 1, 1]];
+/** A late frame moves a flight on by this much at most: a stall then looks like a pause and not like a jump. */
+const LONGEST_STEP = 40;
 
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const faded = ([r, g, b, a]: Rgba, share: number): Rgba => [r, g, b, a * share];
+const mixed = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
 
-/** The fingertip: every die at one scale on a print whose ridges stand about half a millimetre apart. */
-export function createFingertip(canvas: HTMLCanvasElement, { dies, prints, still, onChoose, onScale }: Options): FingertipHandle {
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Fingertip: this browser has no 2D canvas.');
-  const ctx = context;
-  let [W, H, dpr, span] = [0, 0, 1, 1];
-  let focus = { x: 0, y: 0 };
-  let view: View = { ...HOME };
-  let trip: { path: ZoomPath; start: number; ms: number; to: View } | null = null;
-  let [chosen, hovered, block] = [-1, -1, -1];
-  let [dirty, seen, played, raf] = [true, false, false, 0];
+async function decoded(src: string): Promise<ImageBitmap> {
+  const answer = await fetch(src);
+  if (!answer.ok) throw new Error(`Fingertip: ${src} answered ${answer.status}.`);
+  return createImageBitmap(await answer.blob());
+}
 
-  const load = (src: string, then?: (image: HTMLImageElement) => void) => {
-    const image = new Image();
-    image.onload = () => {
-      then?.(image);
-      dirty = true;
-    };
-    image.onerror = () => console.error(`Fingertip: could not load ${src}`);
-    image.src = src;
-    return image;
-  };
-  const photos = dies.map((d) => load(d.src));
-  /** The print in blue: sharp for the whole finger, soft for close up, where single pixels would show. */
-  const inked = (src: string) => {
-    const ink = document.createElement('canvas');
-    load(src, (image) => {
-      ink.width = image.naturalWidth;
-      ink.height = image.naturalHeight;
-      const g = ink.getContext('2d');
-      if (!g) return;
-      g.drawImage(image, 0, 0);
-      g.globalCompositeOperation = 'source-in';
-      g.fillStyle = INK;
-      g.fillRect(0, 0, ink.width, ink.height);
-    });
-    return ink;
-  };
-  const [sharp, soft] = [inked(prints.sharp), inked(prints.soft)];
-
-  const wide = () => W > WIDE;
-  const scale = () => span / view.w;
-  const toScreen = (x: number, y: number) => [focus.x + (x - view.x) * scale(), focus.y + (y - view.y) * scale()] as const;
-  const heightOf = (i: number) => (photos[i].naturalWidth ? (dies[i].mm * photos[i].naturalHeight) / photos[i].naturalWidth : dies[i].mm * 0.7);
-
-  function resize() {
-    const box = canvas.getBoundingClientRect();
-    [W, H, dpr] = [box.width, box.height, Math.min(2, window.devicePixelRatio || 1)];
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    focus = { x: wide() ? W * 0.66 : W / 2, y: H / 2 };
-    span = wide() ? Math.min(H * 0.97, W * 0.62) : Math.min(W * 1.12, H * 0.98);
-    dirty = true;
+/**
+ * The fingertip: every die at one scale on a print whose ridges stand about half a millimetre apart. Every photo is decoded and
+ * on the graphics chip before the opening starts; a frame is drawn only when something moves.
+ */
+export class FingertipScene {
+  static on(canvas: HTMLCanvasElement, options: Options): FingertipScene | null {
+    const painter = FingertipPainter.on(canvas);
+    return painter && new FingertipScene(canvas, painter, options);
   }
 
-  function fly(to: View, ms?: number, wait = 0) {
-    dirty = true;
-    if (still) {
-      view = { ...to };
-      trip = null;
-      return;
+  private photos: (Texture | undefined)[] = [];
+  private print?: Texture;
+  private size = { w: 0, h: 0 };
+  private span = 1;
+  private focus: readonly [number, number] = [0, 0];
+  private view: View = { ...HOME };
+  private drift: Drift = { x: 0, y: 0, zoom: 0 };
+  private trip: Trip | null = null;
+  private chosen = -1;
+  private hovered = -1;
+  private block = -1;
+  /** How lit each die's edge is, and how far the frames of the chosen die's parts have appeared. */
+  private readonly glow: number[];
+  private parts = 0;
+  private raf = 0;
+  private last = 0;
+  private seen = false;
+  private opening: 'waiting' | 'ready' | 'played' = 'waiting';
+  private gone = false;
+  private readonly watchers: { disconnect(): void }[];
+
+  private constructor(private readonly canvas: HTMLCanvasElement, private painter: FingertipPainter, private readonly o: Options) {
+    this.glow = o.dies.map(() => 0);
+    const start = o.dies.find((d) => d.slug === START_SLUG);
+    if (start && !o.still) this.view = { x: start.x + 0.004, y: start.y - 0.03, w: 0.2 };
+    const sizes = new ResizeObserver(this.resize);
+    sizes.observe(canvas);
+    const views = new IntersectionObserver(([entry]) => this.look(entry.isIntersecting, entry.intersectionRatio), { threshold: [0, 0.2, 0.46, 0.7] });
+    views.observe(canvas);
+    this.watchers = [sizes, views];
+    canvas.addEventListener('pointermove', this.onMove);
+    canvas.addEventListener('pointerleave', this.onLeave);
+    canvas.addEventListener('click', this.onClick);
+    canvas.addEventListener('webglcontextlost', this.onLost);
+    canvas.addEventListener('webglcontextrestored', this.onRestored);
+    this.resize();
+    void this.load();
+  }
+
+  choose(i: number) {
+    [this.chosen, this.block, this.parts] = [i, -1, 0];
+    this.opening = 'played';
+    if (i < 0) return this.fly(HOME);
+    const die = this.o.dies[i];
+    const tall = (die.mm * die.ratio * this.span) / Math.min(this.size.h * 0.94, this.span);
+    this.fly({ x: die.x, y: die.y, w: Math.max(die.mm, tall) * 1.13 });
+  }
+
+  /** Start inside the smallest coil and pull back until the whole fingertip is in view. */
+  pullBack() {
+    const start = this.o.dies.find((d) => d.slug === START_SLUG);
+    [this.chosen, this.block, this.opening] = [-1, -1, 'played'];
+    if (start && !this.o.still) this.view = { x: start.x + 0.004, y: start.y - 0.03, w: 0.2 };
+    this.drift = { x: 0, y: 0, zoom: 0 };
+    this.fly(HOME, 5600, 650);
+  }
+
+  dispose() {
+    this.gone = true;
+    cancelAnimationFrame(this.raf);
+    this.watchers.forEach((w) => w.disconnect());
+    this.canvas.removeEventListener('pointermove', this.onMove);
+    this.canvas.removeEventListener('pointerleave', this.onLeave);
+    this.canvas.removeEventListener('click', this.onClick);
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
+    this.painter.dispose();
+  }
+
+  /** The coil comes first, so that there is something to look at; the opening waits for all. */
+  private async load() {
+    const { painter, o } = this;
+    const put = (src: string, keep: (t: Texture) => void) =>
+      decoded(src).then((picture) => {
+        if (!this.gone && painter === this.painter) keep(painter.picture(picture));
+        picture.close();
+        this.wake();
+      }).catch((e: unknown) => console.error(e));
+    const photo = (i: number) => put(o.dies[i].src, (t) => (this.photos[i] = t));
+    const first = o.dies.findIndex((d) => d.slug === START_SLUG);
+    await Promise.all([put(o.print, (t) => (this.print = t)), photo(first)]);
+    if (this.gone) return;
+    o.onReady();
+    await Promise.all(o.dies.map((_, i) => (i === first ? undefined : photo(i))));
+    if (this.gone || this.opening !== 'waiting') return;
+    this.opening = 'ready';
+    if (this.seen) this.pullBack();
+  }
+
+  private look(seen: boolean, share: number) {
+    this.seen = share > 0.45;
+    if (this.seen && this.opening === 'ready') this.pullBack();
+    if (seen) this.wake();
+    else {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
     }
-    const path = zoomPath(view, to);
-    trip = { path, start: performance.now() + wait, ms: ms ?? Math.min(2600, Math.max(700, 520 * path.length)), to };
   }
 
-  function choose(i: number) {
-    [chosen, block] = [i, -1];
-    if (i < 0) return fly(HOME);
-    const die = dies[i];
-    fly({ x: die.x, y: die.y, w: Math.max(die.mm, (heightOf(i) * span) / Math.min(H * 0.94, span)) * 1.13 });
+  private readonly resize = () => {
+    const box = this.canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    [this.canvas.width, this.canvas.height] = [Math.round(box.width * dpr), Math.round(box.height * dpr)];
+    this.size = { w: box.width, h: box.height };
+    this.focus = [this.wide ? box.width * 0.66 : box.width / 2, box.height / 2];
+    this.span = this.wide ? Math.min(box.height * 0.97, box.width * 0.62) : Math.min(box.width * 1.12, box.height * 0.98);
+    this.painter.resize(box.width, box.height, dpr);
+    this.draw();
+  };
+
+  private get wide() {
+    return this.size.w > WIDE;
   }
 
-  function dieAt(px: number, py: number) {
-    const slack = 14 / scale();
-    const [x, y] = [view.x + (px - focus.x) / scale(), view.y + (py - focus.y) / scale()];
-    return dies.findIndex((d, i) => Math.abs(x - d.x) < d.mm / 2 + slack && Math.abs(y - d.y) < heightOf(i) / 2 + slack);
+  /** Pixels per millimetre. */
+  private get scale() {
+    return this.span / this.view.w;
   }
 
-  /** The smallest named block of the chosen die under the pointer. */
-  function blockAt(px: number, py: number) {
-    if (chosen < 0 || trip) return -1;
-    const die = dies[chosen];
-    const [left, top] = toScreen(die.x - die.mm / 2, die.y - heightOf(chosen) / 2);
-    const [u, v] = [((px - left) / (die.mm * scale())) * 100, ((py - top) / (heightOf(chosen) * scale())) * 100];
-    const hits = die.blocks.map((b, i) => ({ b, i })).filter(({ b }) => u >= b.x && u <= b.x + b.w && v >= b.y && v <= b.y + b.h);
+  private boxOf(i: number): Box {
+    const { mm, x, y, ratio } = this.o.dies[i];
+    const s = this.scale;
+    return { x: this.focus[0] + (x - mm / 2 - this.view.x) * s, y: this.focus[1] + (y - (mm * ratio) / 2 - this.view.y) * s, w: mm * s, h: mm * ratio * s };
+  }
+
+  private fly(to: View, ms?: number, wait = 0) {
+    if (this.o.still) {
+      [this.view, this.trip] = [{ ...to }, null];
+    } else {
+      const time = ms ?? Math.min(3400, Math.max(1100, 640 * zoomPath(this.view, to).length));
+      this.trip = { at: flight(this.view, to, time, this.drift), elapsed: -wait, ms: time };
+    }
+    this.wake();
+  }
+
+  private wake() {
+    if (this.raf || this.gone) return;
+    this.last = 0;
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private readonly frame = (now: number) => {
+    const step = this.last ? now - this.last : 0;
+    this.last = now;
+    const moving = this.advance(Math.min(LONGEST_STEP, step));
+    this.draw();
+    this.raf = moving ? requestAnimationFrame(this.frame) : 0;
+  };
+
+  /** Moves the view and the fades on by `step` ms; false when all is at rest. */
+  private advance(step: number): boolean {
+    const { trip } = this;
+    if (trip) {
+      trip.elapsed += step;
+      const v = trip.at(Math.max(0, trip.elapsed));
+      if (step > 0) this.drift = { x: (v.x - this.view.x) / step, y: (v.y - this.view.y) / step, zoom: Math.log(v.w / this.view.w) / step };
+      this.view = v;
+      if (trip.elapsed >= trip.ms) [this.trip, this.drift] = [null, { x: 0, y: 0, zoom: 0 }];
+    }
+    let fading = false;
+    const towards = (from: number, to: number) => {
+      const next = Math.abs(to - from) < 0.01 ? to : from + (to - from) * (1 - Math.exp(-step / 70));
+      fading ||= next !== to;
+      return next;
+    };
+    this.glow.forEach((g, i) => (this.glow[i] = towards(g, i === this.hovered && i !== this.chosen ? 1 : 0)));
+    this.parts = towards(this.parts, this.chosen >= 0 && !this.trip ? 1 : 0);
+    return this.trip !== null || fading;
+  }
+
+  private draw() {
+    const { painter, size, view, print } = this;
+    if (!print || !size.w) return;
+    const s = this.scale;
+    painter.finger(print, this.focus, [view.x, view.y, 1 / s], clamp01(Math.log(s / 60) / Math.log(12)));
+    const names = clamp01((90 - s) / 40) * clamp01((s - 12) / 6);
+    this.o.dies.forEach((die, i) => {
+      const [photo, box] = [this.photos[i], this.boxOf(i)];
+      if (!photo || box.x > size.w || box.y > size.h || box.x + box.w < 0 || box.y + box.h < 0) return;
+      const lit = this.glow[i];
+      painter.die(photo, box, die.cut ?? 0, mixed(faded(WHITE, 0.5), GOLD, lit), 0.8 + 1.7 * lit);
+      if (names > 0.02) {
+        const [text, px] = this.wide ? [die.label, 13] : [die.short, 11];
+        painter.word(text, px, box.x + box.w / 2, box.y + box.h + 5, faded(mixed(WHITE, GOLD, lit), names), !this.trip);
+      }
+    });
+    if (this.chosen >= 0 && this.parts > 0) this.drawParts(this.o.dies[this.chosen], this.boxOf(this.chosen));
+    this.drawScale(s);
+  }
+
+  /** The named parts of the chosen die, as on its own page. */
+  private drawParts({ blocks }: FingertipDie, { x, y, w, h }: Box) {
+    const { painter, parts, size } = this;
+    const boxes = blocks.map((b) => ({ x: x + (b.x / 100) * w, y: y + (b.y / 100) * h, w: (b.w / 100) * w, h: (b.h / 100) * h }));
+    boxes.forEach((b, i) => (i === this.block ? undefined : painter.frame(b, faded(WHITE, 0.55 * parts), 1, 4)));
+    const on = boxes[this.block];
+    if (!on) return;
+    painter.frame(on, faded(GOLD, parts), 2.5);
+    painter.word(blocks[this.block].label, 15, Math.min(size.w - 90, Math.max(90, on.x + on.w / 2)), Math.max(8, on.y - 24), faded(GOLD, parts), true);
+  }
+
+  private drawScale(s: number) {
+    const { painter, size } = this;
+    const mm = SCALES.find((v) => v * s <= 150) ?? SCALES[SCALES.length - 1];
+    const [w, x, y] = [mm * s, size.w - 24 - mm * s, size.h - 24];
+    for (const box of [{ x, y: y - 8, w: 1.5, h: 8 }, { x: x + w - 1.5, y: y - 8, w: 1.5, h: 8 }, { x, y: y - 1.5, w, h: 1.5 }]) painter.frame(box, WHITE, 0);
+    painter.word(mm >= 1 ? `${mm} mm` : `${Math.round(mm * 1000)} µm`, 14, x + w / 2, y - 30, WHITE, !this.trip);
+  }
+
+  private place(e: MouseEvent) {
+    const box = this.canvas.getBoundingClientRect();
+    return [e.clientX - box.left, e.clientY - box.top] as const;
+  }
+
+  private dieAt(px: number, py: number) {
+    const near = 14;
+    return this.o.dies.findIndex((_, i) => {
+      const { x, y, w, h } = this.boxOf(i);
+      return px > x - near && px < x + w + near && py > y - near && py < y + h + near;
+    });
+  }
+
+  /** The smallest named part of the chosen die under the pointer. */
+  private partAt(px: number, py: number) {
+    if (this.chosen < 0 || this.trip) return -1;
+    const { x, y, w, h } = this.boxOf(this.chosen);
+    const [u, v] = [((px - x) / w) * 100, ((py - y) / h) * 100];
+    const hits = this.o.dies[this.chosen].blocks.map((b, i) => ({ b, i })).filter(({ b }) => u >= b.x && u <= b.x + b.w && v >= b.y && v <= b.y + b.h);
     return hits.sort((p, q) => p.b.w * p.b.h - q.b.w * q.b.h)[0]?.i ?? -1;
   }
 
-  const place = (e: PointerEvent | MouseEvent) => {
-    const box = canvas.getBoundingClientRect();
-    return [e.clientX - box.left, e.clientY - box.top] as const;
+  private readonly onMove = (e: PointerEvent) => {
+    const at = this.place(e);
+    const [die, part] = [this.dieAt(...at), this.partAt(...at)];
+    if (die === this.hovered && part === this.block) return;
+    [this.hovered, this.block] = [die, part];
+    this.canvas.style.cursor = die >= 0 || this.chosen >= 0 ? 'pointer' : 'default';
+    this.wake();
   };
-  const onMove = (e: PointerEvent) => {
-    [hovered, block] = [dieAt(...place(e)), blockAt(...place(e))];
-    canvas.style.cursor = hovered >= 0 || chosen >= 0 ? 'pointer' : 'default';
-    dirty = true;
+
+  private readonly onLeave = () => {
+    [this.hovered, this.block] = [-1, -1];
+    this.wake();
   };
-  const onLeave = () => {
-    [hovered, block, dirty] = [-1, -1, true];
-  };
-  const onClick = (e: MouseEvent) => {
-    const i = dieAt(...place(e));
-    if (chosen >= 0 && i === chosen) {
-      block = blockAt(...place(e));
-      dirty = true;
-      if (block >= 0) return;
+
+  private readonly onClick = (e: MouseEvent) => {
+    const at = this.place(e);
+    const i = this.dieAt(...at);
+    if (this.chosen >= 0 && i === this.chosen) {
+      this.block = this.partAt(...at);
+      this.wake();
+      if (this.block >= 0) return;
     }
-    const next = i === chosen ? -1 : i;
-    choose(next);
-    onChoose(next);
+    const next = i === this.chosen ? -1 : i;
+    this.choose(next);
+    this.o.onChoose(next);
   };
 
-  function text(line: string, x: number, y: number, size: number, colour: string) {
-    ctx.font = `600 ${size}px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(6,10,18,.9)';
-    ctx.strokeText(line, x, y);
-    ctx.fillStyle = colour;
-    ctx.fillText(line, x, y);
-  }
-
-  function drawFinger(s: number, near: number) {
-    const [fx, fy] = toScreen(0, 0.2);
-    ctx.save();
-    ctx.translate(fx, fy);
-    ctx.scale(s * 9.1, s * 12);
-    const skin = ctx.createRadialGradient(-0.25, -0.3, 0.1, 0, 0, 1);
-    skin.addColorStop(0, `rgba(38,92,140,${0.42 - 0.3 * near})`);
-    skin.addColorStop(0.8, `rgba(16,44,78,${0.34 - 0.24 * near})`);
-    skin.addColorStop(1, 'rgba(6,10,18,0)');
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.restore();
-    const [px, py] = toScreen(-PRINT.w / 2, -PRINT.h / 2);
-    const blend = clamp01((s - 70) / 90);
-    for (const [ink, share] of [[sharp, 1 - blend], [soft, blend]] as const) {
-      if (!ink.width || share <= 0) continue;
-      ctx.globalAlpha = (0.62 - 0.36 * near) * share;
-      ctx.drawImage(ink, px, py, PRINT.w * s, PRINT.h * s);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawBlocks(die: FingertipDie, x: number, y: number, w: number, h: number) {
-    die.blocks.forEach((b, i) => {
-      const on = i === block;
-      ctx.strokeStyle = on ? '#ffd200' : 'rgba(255,255,255,.55)';
-      ctx.lineWidth = on ? 2.5 : 1;
-      ctx.setLineDash(on ? [] : [4, 4]);
-      ctx.strokeRect(x + (b.x / 100) * w, y + (b.y / 100) * h, (b.w / 100) * w, (b.h / 100) * h);
-    });
-    ctx.setLineDash([]);
-    const b = die.blocks[block];
-    if (b) text(b.label, Math.min(W - 90, Math.max(90, x + ((b.x + b.w / 2) / 100) * w)), Math.max(8, y + (b.y / 100) * h - 24), 15, '#ffd200');
-  }
-
-  function draw() {
-    const s = scale();
-    const near = clamp01(Math.log(s / 60) / Math.log(12));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.imageSmoothingQuality = 'high';
-    drawFinger(s, near);
-    const names = clamp01((90 - s) / 40) * clamp01((s - 12) / 6);
-    dies.forEach((die, i) => {
-      const photo = photos[i];
-      if (!photo.naturalWidth) return;
-      const [w, h] = [die.mm * s, heightOf(i) * s];
-      const [x, y] = toScreen(die.x - die.mm / 2, die.y - heightOf(i) / 2);
-      if (x > W || y > H || x + w < 0 || y + h < 0) return;
-      const cut = (die.cut ?? 0) * photo.naturalWidth;
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,.75)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 3;
-      ctx.drawImage(photo, cut, 0, photo.naturalWidth - 2 * cut, photo.naturalHeight, x, y, w, h);
-      ctx.restore();
-      const hot = i === hovered && i !== chosen;
-      ctx.strokeStyle = hot ? '#ffd200' : 'rgba(255,255,255,.5)';
-      ctx.lineWidth = hot ? 2.5 : 0.8;
-      ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
-      if (names > 0.02) {
-        ctx.globalAlpha = names;
-        text(wide() ? die.label : die.short, x + w / 2, y + h + 5, wide() ? 13 : 11, hot ? '#ffd200' : '#ffffff');
-        ctx.globalAlpha = 1;
-      }
-      if (i === chosen && !trip) drawBlocks(die, x, y, w, h);
-    });
-    const mm = SCALES.find((v) => v * s <= 150) ?? SCALES[SCALES.length - 1];
-    onScale(mm * s, mm >= 1 ? `${mm} mm` : `${Math.round(mm * 1000)} µm`);
-  }
-
-  function pullBack() {
-    const start = dies.find((d) => d.slug === START_SLUG);
-    [chosen, block, dirty] = [-1, -1, true];
-    if (still || !start) return fly(HOME);
-    view = { x: start.x + 0.004, y: start.y - 0.03, w: 0.2 };
-    fly(HOME, 6200, 900);
-  }
-
-  const frame = (now: number) => {
-    raf = requestAnimationFrame(frame);
-    if (!seen || !W) return;
-    if (trip) {
-      const t = clamp01((now - trip.start) / trip.ms);
-      view = t < 1 ? trip.path.at(ease(t)) : { ...trip.to };
-      if (t >= 1) trip = null;
-      dirty = true;
-    }
-    if (!dirty) return;
-    dirty = false;
-    draw();
+  private readonly onLost = (e: Event) => {
+    e.preventDefault();
+    cancelAnimationFrame(this.raf);
+    [this.raf, this.photos, this.print] = [0, [], undefined];
   };
 
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerleave', onLeave);
-  canvas.addEventListener('click', onClick);
-  const sizes = new ResizeObserver(resize);
-  sizes.observe(canvas);
-  const views = new IntersectionObserver(
-    (entries) => {
-      const last = entries[entries.length - 1];
-      seen = last.isIntersecting;
-      dirty = true;
-      if (last.intersectionRatio > 0.45 && !played) {
-        played = true;
-        pullBack();
-      }
-    },
-    { threshold: [0, 0.2, 0.46, 0.7] },
-  );
-  views.observe(canvas);
-  resize();
-  raf = requestAnimationFrame(frame);
-
-  return {
-    choose,
-    home: () => choose(-1),
-    pullBack,
-    dispose() {
-      cancelAnimationFrame(raf);
-      sizes.disconnect();
-      views.disconnect();
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerleave', onLeave);
-      canvas.removeEventListener('click', onClick);
-    },
+  private readonly onRestored = () => {
+    const painter = FingertipPainter.on(this.canvas);
+    if (!painter) return;
+    this.painter = painter;
+    this.resize();
+    void this.load();
   };
 }
