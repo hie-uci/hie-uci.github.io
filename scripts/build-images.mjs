@@ -36,9 +36,24 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: PARALLEL }, worker));
 
+// Share cards, 1200 by 630 px, as JPEG because some sites do not show WebP: a film still, and one die photo per chip.
+const CARD = { width: 1200, height: 630 };
+const card = async (source, name, fit) => {
+  const out = path.join(OUT, 'share', `${name}.jpg`);
+  if ((await mtime(out)) >= (await mtime(source))) return;
+  await mkdir(path.dirname(out), { recursive: true });
+  const box = fit === 'cover' ? CARD : { width: 1080, height: 550 };
+  const photo = await sharp(source).resize({ ...box, fit }).toBuffer();
+  await sharp({ create: { ...CARD, channels: 3, background: '#020409' } }).composite([{ input: photo }]).jpeg({ quality: 86 }).toFile(out);
+  made += 1;
+};
+const dies = (await readdir(path.join(SRC, 'chips/die'))).filter((name) => RASTER.test(name));
+await card('public/films/module-wide.webp', 'default', 'cover');
+await Promise.all(dies.map((name) => card(path.join(SRC, 'chips/die', name), name.replace(RASTER, ''), 'inside')));
+
 // A renamed or removed source leaves its copies behind; drop them so they are not published.
 for (const name of await readdir(OUT, { recursive: true })) {
   const file = path.join(OUT, name);
   if (name.endsWith('.webp') && !wanted.has(file)) await rm(file);
 }
-console.log(`images: ${made} made, ${wanted.size - made} up to date`);
+console.log(`images: ${made} made, ${wanted.size + dies.length + 1 - made} up to date`);

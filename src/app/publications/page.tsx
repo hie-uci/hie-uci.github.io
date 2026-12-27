@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
-import { serializeJsonLd, SITE_URL } from '@/lib/metadata';
+import { articleJsonLd, serializeJsonLd, SITE_URL } from '@/lib/metadata';
 import { publications, type Publication, type PubType } from '@/data/publications';
 
 const publicationJsonLd = {
@@ -20,20 +20,7 @@ const publicationJsonLd = {
     .map((publication, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      item: {
-        '@type': 'ScholarlyArticle',
-        headline: publication.title,
-        datePublished: String(publication.year),
-        url: publication.link,
-        author: publication.authors
-          .replace(/,?\s+and\s+/g, ', ')
-          .split(',')
-          .map((name) => ({ '@type': 'Person', name: name.trim() })),
-        isPartOf: {
-          '@type': 'Periodical',
-          name: publication.venue,
-        },
-      },
+      item: articleJsonLd(publication),
     })),
 };
 

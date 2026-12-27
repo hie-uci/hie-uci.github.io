@@ -65,6 +65,7 @@ const directorJsonLd = {
   memberOf: {
     '@id': `${SITE_URL}/#organization`,
   },
+  sameAs: ['https://engineering.uci.edu/directory/aghasi_hamidreza.php'],
   knowsAbout: [
     'Millimeter-wave integrated circuits',
     'Terahertz electronics',

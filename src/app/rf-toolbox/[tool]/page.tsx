@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import PageHero from '@/components/PageHero';
 import PageWrapper from '@/components/PageWrapper';
 import { RFModelBadge } from '@/components/RFModelBadge';
-import { createPageMetadata } from '@/lib/metadata';
+import { createPageMetadata, serializeJsonLd, SITE_URL } from '@/lib/metadata';
 import CopyLinkButton from '../CopyLinkButton';
 import Provenance from '../Provenance';
 import ToolList from '../ToolList';
@@ -37,7 +37,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const tool = findTool((await params).tool);
   if (!tool) return {};
-  return createPageMetadata({ title: tool.name, description: tool.description, path: toolPath(tool.slug) });
+  return createPageMetadata({ title: tool.searchName ?? tool.name, description: tool.description, path: toolPath(tool.slug) });
 }
 
 /** The tool itself, with its model label and, for all but the file viewer, a link to share. */
@@ -64,6 +64,22 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
   return (
     <PageWrapper>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: tool.searchName ?? tool.name,
+            description: tool.description,
+            url: `${SITE_URL}${toolPath(tool.slug)}`,
+            applicationCategory: 'EngineeringApplication',
+            operatingSystem: 'Any (runs in the browser)',
+            isAccessibleForFree: true,
+            provider: { '@id': `${SITE_URL}/#organization` },
+          }),
+        }}
+      />
       <PageHero compact title={tool.name} subtitle={tool.description} pattern={HERO_PATTERNS[tool.category]}>
         <p className="-mt-8 text-center text-sm text-white/80">
           <Link href="/rf-toolbox/" className="underline underline-offset-4">RF Toolbox</Link>

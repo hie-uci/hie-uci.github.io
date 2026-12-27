@@ -9,7 +9,7 @@ import GhostTargets from '@/components/chips/ghosts/GhostTargets';
 import ChipInUse from '@/components/chips/ChipInUse';
 import { chips, type Chip } from '@/data/chips';
 import { getPublication } from '@/data/publications';
-import { createPageMetadata } from '@/lib/metadata';
+import { articleJsonLd, chipSocialImage, createPageMetadata, serializeJsonLd } from '@/lib/metadata';
 
 export const dynamicParams = false;
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: ChipPageProps): Promise<Metad
   const { slug } = await params;
   const chip = chips.find((c) => c.slug === slug);
   if (!chip) notFound();
-  return createPageMetadata({ title: chip.name, description: chip.summary[0], path: `/chip-gallery/${chip.slug}` });
+  return createPageMetadata({ title: chip.name, description: chip.summary[0], path: `/chip-gallery/${chip.slug}`, image: chipSocialImage(chip.slug) });
 }
 
 /** What was measured, each number as the paper reports it. */
@@ -93,6 +93,12 @@ export default async function ChipPage({ params }: ChipPageProps) {
 
   return (
     <PageWrapper>
+      {chip.papers.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', '@graph': chip.papers.map((id) => articleJsonLd(getPublication(id))) }) }}
+        />
+      )}
       <PageHero title={chip.name} subtitle={[chip.process, chip.frequency, chip.dieSize].filter(Boolean).join(', ')} pattern="ic-layout">
         <p className="text-center">
           <Link href="/chip-gallery" className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 transition-colors hover:text-white hover:decoration-current">
