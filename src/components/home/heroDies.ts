@@ -24,7 +24,7 @@ export const HERO_DIES: HeroDie[] = [
   { file: '174-232-ghz-vco.png', width: 200, top: 4, right: 6, opacity: 0.15, blurPx: 0.5, rotateDeg: 12 },
   { file: 'dual-band-mimo-radar.png', width: 170, top: 18, right: 18, opacity: 0.11, blurPx: 1, rotateDeg: -4 },
   // Middle-left
-  { file: '110-143-ghz-power-amplifier.png', width: 190, top: 42, left: 2, opacity: 0.14, blurPx: 0.5, rotateDeg: 3 },
+  { file: '110-142-ghz-power-amplifier.png', width: 190, top: 42, left: 2, opacity: 0.14, blurPx: 0.5, rotateDeg: 3 },
   { file: '88-ghz-oscillator.png', width: 140, top: 55, left: 14, opacity: 0.1, blurPx: 1.5, rotateDeg: -10 },
   // Middle-right
   { file: '76-82-ghz-vco.png', width: 210, top: 38, right: 3, opacity: 0.16, blurPx: 0.5, rotateDeg: -5 },

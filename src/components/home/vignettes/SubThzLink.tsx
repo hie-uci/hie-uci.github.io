@@ -62,7 +62,7 @@ function Drawing({ t }: { t: number }) {
 
 export default function SubThzLink() {
   return (
-    <Vignette title="A wireless link above 100 GHz" chip="Illustration, 110–143 GHz power amplifier" still={6}>
+    <Vignette title="A wireless link above 100 GHz" chip="Illustration, 110–142 GHz power amplifier" still={6}>
       {(t) => <Drawing t={t} />}
     </Vignette>
   );

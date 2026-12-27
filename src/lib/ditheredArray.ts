@@ -2,21 +2,15 @@
  * Angle finding with two bands, uneven antenna spacing and phase dithering, after X. Liu, Z. Zhang and
  * H. Aghasi, IEEE TMTT 2026, doi 10.1109/TMTT.2026.3682175.
  *
- * Each band sees two receive elements β = d/λ apart: P(θ) = cos²(πβ(sin θ − sin θ₀) + φ/2). Wide spacing
- * gives a narrow beam and grating lobes, which are ghosts of the target. Multiplying the two bands keeps only
- * the angles on which they agree; repeating the measurement with a phase step φ on the high band and
- * multiplying again moves the ghosts but not the target.
+ * Each band sees two receive elements β = d/λ apart: P(θ) = cos²(πβ(sin θ − sin θ₀)). Wide spacing gives a
+ * narrow beam and grating lobes, which are ghosts of the target. Multiplying the two bands keeps only the
+ * angles on which they agree. Phase dithering repeats the measurement with the 75 GHz pattern turned by ±ΔΦ
+ * (Fig. 11b) and multiplies again: the ghosts move, the target does not.
  */
 
 /** Element spacing in wavelengths: 25 GHz and 75 GHz (paper, Sec. II-D). */
 export const BETA_LOW = 2.7;
 export const BETA_HIGH = 1.8;
-
-/**
- * Phase on the 75 GHz band for one degree of dithering. The local-oscillator chain multiplies by 12, which
- * would put the best steps at 5.75° and 6.8°; 11.5 puts them where the paper finds them, at 6° and 7.2°.
- */
-export const HIGH_BAND_PHASE_PER_STEP = 11.5;
 
 const RAD = Math.PI / 180;
 
@@ -30,15 +24,15 @@ export interface Weights {
   plain: number;
 }
 
-const band = (beta: number, u: number, phaseDeg: number) => Math.cos(Math.PI * beta * u + (phaseDeg * RAD) / 2) ** 2;
+const band = (beta: number, u: number) => Math.cos(Math.PI * beta * u) ** 2;
 
-/** Response at angle θ to one target at θ₀, before normalizing. */
+/** Response at angle θ to one target at θ₀, before normalizing. `stepDeg` is the paper's ΔΦ. */
 export function response(thetaDeg: number, targetDeg: number, stepDeg: number, w: Weights): number {
   const u = Math.sin(thetaDeg * RAD) - Math.sin(targetDeg * RAD);
-  const phase = HIGH_BAND_PHASE_PER_STEP * stepDeg;
-  const low = band(BETA_LOW, u, 0) ** w.low;
-  const shot = (p: number) => low * band(BETA_HIGH, u, p) ** w.high;
-  return shot(0) ** w.plain * (shot(phase) * shot(-phase)) ** w.dithered;
+  const turn = Math.sin(stepDeg * RAD);
+  const low = band(BETA_LOW, u) ** w.low;
+  const shot = (turned: number) => low * band(BETA_HIGH, u - turned) ** w.high;
+  return shot(0) ** w.plain * (shot(turn) * shot(-turn)) ** w.dithered;
 }
 
 /** Response over `angles`, scaled to 1 at its maximum. */

@@ -23,7 +23,7 @@ const CHIP_BANDS: Record<string, [number, number][]> = {
   'doppler-pmcw-radar': [[75.5, 76.5]],
   '76-82-ghz-vco': [[76.14, 81.83]],
   '88-ghz-oscillator': [[87.5, 88.5]],
-  '110-143-ghz-power-amplifier': [[116.3, 142.8]],
+  '110-142-ghz-power-amplifier': [[116.3, 142.8]],
   '174-232-ghz-vco': [[174, 232]],
   '320-ghz-transmitter': [[316, 318]],
   '480-ghz-doubler': [[460, 480]],

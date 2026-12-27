@@ -68,14 +68,14 @@ const projects: Project[] = [
       'High-frequency communications',
       'Security screening',
     ],
-    publications: ['JSSC 2026', 'RWW 2026', 'APR 2020', 'TAP 2022', 'APS 2021', 'JSSC 2017', 'JSSC 2016', 'ESSCIRC 2016', 'ISSCC 2015'],
+    publications: ['JSSC 2026', 'RWW 2026', 'APR 2020', 'TAP 2022', 'APS 2021', 'JSSC 2017', 'ESSCIRC 2016', 'ISSCC 2015'],
     figures: [
       { src: '/images/research/thz-1.jpg', width: 1128, height: 903, caption: 'Output power against frequency for common sources, and the THz gap between electronics and lasers.' },
       { src: '/images/research/thz-2.jpg', width: 1151, height: 985, caption: 'Our THz sources beside published silicon and III-V designs; harmonics carry power beyond the transistor’s fmax.' },
       { src: '/images/research/thz-3.jpg', width: 1406, height: 1021, caption: 'Power and frequency of THz sources by development year, from 1960 on.' },
       { src: '/images/research/thz-4.png', width: 454, height: 431, caption: 'Constellations from 16-QAM at 38 Gb/s to 512-QAM at 16.2 Gb/s, with their error vector magnitude and output power.' },
       { src: '/images/research/thz-5.png', width: 631, height: 341, caption: 'Stacked-patch antenna on a flexible circuit board: layers, reflection and gain, simulated and measured.' },
-      { src: '/images/research/thz-6.png', width: 546, height: 448, caption: '110–143 GHz power amplifier die; the amplifier measures 992 µm × 439 µm.' },
+      { src: '/images/research/thz-6.png', width: 546, height: 448, caption: '110–142 GHz power amplifier die, 65 nm CMOS.' },
     ],
   },
   {
@@ -92,7 +92,7 @@ const projects: Project[] = [
       'Sensing',
       'Imaging',
     ],
-    publications: ['JSSC 2025', 'TCAS2 2024', 'TCAS1 2023', 'SSCL 2018', 'TMTT 2019', 'RFIC 2022', 'MWTL 2025'],
+    publications: ['JSSC 2025', 'TCAS-II 2024', 'TCAS-I 2024', 'SSCL 2018', 'RFIC 2022', 'MWTL 2025'],
     figures: [
       { src: '/images/research/siggen-1.png', width: 695, height: 728, caption: 'Phase noise of the 76–82 GHz VCO, with its 1/f³ and 1/f² regions marked.' },
       { src: '/images/research/siggen-2.png', width: 515, height: 512, caption: '76–82 GHz VCO, 500 µm × 500 µm with pads.' },

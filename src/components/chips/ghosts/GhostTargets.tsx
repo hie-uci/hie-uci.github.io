@@ -13,8 +13,8 @@ const MODES: Record<Mode, { label: string; shots: number; weights: Weights; text
   low: { label: '25 GHz', shots: 1, weights: { low: 1, high: 0, plain: 1, dithered: 0 }, text: 'One band, two receive antennas 2.7 wavelengths apart. The beam is narrow, but it repeats: every reflector shows up at several angles, all equally strong.' },
   high: { label: '75 GHz', shots: 1, weights: { low: 0, high: 1, plain: 1, dithered: 0 }, text: 'The other band has its antennas 1.8 wavelengths apart, so its copies fall at other angles. It cannot tell the real reflector from the copies either.' },
   both: { label: 'Both', shots: 1, weights: { low: 1, high: 1, plain: 1, dithered: 0 }, text: 'Multiply the two. Only the angles on which both bands agree survive: the reflector, and a few weakened ghosts.' },
-  two: { label: '2 shots', shots: 2, weights: { low: 1, high: 1, plain: 0, dithered: 1 }, text: 'Measure twice with the phase of the 75 GHz band shifted a little each way, and multiply again. The ghosts move between the shots; the reflector does not.' },
-  three: { label: '3 shots', shots: 3, weights: { low: 1, high: 1, plain: 1, dithered: 1 }, text: 'A third shot without the shift. The ghosts sink to 15 dB below the reflector, and the peak is narrower too, with no antenna added.' },
+  two: { label: '2 shots', shots: 2, weights: { low: 1, high: 1, plain: 0, dithered: 1 }, text: 'Measure twice with the 75 GHz pattern turned a little to each side by a phase shift, and multiply again. The ghosts move between the shots; the reflector does not.' },
+  three: { label: '3 shots', shots: 3, weights: { low: 1, high: 1, plain: 1, dithered: 1 }, text: 'Add a third shot straight ahead. The ghosts sink to 15 dB below the reflector, and the peak is narrower too, with no antenna added.' },
 };
 const BEST_STEP = { two: 6, three: 7.2 };
 const ANGLES = angleGrid(FAN, 0.1);
@@ -110,7 +110,7 @@ export default function GhostTargets() {
             <Readout label="Strongest ghost" value={ghostText(ghostDb)} unit="dB" tone={ghostDb > -3 ? 'alert' : ghostDb > -9 ? 'warn' : 'good'} />
           </div>
           {(mode === 'two' || mode === 'three') && (
-            <Slider label="Phase step" value={step} min={0} max={12} step={0.1} format={(v) => `±${v.toFixed(1)}°`} onChange={(v) => setSteps((s) => ({ ...s, [mode]: v }))} accent />
+            <Slider label="Dithering step ΔΦ" value={step} min={0} max={12} step={0.1} format={(v) => `±${v.toFixed(1)}°`} onChange={(v) => setSteps((s) => ({ ...s, [mode]: v }))} accent />
           )}
         </div>
       </div>
@@ -119,10 +119,10 @@ export default function GhostTargets() {
         <AnglePlot result={echoes[picked].p} low={weights.high > 0.5 && weights.low > 0.5 ? single.low : undefined} high={weights.high > 0.5 && weights.low > 0.5 ? single.high : undefined} stroke={`rgb(${colour.join(' ')})`} targetDeg={deg} />
       </div>
       <p className="border-t border-line px-5 py-4 text-xs leading-relaxed text-ink-3">
-        Computed from the paper&apos;s array factors (Sec. II, antennas 2.7 and 1.8 wavelengths apart), with ideal antennas and no noise. The paper measured 8.8° with both
-        bands, 6.1° with two shots and 5.1° with three, and ghosts 10.5 dB down for two reflectors at −5.1° and 7.3°. The phase step is scaled so that the best steps fall
-        where the paper finds them, at 6° and 7.2°. Beyond about 14° a copy at full strength enters the fan from the other side; at 33.5° it mirrors the reflector, which is the
-        paper&apos;s field-of-view limit. Echoes are drawn longer in range than the radar&apos;s 1.6 cm.
+        Computed from the paper&apos;s array factors (X. Liu, Z. Zhang and H. Aghasi, IEEE TMTT 2026, Sec. II), with ideal antennas and no noise; it reproduces the ghost levels
+        printed in Figs. 7 and 8 to 0.1 dB. The chips measured 8.8° with both bands, 6.1° with two shots and 5.1° with three, and ghosts 3, 8.9 and 14.3 dB down. Beyond about
+        14° a copy at full strength enters the fan from the other side; at 33.5° it mirrors the reflector, which is the paper&apos;s field-of-view limit. Echoes are drawn longer
+        in range than the radar&apos;s 1.6 cm.
       </p>
     </div>
   );

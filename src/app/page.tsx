@@ -111,7 +111,7 @@ const latestNewsItems = labNews.slice(0, 7);
 
 const selectedPapers = [
   { paper: getPublication('tmtt26-mimo'), image: '/images/chips/die/dual-band-mimo-radar.png', width: 2130, height: 1570, alt: 'Die photograph of the 25/75 GHz radar transceiver' },
-  { paper: getPublication('jssc25-pa'), image: '/images/chips/die/110-143-ghz-power-amplifier.png', width: 620, height: 507, alt: 'Die photograph of the 110–142 GHz power amplifier' },
+  { paper: getPublication('jssc26-pa'), image: '/images/chips/die/110-142-ghz-power-amplifier.png', width: 620, height: 507, alt: 'Die photograph of the 110–142 GHz power amplifier' },
   { paper: getPublication('neurips25-falcon'), image: '/images/research/visuals/research-ai-falcon.webp', width: 1440, height: 810, alt: 'Illustration: a graph neural network beside a circuit layout' },
 ];
 

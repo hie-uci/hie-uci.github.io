@@ -171,12 +171,12 @@ export const chips: Chip[] = [
     uses: [],
   },
   {
-    slug: '110-143-ghz-power-amplifier',
-    name: '110–143 GHz Power Amplifier',
+    slug: '110-142-ghz-power-amplifier',
+    name: '110–142 GHz Power Amplifier',
     process: '65 nm CMOS',
-    frequency: '110–143 GHz',
+    frequency: '110–142 GHz',
     category: 'Power Generation & PA',
-    image: '/images/chips/die/110-143-ghz-power-amplifier.png',
+    image: '/images/chips/die/110-142-ghz-power-amplifier.png',
     width: 620,
     height: 507,
     summary: [
@@ -192,7 +192,7 @@ export const chips: Chip[] = [
       { label: 'Modulation', value: 'up to 1024-QAM', note: 'without pre-distortion' },
     ],
     blocks: [],
-    papers: ['jssc25-pa'],
+    papers: ['jssc26-pa', 'rww26-pa'],
     uses: ['subThzLink'],
   },
   {
@@ -280,7 +280,7 @@ export const chips: Chip[] = [
       { label: 'Harmonic-assisted base network', x: 44.6, y: 37.2, w: 25.9, h: 19.3, text: 'Varactors along the base line give the fundamental and the second harmonic different paths.' },
       { label: 'Emitter line', x: 18.1, y: 57.0, w: 55.1, h: 11.7, text: 'Carries the bias current and helps reach the wide tuning range.' },
     ],
-    papers: ['jssc24-vco'],
+    papers: ['jssc25-vco'],
     uses: [],
   },
   {
