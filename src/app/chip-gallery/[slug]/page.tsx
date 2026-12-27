@@ -5,6 +5,7 @@ import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import FilmBand from '@/components/FilmBand';
 import DieExplorer from '@/components/chips/DieExplorer';
+import GhostTargets from '@/components/chips/ghosts/GhostTargets';
 import ChipInUse from '@/components/chips/ChipInUse';
 import { chips, type Chip } from '@/data/chips';
 import { getPublication } from '@/data/publications';
@@ -107,6 +108,15 @@ export default async function ChipPage({ params }: ChipPageProps) {
           {chip.summary.map((sentence) => <p key={sentence}>{sentence}</p>)}
         </div>
         <DieExplorer chip={chip} />
+        {chip.experiment === 'ghostTargets' && (
+          <section id="ghosts" className="scroll-mt-32">
+            <h2 className="text-center text-2xl font-semibold text-eng-blue">Which echoes are real?</h2>
+            <p className="mx-auto mb-8 mt-3 max-w-2xl text-center leading-relaxed text-gray-700">
+              A radar with few antennas sees every object more than once. Go through the paper&apos;s steps and watch the false ones fade. Drag the two reflectors to try other angles.
+            </p>
+            <GhostTargets />
+          </section>
+        )}
         <div className={chip.specs.length > 0 && chip.papers.length > 0 ? 'grid gap-12 lg:grid-cols-2' : 'mx-auto max-w-3xl'}>
           {chip.specs.length > 0 && <Results chip={chip} />}
           {chip.papers.length > 0 && <Papers chip={chip} />}

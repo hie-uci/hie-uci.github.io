@@ -38,6 +38,8 @@ export interface Chip {
   papers: string[];
   uses: ChipUse[];
   film?: FilmId;
+  /** A figure of the paper rebuilt as an experiment, shown on the chip's page. */
+  experiment?: 'ghostTargets';
 }
 
 /**
@@ -144,6 +146,7 @@ export const chips: Chip[] = [
     ],
     papers: ['tmtt26-mimo'],
     uses: ['robotSafety'],
+    experiment: 'ghostTargets',
   },
   {
     slug: 'monostatic-50-60-ghz-radar',
