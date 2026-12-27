@@ -6,6 +6,9 @@ Last updated: 2026-12-27
 > checked). It added chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF
 > tool and resized images, and brought titles, authors, years and links in line with the published papers.
 
+> **Branch `feature/home-spectrum`, not deployed (2026-12-27).** Waiting for the maintainer's look: the frequency axis on Home,
+> driven by scrolling; a page per paper and per topic; search titles, structured data and share cards.
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -95,7 +98,7 @@ git -c credential.https://github.com.helper= \
 ## Site map
 
 `/` · `/research` · `/research-projects` (redirect) · `/rf-toolbox` and `/rf-toolbox/<tool>` · `/measurement-tutorial` ·
-`/publications` · `/spectrum` · `/team` · `/chip-gallery` and `/chip-gallery/<chip>` · `/news` · `/teaching` · `/contact` ·
+`/publications` and `/publications/<paper>` · `/topics/<topic>` · `/spectrum` · `/team` · `/chip-gallery` and `/chip-gallery/<chip>` · `/news` · `/teaching` · `/contact` ·
 `/available-positions` · a 404 page (`not-found.tsx`)
 
 Plus `robots.ts` and `sitemap.ts` (generated at build).
@@ -114,6 +117,8 @@ line in `ToolView.tsx` (the type checker asks for it).
 | Content | Where |
 |---|---|
 | Publications | `src/data/publications.ts`; an `id` on a paper that another page points at (`getPublication`) |
+| A paper's page: plain words, keywords, topics | `src/data/papers.ts` by publication `id`; DOI, full names and abstract in `paperRecords.json` (from OpenAlex and Crossref) |
+| Topic pages | `src/data/topics.ts` |
 | Chips: specs, block boxes, papers, uses, film | `src/data/chips.ts` (gallery, marquee, chip pages and sitemap read it) |
 | Films: captions, labels on the last frame | `src/data/films.ts`; files in `public/films/`, source in `films/` |
 | Work on the frequency axis | `src/data/spectrumWorks.ts` |
@@ -134,6 +139,11 @@ line in `ToolView.tsx` (the type checker asks for it).
   the paper; ΔΦ turns the 75 GHz pattern, Fig. 11b).
 - `src/components/spectrum/` — the corridor on `/spectrum`: `corridorScene.ts` (three.js), `SpectrumMap` (SVG). The
   landscape is ITU-R P.676-13 absorption from sea level to 15 km, made by `scripts/atmosphere.py`.
+- `SpectrumRide` (Home) is a tall box with a pinned stage; scrolling through it moves the same `CorridorScene` past the 13 chips.
+  Sticky needs every ancestor free of `overflow: hidden`: Home's `<main>` uses `overflow-clip`.
+- Search: `src/lib/metadata.ts` builds titles, share cards (`/img/share`, made by the images script) and paper records;
+  paper pages carry Google Scholar's `citation_` tags; `searchName` in `tools.ts` is a tool's title in search results.
+  `public/facultydev.sites.uci.edu/…` forwards an address of the old site that search engines still list.
 - `FilmBand` plays a film once when half of it is on screen and rests on its last frame with labels. Films are rendered
   offline with Blender's Cycles from Python; see `films/README.md`.
 
@@ -179,8 +189,8 @@ line in `ToolView.tsx` (the type checker asks for it).
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **107 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
-| `npm run build` | 58 pages; every page at 1440 and 390 px without console errors, no dead internal link |
+| `npm test` | **112 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
+| `npm run build` | 113 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
 
 ## RF Toolbox models (every tool audited 2026-09-24)
@@ -288,7 +298,9 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
 - [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.
-- [ ] Check on a real phone and in Safari: films, corridor, ghost experiment.
+- [ ] Check on a real phone. Safari's engine (WebKit 26, iPhone size) passes for Home's ride, films, corridor; ghost page only loaded.
+- [ ] Search, outside this repo: ask Google Search Console and Bing Webmaster to read the sitemap again; link to the lab from the
+      FALCON and AICircuit repositories; accepted manuscripts on the paper pages (IEEE allows it with its notice and the DOI).
 - [ ] Content to confirm: Allen Huang's bio starts "received the B.S."; the tutorials
       subtitle promises VNA calibration videos that do not exist yet; three alumni photos
       may be swapped against the names.

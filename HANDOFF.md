@@ -3,7 +3,10 @@
 ## Current state
 
 - The December upgrade is **live** on https://hie.eng.uci.edu since 2026-12-27 (`e3c0cae`), checked on all four CDN nodes.
-- New: a page per chip (14) with a die explorer and specs from its paper; four path-traced films (Home, three chip pages);
+- Link prefetch fix also live (`334b838`): one visit sends 22 to 58 requests, before up to 217.
+- **On branch `feature/home-spectrum`, not deployed:** the frequency axis on Home by scrolling, 44 paper pages, 11 topic pages,
+  search titles, structured data, share cards.
+- New in the live upgrade: a page per chip (14) with a die explorer and specs from its paper; four path-traced films (Home, three chip pages);
   `/spectrum`; the ghost-target experiment on the 25/75 GHz radar's page; 26 RF tool pages with shareable parameters;
   resized images; one page banner; uncropped captioned Research figures; a 404 page; three papers on Home.
 - Content now follows the published records: 18 papers corrected, seven links that led to other papers, one entry is a preprint.
@@ -17,7 +20,8 @@
 
 ## Next steps
 
-- [ ] Real phone and Safari.
+- [ ] Maintainer's look at `feature/home-spectrum`, then deploy.
+- [ ] Real phone; search steps outside the repo (`STATE.md`, Open).
 - [ ] Offered, not started: comparison with the state of the art, citations over time, all chips at one scale, page-specific
       share cards, an alumni section on Positions, moving the RF Toolbox audit table out of `STATE.md`.
 

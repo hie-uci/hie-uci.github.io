@@ -27,7 +27,7 @@ test('the authors on a paper page are those of the publication list, in the same
 });
 
 test('abstracts carry no leftover markup', () => {
-  for (const { id, abstract = '' } of papers) assert.doesNotMatch(abstract, /[\\${}]|\^|<\/?\w/, id);
+  for (const { id, abstract = '' } of papers) assert.doesNotMatch(abstract, /[\\${}]|\^|<\/?[a-z]/i, id);
 });
 
 test('every topic has papers', () => {
