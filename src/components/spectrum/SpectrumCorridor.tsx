@@ -6,8 +6,8 @@ import Link from '@/components/Link';
 import { useInView } from 'framer-motion';
 import ThreeCanvas from '@/components/rf/three/ThreeCanvas';
 import type { StageRuntime } from '@/components/rf/three/stageRuntime';
-import { bandText, spectrumWorks } from '@/data/spectrumWorks';
-import { airAbsorption, axisOf, bandCentre, bandName, formatAbsorption, formatFrequency, formatWavelength, ghzAt } from '@/lib/spectrum';
+import { axisAlong, bandText, spectrumWorks } from '@/data/spectrumWorks';
+import { airAbsorption, bandName, formatAbsorption, formatFrequency, formatWavelength, ghzAt } from '@/lib/spectrum';
 import { useMotionMode } from '@/lib/useMotionMode';
 import { CorridorScene } from './corridorScene';
 import SpectrumMap from './SpectrumMap';
@@ -16,15 +16,11 @@ const works = spectrumWorks;
 const LAST = works.length - 1;
 /** Where the opening glide stops: the 49–63 GHz radar, on the slope of the oxygen line. */
 const START = works.findIndex((w) => w.id === '49-63-ghz-fmcw-radar');
-const CENTRES = works.map((w) => axisOf(bandCentre(w.bands[0])));
 /** Pixels of dragging that move one work. */
 const DRAG = 170;
 
 const clamp = (u: number) => Math.min(LAST, Math.max(0, u));
-const axisAt = (u: number) => {
-  const i = Math.min(LAST - 1, Math.floor(u));
-  return CENTRES[i] + (CENTRES[i + 1] - CENTRES[i]) * (u - i);
-};
+const axisAt = (u: number) => axisAlong(works, u);
 const ARROW = 'flex h-11 w-11 items-center justify-center rounded-full border border-[#ffffff]/25 bg-black/40 text-[#ffffff]/85 transition-colors hover:border-[#ffffff]/60 hover:text-[#ffffff] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uci-gold';
 
 function Arrow({ dir, onClick, disabled }: { dir: 'left' | 'right'; onClick: () => void; disabled: boolean }) {

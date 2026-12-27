@@ -1,4 +1,4 @@
-import { bandCentre } from '@/lib/spectrum';
+import { axisOf, bandCentre } from '@/lib/spectrum';
 import { chips } from './chips';
 import { getPublication, type Publication } from './publications';
 
@@ -50,6 +50,13 @@ const chipWorks: SpectrumWork[] = Object.entries(CHIP_BANDS).map(([slug, bands])
 export const spectrumWorks: SpectrumWork[] = [...chipWorks, ...OTHERS.map((w) => ({ ...w, papers: [getPublication(w.id)] }))].sort(
   (a, b) => bandCentre(a.bands[0]) - bandCentre(b.bands[0]),
 );
+
+/** Place on the axis (0 to 1) of position `u` in a list of works: 2.5 is halfway from the third to the fourth. */
+export function axisAlong(works: SpectrumWork[], u: number): number {
+  const i = Math.min(works.length - 2, Math.max(0, Math.floor(u)));
+  const [a, b] = [works[i], works[i + 1]].map((w) => axisOf(bandCentre(w.bands[0])));
+  return a + (b - a) * (u - i);
+}
 
 /** "49–63 GHz", "23–27 and 69–81 GHz", "88 GHz". A narrow range is given by its middle. */
 export function bandText(bands: [number, number][]): string {
