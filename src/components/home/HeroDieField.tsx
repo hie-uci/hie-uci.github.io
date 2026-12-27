@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import ThreeCanvas from '@/components/rf/three/ThreeCanvas';
 import { disposeObject, type StageRuntime } from '@/components/rf/three/stageRuntime';
 import { readPalette, subscribeTheme } from '@/components/rf/three/palette';
-import { imgSrc } from '@/lib/basePath';
+import { imageVariant } from '@/lib/imageLoader';
 import { HERO_DIE_DIR, HERO_DIES, type HeroDie } from './heroDies';
 
 interface HeroDieFieldProps {
@@ -239,7 +239,7 @@ export default function HeroDieField({ onShown }: HeroDieFieldProps) {
     window.addEventListener('pointermove', onPointer, { passive: true });
 
     const loader = new THREE.TextureLoader();
-    Promise.all(HERO_DIES.map((d) => loader.loadAsync(imgSrc(HERO_DIE_DIR + d.file))))
+    Promise.all(HERO_DIES.map((d) => loader.loadAsync(imageVariant(HERO_DIE_DIR + d.file, 800))))
       .then((loaded) => {
         textures.push(...loaded);
         if (cancelled) return;

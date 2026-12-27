@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { chips } from '@/data/chips';
 
 export const dynamic = 'force-static';
 
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/measurement-tutorial',
     '/contact',
     '/available-positions',
+    ...chips.map(({ slug }) => `/chip-gallery/${slug}`),
   ];
 
   return routes.map((route) => ({

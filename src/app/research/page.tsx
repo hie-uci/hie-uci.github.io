@@ -1,21 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import PageWrapper from '@/components/PageWrapper';
 import SectionHeader from '@/components/SectionHeader';
 import PageHero from '@/components/PageHero';
+import FigureGallery, { type Figure } from '@/components/FigureGallery';
 import WaveformDivider from '@/components/WaveformDivider';
 
 /* ──────────────────────────── project data ──────────────────────────── */
-
-interface ProjectImage {
-  src: string;
-  alt: string;
-  videoSrc?: string;
-  posterSrc?: string;
-}
 
 interface Project {
   id: number;
@@ -26,7 +19,7 @@ interface Project {
   description: string[];
   applications: string[];
   publications: string[];
-  galleryImages: ProjectImage[];
+  figures: Figure[];
 }
 
 const projects: Project[] = [
@@ -49,18 +42,15 @@ const projects: Project[] = [
       '3D defect detection',
     ],
     publications: ['RFIC 2026', 'TMTT 2026', 'JSSC 2025', 'TCAS-I 2024', 'ESSCIRC 2023', 'RFIC 2022', 'IEEE Comm. Mag. 2020'],
-    galleryImages: [
-      {
-        src: '/images/research/visuals/research-radar-target-interaction-v3.webp',
-        alt: 'HIE millimeter-wave radar illuminating static and moving targets with reflected signals returning to the receive channels',
-      },
-      { src: '/images/research/radar-5.png', alt: 'Radar App1' },
-      { src: '/images/research/radar_precise_applications.png', alt: 'Radar App2' },
-      { src: '/images/research/radar_DB_MIMO_setup.png', alt: 'Radar Meas Setup' },
-      { src: '/images/research/radar_angular_resolution.png', alt: 'Radar Angular Resolution' },
-      { src: '/images/research/radar_DAPMCW.png', alt: 'Radar Chip3' },
-      { src: '/images/research/radar_DB_MIMO.png', alt: 'Radar Chip2' },
-      { src: '/images/research/radar-1.png', alt: 'Radar Chip1' },
+    figures: [
+      { src: '/images/research/visuals/research-radar-target-interaction-v3.webp', width: 1672, height: 941, caption: 'Concept: a radar chip illuminates a corner reflector and a moving target, and the echoes return to its receive channels.' },
+      { src: '/images/research/radar-5.png', width: 917, height: 465, caption: 'Where chip-scale radars fit: traffic, indoor monitoring and human-robot interaction.' },
+      { src: '/images/research/radar_precise_applications.png', width: 2386, height: 1586, caption: 'Uses of precise ranging, illustrated: tank level, machining, bridge deflection and robot safety.' },
+      { src: '/images/research/radar_DB_MIMO_setup.png', width: 3774, height: 1484, caption: 'Angle measurement of the 25/75 GHz MIMO radar: two corner reflectors in front of the device under test, with a laser meter and a protractor as reference.' },
+      { src: '/images/research/radar_angular_resolution.png', width: 1584, height: 754, caption: 'Two objects at −5.1° and 7.3°, with and without phase dithering; the 3 dB beamwidths are 5.2° and 5.3°.' },
+      { src: '/images/research/radar_DAPMCW.png', width: 2230, height: 1520, caption: 'Doppler-assisted PMCW radar die, 1.55 mm × 1 mm.' },
+      { src: '/images/research/radar_DB_MIMO.png', width: 2134, height: 1586, caption: '25/75 GHz MIMO FMCW radar die, with fundamental and third-harmonic transceivers.' },
+      { src: '/images/research/radar-1.png', width: 893, height: 474, caption: '49–63 GHz FMCW radar die, 3 mm × 1.5 mm: two receivers, two transmitters, VCO and PLL.' },
     ],
   },
   {
@@ -79,13 +69,13 @@ const projects: Project[] = [
       'Security screening',
     ],
     publications: ['JSSC 2026', 'RWW 2026', 'APR 2020', 'TAP 2022', 'APS 2021', 'JSSC 2017', 'JSSC 2016', 'ESSCIRC 2016', 'ISSCC 2015'],
-    galleryImages: [
-      { src: '/images/research/thz-1.jpg', alt: 'THz power generation circuit' },
-      { src: '/images/research/thz-2.jpg', alt: 'THz harmonic analysis' },
-      { src: '/images/research/thz-3.jpg', alt: 'THz measurement setup' },
-      { src: '/images/research/thz-4.png', alt: 'THz output spectrum' },
-      { src: '/images/research/thz-5.png', alt: 'THz chip micrograph' },
-      { src: '/images/research/thz-6.png', alt: 'THz performance comparison' },
+    figures: [
+      { src: '/images/research/thz-1.jpg', width: 1128, height: 903, caption: 'Output power against frequency for common sources, and the THz gap between electronics and lasers.' },
+      { src: '/images/research/thz-2.jpg', width: 1151, height: 985, caption: 'Our THz sources beside published silicon and III-V designs; harmonics carry power beyond the transistor’s fmax.' },
+      { src: '/images/research/thz-3.jpg', width: 1406, height: 1021, caption: 'Power and frequency of THz sources by development year, from 1960 on.' },
+      { src: '/images/research/thz-4.png', width: 454, height: 431, caption: 'Constellations from 16-QAM at 38 Gb/s to 512-QAM at 16.2 Gb/s, with their error vector magnitude and output power.' },
+      { src: '/images/research/thz-5.png', width: 631, height: 341, caption: 'Stacked-patch antenna on a flexible circuit board: layers, reflection and gain, simulated and measured.' },
+      { src: '/images/research/thz-6.png', width: 546, height: 448, caption: '110–143 GHz power amplifier die; the amplifier measures 992 µm × 439 µm.' },
     ],
   },
   {
@@ -103,20 +93,20 @@ const projects: Project[] = [
       'Imaging',
     ],
     publications: ['JSSC 2025', 'TCAS2 2024', 'TCAS1 2023', 'SSCL 2018', 'TMTT 2019', 'RFIC 2022', 'MWTL 2025'],
-    galleryImages: [
-      { src: '/images/research/siggen-1.png', alt: 'Signal generation overview' },
-      { src: '/images/research/siggen-2.png', alt: 'Signal generation circuit topology' },
-      { src: '/images/research/siggen-3.png', alt: 'Oscillator phase noise performance' },
-      { src: '/images/research/siggen-4.png', alt: 'Wideband tuning range results' },
-      { src: '/images/research/siggen-5.png', alt: 'Signal generation chip photo' },
-      { src: '/images/research/siggen-6.png', alt: 'Signal generation measurement 6' },
-      { src: '/images/research/siggen-7.png', alt: 'Signal generation measurement 7' },
-      { src: '/images/research/siggen-8.png', alt: 'Signal generation measurement 8' },
-      { src: '/images/research/siggen-9.png', alt: 'Signal generation measurement 9' },
-      { src: '/images/research/siggen-10.png', alt: 'Signal generation measurement 10' },
-      { src: '/images/research/siggen-11.png', alt: 'Signal generation measurement 11' },
-      { src: '/images/research/siggen-12.png', alt: 'Signal generation measurement 12' },
-      { src: '/images/research/siggen-13.png', alt: 'Signal generation measurement 13' },
+    figures: [
+      { src: '/images/research/siggen-1.png', width: 695, height: 728, caption: 'Phase noise of the 76–82 GHz VCO, with its 1/f³ and 1/f² regions marked.' },
+      { src: '/images/research/siggen-2.png', width: 515, height: 512, caption: '76–82 GHz VCO, 500 µm × 500 µm with pads.' },
+      { src: '/images/research/siggen-3.png', width: 578, height: 424, caption: 'VCO tank layout: transmission lines, varactors and the second-harmonic output.' },
+      { src: '/images/research/siggen-4.png', width: 610, height: 333, caption: 'Class-D VCO die with its inductor, varactor bank and output buffer labelled.' },
+      { src: '/images/research/siggen-5.png', width: 1014, height: 692, caption: 'Class-D VCO: tuning from 3.10 to 4.66 GHz, frequency pushing, and phase noise across the range.' },
+      { src: '/images/research/siggen-6.png', width: 934, height: 672, caption: '174–232 GHz VCO: output power and DC-to-RF efficiency across the tuning range.' },
+      { src: '/images/research/siggen-7.png', width: 625, height: 392, caption: 'Phase noise measured at 221.3 GHz.' },
+      { src: '/images/research/siggen-8.png', width: 355, height: 279, caption: '174–232 GHz SiGe VCO die, 0.620 mm × 0.458 mm.' },
+      { src: '/images/research/siggen-9.png', width: 1186, height: 620, caption: 'Oscillator schematic, and the separate paths of its fundamental and harmonic signals.' },
+      { src: '/images/research/siggen-10.png', width: 679, height: 308, caption: 'Signal paths for the differential mode at f₀ and the common mode at 2f₀.' },
+      { src: '/images/research/siggen-11.png', width: 695, height: 390, caption: 'How power variation across a chirp changes the beat-signal spectrum of an FMCW radar.' },
+      { src: '/images/research/siggen-12.png', width: 416, height: 469, caption: 'Spectrum and phase noise of the 88 GHz oscillator: −106.9 dBc/Hz at 1 MHz offset.' },
+      { src: '/images/research/siggen-13.png', width: 260, height: 185, caption: '88 GHz SiGe oscillator, 200 µm × 140 µm.' },
     ],
   },
   {
@@ -135,20 +125,10 @@ const projects: Project[] = [
       'Design-space exploration',
     ],
     publications: ['NeurIPS 2025', 'RadarConf 2025', 'NeurIPS Workshop 2024', 'ICML 2023'],
-    galleryImages: [
-      {
-        src: '/images/research/ai-beam-control-poster.jpg',
-        videoSrc: '/images/research/ai-beam-control.mp4',
-        posterSrc: '/images/research/ai-beam-control-poster.jpg',
-        alt: 'AI-driven beam control animation',
-      },
-      { src: '/images/research/ai-combined-figs.jpg', alt: 'AI circuit design combined figures' },
-      {
-        src: '/images/research/ai-animation-poster.jpg',
-        videoSrc: '/images/research/ai-animation.mp4',
-        posterSrc: '/images/research/ai-animation-poster.jpg',
-        alt: 'AI design flow animation',
-      },
+    figures: [
+      { src: '/images/research/ai-beam-control-poster.jpg', width: 960, height: 540, videoSrc: '/images/research/ai-beam-control.mp4', caption: 'Concept animation: a legged robot steers the beam of the array on its front.' },
+      { src: '/images/research/ai-combined-figs.jpg', width: 1920, height: 1532, caption: 'Layout-aware design flow: from a specification to a topology, its sizes and its layout.' },
+      { src: '/images/research/ai-animation-poster.jpg', width: 960, height: 540, videoSrc: '/images/research/ai-animation.mp4', caption: 'Concept animation: a planar array steers its beam by changing the pattern across its aperture.' },
     ],
   },
   {
@@ -166,12 +146,12 @@ const projects: Project[] = [
       'Non-Boolean pattern recognition',
     ],
     publications: ['TNANO 2016', 'TNANO 2025'],
-    galleryImages: [
-      { src: '/images/research/device-1.jpg', alt: 'Emerging device overview' },
-      { src: '/images/research/device-2.jpg', alt: 'Spin-logic device simulation' },
-      { src: '/images/research/device-3.png', alt: 'Janus 2D material structure' },
-      { src: '/images/research/device-4.png', alt: 'Tunneling FET characteristics' },
-      { src: '/images/research/device-5.png', alt: 'Device performance benchmarks' },
+    figures: [
+      { src: '/images/research/device-1.jpg', width: 1067, height: 895, caption: 'All-spin logic: magnets switched through a metallic interconnect, and a detector that compares an input image with a trained one.' },
+      { src: '/images/research/device-2.jpg', width: 1040, height: 857, caption: 'From neurons to spin-based majority gates, the idea behind the smart detector cell.' },
+      { src: '/images/research/device-3.png', width: 524, height: 297, caption: 'Dual-gate tunnelling transistor with a Janus PtSSe channel.' },
+      { src: '/images/research/device-4.png', width: 595, height: 446, caption: 'Transfer curves of the tunnelling transistor at two doping levels.' },
+      { src: '/images/research/device-5.png', width: 566, height: 563, caption: 'Transmission eigenstates in the off and on states; in the on state electrons cross the marked tunnelling region.' },
     ],
   },
 ];
@@ -221,33 +201,10 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
       </div>
 
-      {project.galleryImages.length > 0 && (
-        <div className="mt-8">
-          <h4 className="text-sm font-semibold text-eng-blue mb-3">Gallery</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {project.galleryImages.map((img, imgIdx) => (
-              <div key={imgIdx} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-panel-line bg-slate-warm">
-                {img.videoSrc ? (
-                  <video
-                    className="h-full w-full object-cover"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    poster={img.posterSrc ?? img.src}
-                    aria-label={img.alt}
-                  >
-                    <source src={img.videoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <Image src={img.src} alt={img.alt} fill className="object-cover" />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="mt-8">
+        <h4 className="text-sm font-semibold text-eng-blue mb-3">Gallery</h4>
+        <FigureGallery figures={project.figures} />
+      </div>
     </motion.div>
   );
 }

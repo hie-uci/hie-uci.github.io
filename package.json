@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "images": "node scripts/build-images.mjs",
+    "predev": "npm run images",
     "dev": "next dev",
+    "prebuild": "npm run images",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -37,6 +40,7 @@
     "@types/three": "^0.186.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.10",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.3.2",
     "tsx": "^4.23.0",
     "typescript": "^5.9.3"

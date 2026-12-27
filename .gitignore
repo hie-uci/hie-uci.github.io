@@ -18,6 +18,9 @@
 /.next/
 /out/
 
+# resized images, made from public/images by scripts/build-images.mjs
+/public/img/
+
 # production
 /build
 
