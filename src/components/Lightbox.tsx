@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useHydrated } from '@/lib/useHydrated';
 
 interface LightboxProps {
   isOpen: boolean;
@@ -37,6 +39,7 @@ function Arrow({ direction, onClick }: { direction: 'prev' | 'next'; onClick: ()
 
 /** A picture enlarged over the page. Escape closes it, the arrow keys step, focus returns to the opener. */
 export default function Lightbox({ isOpen, onClose, src, alt, title, description, onPrev, onNext }: LightboxProps) {
+  const hydrated = useHydrated();
   const closeRef = useRef<HTMLButtonElement>(null);
   const actions = useRef({ onClose, onPrev, onNext });
 
@@ -62,7 +65,11 @@ export default function Lightbox({ isOpen, onClose, src, alt, title, description
     };
   }, [isOpen]);
 
-  return (
+  if (!hydrated) return null;
+
+  // On <body>: inside a glass panel, whose backdrop-filter makes it the frame of reference for
+  // `position: fixed`, the overlay would cover the panel instead of the window.
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -103,6 +110,7 @@ export default function Lightbox({ isOpen, onClose, src, alt, title, description
           </figure>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

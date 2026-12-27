@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInView } from 'framer-motion';
+import { useHydrated } from '@/lib/useHydrated';
 import { useMotionMode } from '@/lib/useMotionMode';
 
 /*
@@ -13,13 +14,6 @@ import { useMotionMode } from '@/lib/useMotionMode';
 
 /** Class for the signal colour: amber on light backgrounds, UCI Gold on dark. */
 export const SIGNAL = 'text-amber-500 dark:text-uci-gold';
-
-const noSubscribe = () => () => {};
-
-/** False in the server render and during hydration, true afterwards. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(noSubscribe, () => true, () => false);
-}
 
 /** Seconds since the clock started, advanced while `running` at about 30 updates a second. */
 function useClock(running: boolean, start: number): number {
