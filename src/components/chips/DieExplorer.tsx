@@ -24,6 +24,12 @@ export default function DieExplorer({ chip }: { chip: Chip }) {
   const [trouble, setTrouble] = useState('');
   const { blocks } = chip;
   const box = active === null ? null : blocks[active];
+  const toggle = () => {
+    setTrouble('');
+    setView((v) => (v === 'up' ? 'down' : 'up'));
+  };
+  /** Fetches the 3D view's code and the model while the pointer is still on its way to the click. */
+  const warm = () => void import('./Chip3D').then((m) => m.warmUp(chip.slug));
   // A block can lie inside another one (the coil inside its choke): the smaller box has to be on top to be reached.
   const hitOrder = blocks.map((_, i) => i).sort((a, b) => blocks[b].w * blocks[b].h - blocks[a].w * blocks[a].h);
 
@@ -70,7 +76,7 @@ export default function DieExplorer({ chip }: { chip: Chip }) {
           )}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" onClick={() => setView((v) => (v === 'up' ? 'down' : 'up'))} className="btn btn-outline">
+          <button type="button" onPointerEnter={warm} onFocus={warm} onClick={toggle} className="btn btn-outline">
             {view === 'up' ? 'Back to the photograph' : 'See it in 3D'}
           </button>
           <button type="button" onClick={() => setZoomed(true)} className="link-more">

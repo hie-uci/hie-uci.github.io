@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { StageRuntime } from '@/components/rf/three/stageRuntime';
 import { outlines, toEdge, type ChipModel, type Metal, type Outline, type Part, type Vec } from '@/lib/chipModel';
+import type { Point } from '@/lib/fitView';
 import { studioEnvironment } from './studioLight';
 
 /** The longer side of every die, in scene units. */
@@ -9,8 +10,13 @@ const WIDE = 10;
 const LEVEL = [0.015, 0.1, 0.2, 0.3];
 const THICKNESS: Record<number, number> = { 1: 0.05, 2: 0.1, 3: 0.17 };
 const PAD = { base: 0.1, thickness: 0.05 };
+/** Just above the highest metal. */
+const TOP = LEVEL[3] + THICKNESS[3] + 0.02;
+/** Share of the rise after which nothing is left of the photo. */
+const FADED = 0.42;
 const SLAB = 0.72;
-const BACKDROP = '#060a13';
+const WIRE = { steps: 26, sides: 8 };
+export const BACKDROP = '#060a13';
 
 const METALS: Record<Metal, THREE.MeshStandardMaterialParameters> = {
   copper: { color: '#ec8a4e', metalness: 1, roughness: 0.27 },
@@ -21,9 +27,10 @@ const METALS: Record<Metal, THREE.MeshStandardMaterialParameters> = {
 
 export interface ChipScene {
   root: THREE.Group;
-  /** Size of the die in scene units. */
-  width: number;
+  /** Depth of the photo in scene units when it lies flat, in the page's proportions. */
   depth: number;
+  /** Points that have to be in the picture. */
+  reach: Point[];
   /** 0: the flat photo; 1: the metal at its full height. */
   raise(share: number): void;
 }
@@ -79,11 +86,24 @@ function bondWire(wire: [number, number, number, number], model: ChipModel, scal
   const at = place([x, y]);
   const from = new THREE.Vector3(at.x, 0.17, -at.y);
   const step = (share: number, rise: number) => from.clone().add(new THREE.Vector3(ux * out * share, rise, uy * out * share));
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from, step(0.14, 0.27), step(0.5, 0.2), step(1, -0.86)]), 26, 0.02, 8);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from, step(0.14, 0.27), step(0.5, 0.2), step(1, -0.86)]), WIRE.steps, 0.02, WIRE.sides);
 }
 
-/** A die in the scene: silicon, the photo on it, and the traced metal that rises from the photo. */
-export function buildChipScene(model: ChipModel, photo: THREE.Texture): ChipScene {
+/** What has to be in the picture: the die and the first half of every bond wire; the rest may leave the frame. */
+function outermost(wires: THREE.BufferGeometry | undefined, width: number, depth: number): Point[] {
+  const corners = [-1, 1].flatMap((x) => [-SLAB, LEVEL[3] + THICKNESS[2]].flatMap((y) => [-1, 1].map((z): Point => [(x * width) / 2, y, (z * depth) / 2])));
+  if (!wires) return corners;
+  const at = wires.getAttribute('position');
+  const [round, rings] = [WIRE.sides + 1, WIRE.steps + 1];
+  const near = Array.from({ length: at.count / round }, (_, i) => i).filter((i) => i % rings < rings / 2);
+  return [...corners, ...near.map((i): Point => [at.getX(i * round), at.getY(i * round), at.getZ(i * round)])];
+}
+
+/**
+ * A die in the scene: silicon, the photo on it, and the traced metal that rises from the photo. `aspect`: width over height of
+ * the photo on the page. Some photos are printed squeezed; while the metal rises the die takes on its true proportions.
+ */
+export function buildChipScene(model: ChipModel, photo: THREE.Texture, aspect: number): ChipScene {
   const [mw, mh] = model.mm;
   const scale = WIDE / Math.max(mw, mh * 1.2);
   const [width, depth] = [mw * scale, mh * scale];
@@ -101,10 +121,10 @@ export function buildChipScene(model: ChipModel, photo: THREE.Texture): ChipScen
     }),
   );
   surface.position.y = -0.008;
-  // Unlit and not tone mapped: flat, it looks exactly like the photo on the page that it takes over from.
+  // The photo lies on the metal and fades while it rises. Unlit and not tone mapped: flat, it looks exactly like the photo on the page.
   const picture = new THREE.MeshBasicMaterial({ map: photo, transparent: true, toneMapped: false, depthWrite: false });
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2), picture);
-  sheet.position.y = -0.004;
+  sheet.renderOrder = 1;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(26, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#070c17', roughness: 0.9, envMapIntensity: 0.12 }));
   floor.position.y = -SLAB - 0.015;
   for (const m of [slab, surface, floor]) m.receiveShadow = true;
@@ -126,36 +146,39 @@ export function buildChipScene(model: ChipModel, photo: THREE.Texture): ChipScen
     metal.add(mesh);
   }
   const wires = new THREE.Group();
+  let strands: THREE.BufferGeometry | undefined;
   if (model.wires?.length) {
     const parts = model.wires.map((w) => bondWire(w, model, scale, place));
-    const mesh = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial(METALS.gold));
+    strands = mergeGeometries(parts);
+    const mesh = new THREE.Mesh(strands, new THREE.MeshStandardMaterial(METALS.gold));
     parts.forEach((g) => g.dispose());
     mesh.castShadow = true;
     wires.add(mesh);
   }
   root.add(metal, wires);
 
+  const squeeze = width / aspect / depth;
   return {
     root,
-    width,
-    depth,
+    depth: depth * squeeze,
+    reach: outermost(strands, width, depth),
     raise(share) {
+      root.scale.z = THREE.MathUtils.lerp(squeeze, 1, share);
       metal.scale.y = Math.max(0.02, share);
-      metal.visible = share > 0.01;
+      metal.visible = floor.visible = share > 0;
       wires.visible = share > 0.6;
-      picture.opacity = 1 - share;
-      sheet.visible = share < 1;
-      floor.visible = share > 0.01;
+      sheet.position.y = TOP * metal.scale.y;
+      sheet.visible = share < FADED;
+      picture.opacity = 1 - THREE.MathUtils.smoothstep(share, 0, FADED);
     },
   };
 }
 
-/** Studio light, shadows and a dark backdrop for a stage. Returns what undoes it. */
+/** Studio light and shadows for a stage; the backdrop comes with the chip. Returns what undoes it. */
 export function prepareStudio({ renderer, scene, controls }: StageRuntime): () => void {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  scene.background = new THREE.Color(BACKDROP);
   scene.fog = new THREE.Fog(BACKDROP, 26, 46);
   const environment = studioEnvironment(renderer);
   scene.environment = environment;
@@ -178,18 +201,10 @@ export function prepareStudio({ renderer, scene, controls }: StageRuntime): () =
   if (controls) {
     controls.enableZoom = false; // the wheel scrolls the page
     controls.maxPolarAngle = 1.42;
-    controls.autoRotateSpeed = 0.5;
   }
   return () => {
     scene.remove(...lights);
     key.dispose();
     environment.dispose();
   };
-}
-
-/** Whether the visitor may turn the chip, and whether it turns by itself. */
-export function setTurning({ controls }: StageRuntime, byHand: boolean, alone: boolean) {
-  if (!controls) return;
-  controls.enabled = byHand;
-  controls.autoRotate = alone;
 }

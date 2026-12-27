@@ -27,7 +27,7 @@ export class StageRuntime {
   readonly controls: OrbitControls | null;
 
   private readonly handlers = new Set<FrameHandler>();
-  private readonly home: { position: THREE.Vector3; target: THREE.Vector3 };
+  private home: { position: THREE.Vector3; target: THREE.Vector3 };
   private dirty = true;
   private running = false;
   private interacting = false;
@@ -65,6 +65,7 @@ export class StageRuntime {
       controls.enablePan = false;
       controls.minDistance = init.minDistance ?? 0.5;
       controls.maxDistance = init.maxDistance ?? 50;
+      init.canvas.style.touchAction = 'pan-y'; // the controls switch all touch scrolling off; a vertical swipe belongs to the page
       controls.addEventListener('start', this.onStart);
       controls.addEventListener('end', this.onEnd);
       controls.addEventListener('change', this.invalidate);
@@ -87,6 +88,11 @@ export class StageRuntime {
     this.dirty = true;
     this.ensureLoop();
   };
+
+  /** Makes the present view the one a double click returns to. */
+  setHome() {
+    this.home = { position: this.camera.position.clone(), target: this.controls?.target.clone() ?? this.home.target };
+  }
 
   resetView() {
     this.camera.position.copy(this.home.position);
@@ -165,6 +171,8 @@ export class StageRuntime {
     }
     disposeObject(this.scene);
     this.renderer.dispose();
+    // A browser keeps only a few contexts alive; one whose canvas left the page is given back at once.
+    if (!this.renderer.domElement.isConnected) this.renderer.forceContextLoss();
   }
 }
 
