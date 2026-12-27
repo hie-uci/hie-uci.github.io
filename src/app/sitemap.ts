@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next';
 import { chips } from '@/data/chips';
+import { paperPath, papers } from '@/data/papers';
+import { TOPICS, topicPath } from '@/data/topics';
 import { TOOLS, toolPath } from './rf-toolbox/tools';
 
 export const dynamic = 'force-static';
@@ -31,10 +33,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         : 'yearly' as const,
     priority: route === '' ? 1 : route === '/research' || route === '/publications' ? 0.9 : 0.7,
   }));
-  const tools = TOOLS.map((tool) => ({
-    url: `${baseUrl}${toolPath(tool.slug)}`,
+  const deeper = [...TOPICS.map((t) => topicPath(t.slug)), ...papers.map((p) => paperPath(p.slug)), ...TOOLS.map((t) => toolPath(t.slug))].map((path) => ({
+    url: `${baseUrl}${path}`,
     changeFrequency: 'yearly' as const,
     priority: 0.5,
   }));
-  return [...pages, ...tools];
+  return [...pages, ...deeper];
 }

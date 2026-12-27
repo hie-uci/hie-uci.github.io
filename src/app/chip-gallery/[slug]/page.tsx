@@ -8,7 +8,8 @@ import DieExplorer from '@/components/chips/DieExplorer';
 import GhostTargets from '@/components/chips/ghosts/GhostTargets';
 import ChipInUse from '@/components/chips/ChipInUse';
 import { chips, type Chip } from '@/data/chips';
-import { getPublication } from '@/data/publications';
+import { paperOf, paperPath } from '@/data/papers';
+import { getPublication, type Publication } from '@/data/publications';
 import { articleJsonLd, chipSocialImage, createPageMetadata, serializeJsonLd } from '@/lib/metadata';
 
 export const dynamicParams = false;
@@ -48,6 +49,17 @@ function Results({ chip }: { chip: Chip }) {
   );
 }
 
+function PaperLink({ publication }: { publication: Publication }) {
+  const paper = paperOf(publication);
+  if (!paper) return null;
+  return (
+    <Link href={paperPath(paper.slug)} className="ml-4 font-medium text-uci-blue underline decoration-current/40 underline-offset-4 hover:decoration-current dark:text-sky-300">
+      In short
+      <span className="sr-only">: {publication.title}</span>
+    </Link>
+  );
+}
+
 function Papers({ chip }: { chip: Chip }) {
   return (
     <section>
@@ -60,7 +72,10 @@ function Papers({ chip }: { chip: Chip }) {
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <p className="mt-1 text-sm text-gray-500">{p.authors}</p>
-            <p className="mt-0.5 text-sm italic text-gray-700">{p.venue}, {p.year}</p>
+            <p className="mt-0.5 text-sm text-gray-700">
+              <span className="italic">{p.venue}, {p.year}</span>
+              <PaperLink publication={p} />
+            </p>
           </li>
         ))}
       </ul>

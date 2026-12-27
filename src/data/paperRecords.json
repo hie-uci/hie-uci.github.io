@@ -1,0 +1,449 @@
+{
+ "jsteap26-layout": {
+  "doi": "10.1109/jsteap.2026.3722758",
+  "authors": [
+   "Yilun Huang",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "Radio-frequency (RF) and microwave integrated-circuit design is increasingly dominated by post-layout electromagnetic (EM) effects, which often trigger expensive cycles of physical design, EM simulation, and manual tuning. This article presents an artificial-intelligence (AI)-assisted, EM-aware physical-synthesis framework that maps RF and analog circuit netlists directly to design-rule-check (DRC)-clean GDSII layouts while explicitly accounting for EM behavior. The proposed flow integrates: 1) an attention-based feature interaction network (AFIN) encoder that serves as a unified neural EM surrogate for on-chip inductors, transformers, and transmission lines, complemented by a dedicated coupling multi-layer perceptron (MLP) for parasitic interaction prediction; 2) physics/analytic models for capacitors and resistors; 3) automatic extraction of layout constraints and design intent from netlists and spec-hint files; and 4) a circuit- and frequency-aware placement-and-routing engine. The inductor surrogate is trained on 18,210 octagonal configurations with 1–100 GHz frequency sweeps, yielding 7.5 million samples and achieving Q-factor prediction with R²=0.992; gradient-based inverse design achieves Q> 18 in 93% and Q> 25 in 86% of tested design points. A transformer surrogate covers 17,820 dual-inductor 4-port configurations (3.55 million samples), achieving R²≥ 0.998 on all S-parameter magnitudes. A companion transmission-line (TL) surrogate, covering 32,700 microstrip and coplanar-waveguide (CPW) cells (6.51 million samples), predicts S-parameters with R²> 0.99. A TL–inductor coupling surrogate trained on 1458 four-port structures (290 K samples) predicts coupling with R²=0.99 and 1.95% mean absolute percentage error (MAPE), enabling gradient-based spacing optimization. In total, the surrogate library spans 70,188 parameterized cells and over 17.8 million data points. The framework supports four representative circuit categories—voltage-controlled oscillators (VCOs), power amplifiers (PAs), low-noise amplifiers (LNAs), and mixers—and automatically assigns spacing and routing rules based on circuit type and operating frequency. Across case studies in a 22-nm RF complementary metal-oxide-semiconductor (CMOS) process, the proposed flow produces hierarchical layouts whose EM- and circuit-level performance closely tracks the target specifications, while reducing manual layout effort. These results suggest a path toward AI-enabled, EM-conscious netlist-to-GDSII layout synthesis for RF and mm-wave circuits."
+ },
+ "apl26-mote2": {
+  "doi": "10.1063/5.0323824",
+  "authors": [
+   "M. Berahman",
+   "Amin Montazar",
+   "Y T Huang",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "Gigahertz frequency mixing and multiplication are demonstrated in ambipolar few-layer MoTe2 transistors based on all-van der Waals architecture. The devices combine few-layer MoTe2 channels with graphene electrodes and hexagonal boron nitride dielectric/encapsulation layers, reducing contact-induced disorder and Fermi-level pinning while preserving symmetric ambipolar transport. Lateral and vertical transistor geometries exhibit V-shaped transfer characteristics with high current modulation, including ION/IOFF ratios exceeding 105. When biased near the charge-neutrality point, the nonlinear ambipolar response enables radio frequency mixing and harmonic generation under gigahertz excitation. In the lateral device, a 1 GHz input produces clearly resolved harmonics up to the eighth order, while vertical devices also show strong nonlinear frequency conversion. To evaluate mechanical robustness, the same van der Waals design is implemented on a flexible Kapton substrate. The flexible transistor retains ambipolar transport and demonstrates robust nonlinear radio frequency functionality under bending, indicating that the device functionality is preserved under moderate mechanical strain. These results establish all-van der Waals MoTe2 transistors as compact and mechanically adaptable building blocks for high-frequency analog signal-processing applications."
+ },
+ "tmtt26-mimo": {
+  "doi": "10.1109/tmtt.2026.3682175",
+  "authors": [
+   "Xuyang Liu",
+   "Zhengyang Zhang",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "We present a dual-band (DB), 2TX–4RX frequency-modulated continuous-wave (FMCW) radar in a non-uniform linear array (NULA). This design mitigates the fundamental tradeoffs of angular resolution versus field of view (FoV). The radar chip, fabricated in 65-nm CMOS, operates at 23–27 GHz and its third harmonic at 69–81 GHz. Phase-synchronized frequency conversion with an onboard NULA enables joint DB operation. The radar array achieves 6.1° and 5.1° angular resolution by deploying two- and three-time phase dithering, respectively. A range resolution of 1.6 cm is verified by a two-target over-the-air (OTA) measurement. The 2TX–2RX transceiver chip delivers output power of 10.1/8.1 dBm (fundamental/harmonic) and noise figure (NF) of 10.7/19.4 dB with 3.1 mm2 area. The combined power consumption of the 2TX–4RX radar chiplet is 972 mW. These results demonstrate that the proposed architecture overcomes radar sensing tradeoffs without additional antennas or higher carrier frequencies."
+ },
+ "jssc26-pa": {
+  "doi": "10.1109/jssc.2026.3659771",
+  "authors": [
+   "Md Hedayatullah Maktoomi",
+   "Xuyang Liu",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "In this article, a broadband power amplifier (PA) with an enhanced output power is proposed for the D-band frequency range. By deploying a new device-centric power model for cascode PA stages, it is first shown how an enhanced output power can be achieved by precisely choosing the device sizes in a cascode PA. Leveraging this finding, a novel three-transistor configuration is introduced where the additional transistor not only reuses the excess current due to the device size mismatch, but also helps increase the power gain. To further enhance the output power across a large bandwidth, a 4-way slotline-based dual-coupled differential power combiner (DCDPC) is proposed. An even-odd mode analysis is presented to evaluate the impedance matching performance of the DCDPC combiner. By combining the proposed PA stage and the broadband combiner, a three-stage PA is designed and fabricated in a 65-nm bulk CMOS process. The measured data show that a peak saturated output power of 19 dBm, a peak gain of 15.3dB, and a power added efficiency (PAE) of 5.3% is achieved. The PA is examined under various orders of amplitude modulations, where error vector magnitudes (EVMs) of ≤ -21 dB have been consistently achieved. The fabricated chip occupies a core area of 0.99× 0.48 mm2."
+ },
+ "arxiv25-supervised": {
+  "doi": "10.48550/arxiv.2501.11839",
+  "authors": [
+   "Asal Mehradfar",
+   "Xuzhe Zhao",
+   "Yue Niu",
+   "Sara Babakniya",
+   "Mahdi Alesheikh",
+   "Hamidreza Aghasi",
+   "Salman Avestimehr"
+  ],
+  "abstract": "Automating analog and radio-frequency (RF) circuit design using machine learning (ML) significantly reduces the time and effort required for parameter optimization. This study explores supervised ML-based approaches for designing circuit parameters from performance specifications across various circuit types, including homogeneous and heterogeneous designs. By evaluating diverse ML models, from neural networks like transformers to traditional methods like random forests, we identify the best-performing models for each circuit. Our results show that simpler circuits, such as low-noise amplifiers, achieve exceptional accuracy with mean relative errors as low as 0.3% due to their linear parameter-performance relationships. In contrast, complex circuits, like power amplifiers and voltage-controlled oscillators, present challenges due to their non-linear interactions and larger design spaces. For heterogeneous circuits, our approach achieves an 88% reduction in errors with increased training data, with the receiver achieving a mean relative error as low as 0.23%, showcasing the scalability and accuracy of the proposed methodology. Additionally, we provide insights into model strengths, with transformers excelling in capturing non-linear mappings and k-nearest neighbors performing robustly in moderately linear parameter spaces, especially in heterogeneous circuits with larger datasets. This work establishes a foundation for extending ML-driven design automation, enabling more efficient and scalable circuit design workflows."
+ },
+ "commseng25-subthz": {
+  "doi": "10.1038/s44172-025-00545-9",
+  "authors": [
+   "James Gruber",
+   "Hamad S. Alotaibi",
+   "Amirata Tabatabavakili",
+   "Lili Chen",
+   "Hamidreza Aghasi",
+   "S. M. Hossein Naghavi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "Silicon-based technologies have been researched extensively over the past few decades, but one ongoing problem has been bringing these technologies into the sub-THz regime. For wireless communications, these bands exhibit potential for massive improvements to bandwidth, data rates, etc., but overcoming the limits of operating frequency to allow devices to enter the sub-THz regime has proven challenging when designing working systems. Despite this, researchers have been developing novel ways to construct transceiver systems above 200 GHz. In this article, we showcase interesting designs that push the envelope towards more powerful, faster, and more useful silicon-based transceiver systems. We discuss transmitter systems grouped by modulation schemes as well as incoherent and coherent receiver systems. This allows us to point out the specific difficulties seen throughout these works and describe the direction needed to improve these systems. Finally, we discuss the future direction and application of silicon-based wireless communication systems as they move towards sub-THz regions."
+ },
+ "mwtl25-force": {
+  "doi": "10.1109/lmwt.2025.3556718",
+  "authors": [
+   "Amin Montazar",
+   "Xuyang Liu",
+   "Zhengyang Zhang",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "To bridge the gap between force sensing technologies and wireless communication systems, this letter introduces a hybrid force radiometric array with direct analog force-to-radio-frequency (RF) radiation conversion. The design comprises a thin-film force sensor array, a flexible printed circuit board, an array of four class-D low-power voltage-controlled oscillators (VCOs) in 65-nm CMOS technology for voltage-to-frequency conversion, and a broadband multiport loop antenna for RF radiation. Class-D VCOs consume less than 2 mW of dc power and the system presents a linear force-to-frequency relationship. The measured radiometric array can achieve a force dynamic range of 105 N, a resolution of 0.1 N, and confirmed wireless connectivity of more than 5 m (limited by the laboratory dimensions)."
+ },
+ "tnano25-ptsse": {
+  "doi": "10.1109/tnano.2025.3589902",
+  "authors": [
+   "M. Berahman",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This work explores the electronic transport properties of a double-gated tunneling field effect transistor (TFET) based on Janus monolayer PtSSe. Janus PtSSe, with its unique asymmetrical structure and inherent built-in electric polarization, offers exceptional electronic properties such as a tunable bandgap and high carrier mobility, making it a promising candidate for next-generation electronic devices. Using density functional theory (DFT) and non-equilibrium Green’s function (NEGF) calculations, the performance of the PtSSe-based TFET is evaluated, demonstrating a low subthreshold swing as low as 19 mV/dec and an Ion/Ioff ratio as high as 1.64 × 10⁸, and a maximum operating frequency of 0.88 THz depending achieved through optimization of doping concentration. The study also investigates the impact of spin-orbit coupling on the material’s electronic properties, offering insights for further optimization. These findings establish Janus PtSSe as a promising material for addressing the limitations of conventional silicon-based FETs and advancing nanoscale electronics by enabling high-performance, low-power devices."
+ },
+ "jssc25-fmcw": {
+  "doi": "10.1109/jssc.2025.3556649",
+  "authors": [
+   "Xuyang Liu",
+   "Md Hedayatullah Maktoomi",
+   "Mahdi Alesheikh",
+   "Payam Heydari",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "A 49–63 GHz phase-locked stepped chirp frequency modulated continuous wave (FMCW) radar transceiver (TRX) in a 22-nm fully depleted silicon on insulator (FD-SOI) process is presented. To achieve the desired large bandwidth (BW), the frequency range is split into two sub-chirps, each controlled by distinct phase-locked loops (PLLs)—a reference PLL and a mixing PLL. This novel dual-PLL architecture facilitates a wide effective BW without the need for designing ultra-wideband TRX blocks. This radar TRX supports both free-running and phase-locked operations. The CMOS chip is co-integrated with linear arrays of series-fed patch antennas for each frequency band. The measured effective isotropic radiated power (EIRP) is 9 dBm with a phase noise (PN) of -101.09 dBc/Hz at 1 MHz offset at 56 GHz. The receiver (RX) achieves a 10-dB noise figure (NF). The radar field measurement demonstrates a maximum distance of 5 m and a range resolution of 1.4 cm."
+ },
+ "jssc25-vco": {
+  "doi": "10.1109/jssc.2024.3494538",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Xuyang Liu",
+   "Morteza Tavakoli Taba",
+   "Amirata Tabatabavakili",
+   "Ehsan Afshari"
+  ],
+  "abstract": "This article presents a wideband sub-THz Colpitts voltage-controlled oscillator (VCO) with a novel harmonic-assisted technique to enhance power efficiency across a large tuning range. We first show how the proposed oscillator architecture operates compared to conventional Colpitts oscillators and present the efficiency enhancement techniques. Furthermore, we demonstrate a harmonic-based adjustment of power efficiency using a variable impedance at the device embedding network. We also evaluate the effect of the harmonic-assisted operation on the phase noise of the oscillator through the comparison of simulation and measurement results. The circuit is fabricated in a 55-nm SiGe BiCMOS technology occupying a compact area of 0.29 mm2. A 174–232-GHz oscillation bandwidth (28.6%) is achieved with a peak output power of −0.4 dBm and 2.9% peak dc-to-RF efficiency while the power variation across the tuning range is 5.8 dB and a 41-GHz 3-dB bandwidth of output power is achieved. The best-measured phase noise is −100 dBc/Hz at the 10-MHz offset."
+ },
+ "tcas2-24-class-d": {
+  "doi": "10.1109/tcsii.2024.3407842",
+  "authors": [
+   "Xuyang Liu",
+   "Behnam Moradi",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This brief presents an ultra-low-power class-D voltage-controlled oscillator (VCO) designed for GHz applications that mandate decent phase noise performance. A waveform-centric approach of phase noise reduction by controlling the ratio between the floating and single-ended (SE) capacitors in an oscillator tank is proposed. By co-designing an RF choke with the tank inductor to introduce high impedance for the floating capacitors, the optimum capacitance ratio is maintained across the tuning range. The VCO is fabricated in 65nm Bulk CMOS technology and achieves a measured phase noise of −118.36 dBc/Hz and −138.64 dBc/Hz, and figure-of-merit of 192.89 dBc/Hz and 194.52 dBc/Hz at 1 MHz and 10 MHz offset frequencies, respectively. The VCO’s lowest measured 1/f³ corner is approximately 50kHz, which enables a decent figure-of-merit (FoM) down to a frequency offset of 10 kHz. The VCO features a tuning range of 40% (3.1 GHz - 4.66 GHz) using a one-bit switch to realize two-point modulation in phase-locked loops (PLLs) with milliwatt-level power consumption."
+ },
+ "tcas1-24-vco": {
+  "doi": "10.1109/tcsi.2023.3324608",
+  "authors": [
+   "Behnam Moradi",
+   "Xuyang Liu",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "We present a mm-wave low-phase-noise (PN) and power-efficient super-harmonic voltage controlled oscillator (VCO) based on a new PN and harmonic power manipulation technique by shaping voltage waveforms. By observing the effect of relative amplitude and phase of fundamental and second harmonic voltage components across the transistor terminals, it is shown how the impulse sensitivity function (ISF) associated with the noise of transistor as well as generated harmonic power by the active device are inter-related. By systematically choosing the passive embedding of the transistor inside the proposed VCO, it is shown how the circuit can achieve a very low PN while maintaining a high harmonic power generation efficiency. The proposed VCO is fabricated in 65-nm Bulk CMOS technology and achieves a measured frequency tuning range (FTR) of 76–82 GHz with a PN of -109.8 dBc/Hz at 1MHz offset frequency, and a peak figure-of-merit (FoM) of 189.3 dBc/Hz. The proposed VCO demonstrates a 4.6% DC-to-RF efficiency and a peak output power of -0.6 dBm. To the best of our knowledge, This work demonstrates the highest FOM among Si/SiGe varactor-based oscillators operating at this frequency band, to date."
+ },
+ "access23-antenna": {
+  "doi": "10.1109/access.2023.3250270",
+  "authors": [
+   "Md Hedayatullah Maktoomi",
+   "Soheil Saadat",
+   "Omeed Momeni",
+   "Payam Heydari",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This paper provides an overview of broadband terahertz antenna elements and arrays for integrated communication systems. The fundamental challenges of integrated on-chip and off-chip antenna design, the trade-offs between performance metrics, and the impact of interface between the chip and off-chip antennas are studied in detail. The limitations and benefits of various interface technologies are discussed. The deployment of printed circuit boards (PCB) and flexible printed circuits (FPC) technologies for implementation of efficient broadband antennas is compared against on-chip counterparts. As a proof of concept, an off-chip antenna for the 91–134 GHz is presented."
+ },
+ "tap22-patch": {
+  "doi": "10.1109/tap.2022.3185497",
+  "authors": [
+   "Md Hedayatullah Maktoomi",
+   "Zisong Wang",
+   "Huan Wang",
+   "Soheil Saadat",
+   "Payam Heydari",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "In this article, a wideband aperture-coupled stacked-patch (ACSP) antenna on a flexible material for wireless applications at the WR-08 band is presented. It is shown that conventional designs of ACSP fail to achieve a large bandwidth at this frequency range, and a novel design methodology is proposed. We first propose a broadband impedance matching between the input port and the slot aperture based on two-section wideband distributed network (TWBDN). We also propose a TWBDN matched stacked patch (TMSP) network based on constant VSWR circles to attain broadband matching between the slot aperture and patches in an ACSP. To facilitate the measurements, a novel low-loss transition from a ground-signal-ground (GSG) port to a feedline is proposed. The proposed structure suppresses surface waves induced in the WR-08 band by placing via arrays around the feedline, which largely reduces unwanted resonance modes, thereby leading to uniformly high radiation efficiency across the band. The measured results of the fabricated antenna closely follow the simulations, and a measured peak gain of 7.95 dBi and S11≤ -10 dB across a wide frequency range from 90 to 128.5 GHz is achieved."
+ },
+ "commag20-radar": {
+  "doi": "10.1109/mcom.001.2000544",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Payam Heydari"
+  ],
+  "abstract": "This article provides an overview of current and future implementations of high-resolution millimeter-wave active sensor technologies for applications in cyber-physical systems. The two major groups of active sensors, that is, pulsed and frequency modulated continuous-wave radars, are studied, and their performance for benchmark applications are compared. The specific design challenges of these radar technologies are discussed, and system/block level solutions to mitigate them are proposed. Finally, system architectures to co-integrate the proposed radar-on-chip and 5G communication transmitters are introduced."
+ },
+ "apr20-thz": {
+  "doi": "10.1063/1.5129403",
+  "authors": [
+   "Hamidreza Aghasi",
+   "S. M. Hossein Naghavi",
+   "Morteza Tavakoli Taba",
+   "Mohammed A. Aseeri",
+   "Andreia Cathelin",
+   "Ehsan Afshari"
+  ],
+  "abstract": "We review the recent advances on the implementation of electronic circuits that operate in the millimeter-wave (30–300 GHz) and terahertz (300–3000 GHz) frequency ranges. The focus of this article is on nonlinear phenomena in electronics. The different implementations of nonlinear circuits for the sake of millimeter-wave and terahertz signal generation are studied in this paper. The challenges of signal generation are examined and the benefits and limitations of different schemes of signal generation are discussed. It is shown that nonlinear devices such as electronic transistors exhibit major advantages enabling realization of low-cost and portable circuits for the emerging applications in these frequency ranges. We also review linear and nonlinear design methodologies employing the properties of electromagnetic waves. The electronic systems designed based on the presented ideas are shown to push the previously unbeatable limits of operation in millimeter-wave and terahertz frequency ranges. A discussion on remaining challenges and future directions concludes the paper."
+ },
+ "sscl18-osc": {
+  "doi": "10.1109/lssc.2018.2875832",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "This letter presents an 88-GHz fundamental oscillator. By utilizing a device-centric design technique as well as the self-feeding oscillator topology, the fundamental power generation is optimized. The circuit is fabricated in 130-nm SiGe BiCMOS technology and occupies only 200×140 μm2 area. The oscillator achieves 7.5 dBm of measured peak output power and 19.4% DC-to-RF efficiency. The output frequency is tunable from 87.5 GHz to 88.5 GHz. The measured phase noise is -107 dBc/Hz at 1 MHz offset corresponding to a phase noise figure-of-merit of 191.1 at this offset frequency. To the best of our knowledge, this oscillator exhibits the highest reported DC-to-RF efficiency among Si/SiGe mm-wave oscillators at this frequency range."
+ },
+ "jssc17-quadrupler": {
+  "doi": "10.1109/jssc.2016.2627547",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Andreia Cathelin",
+   "Ehsan Afshari"
+  ],
+  "abstract": "We propose a nonlinear device model and a systematic methodology to generate maximum power at any desired harmonic. The proposed power optimization technique is based on the Volterra-Wiener theory of nonlinear systems. By manipulating the device nonlinearity and optimizing the embedding network, optimum conditions for harmonic power generation are provided. Using this theory, a 920-944-GHz frequency quadrupler is designed in a 130-nm SiGe:C process. The circuit achieves the peak output power of -17.3 and -10 dBm of effective isotropic radiated power and consumes 5.7 mW of dc power. To the best of our knowledge, this circuit demonstrates the highest generated power among Si/SiGe-based sources at this frequency range."
+ },
+ "tnano16-asl": {
+  "doi": "10.1109/tnano.2016.2530779",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Rouhollah Mousavi Iraei",
+   "Azad J Naeemi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "We present a new circuit for non-Boolean recognition of binary images. Employing all-spin logic (ASL) devices, logic comparators and non-Boolean decision blocks for compact and efficient computation are designed. By manipulation of fan-in number in different stages of the circuit, the structure can be extended for larger training sets or larger images. Operating based on the main similarity idea, the system is capable of constructing a mean image and compare it with a separate input image within a short decision time. Taking advantage of the nonvolatility of ASL devices, the proposed circuit is capable of hybrid memory/logic operation. Compared with the existing CMOS pattern recognition circuits, this paper achieves a smaller footprint, lower power consumption, faster decision time, and a lower operational voltage."
+ },
+ "jssc15-tx": {
+  "doi": "10.1109/jssc.2015.2471847",
+  "authors": [
+   "Ruonan Han",
+   "Chen Jiang",
+   "Ali Mostajeran",
+   "Mohammad Emadi",
+   "Hamidreza Aghasi",
+   "Hani Sherry",
+   "Andreia Cathelin",
+   "Ehsan Afshari"
+  ],
+  "abstract": "A high-power 320 GHz transmitter using 130 nm SiGe BiCMOS technology (fT/fmax = 220/280 GHz) is reported. This transmitter consists of a 4 × 4 array of radiators based on coupled harmonic oscillators. By incorporating a signal filter structure called return-path gap coupler into a differential self-feeding oscillator, the proposed 320 GHz radiator simultaneously maximizes the fundamental oscillation power, harmonic generation, as well as on-chip radiation. To facilitate the TX-RX synchronization of a future terahertz (THz) heterodyne imaging chipset, a fully-integrated phase-locked loop (PLL) is also implemented in the transmitter. Such on-chip phase-locking capability is the first demonstration for all THz radiators in silicon. In the far-field measurement, the total radiated power and EIRP of the chip is 3.3 mW and 22.5 dBm, respectively. The transmitter consumes 610 mW DC power, which leads to a DC-to-THz radiation efficiency of 0.54%. To the authors' best knowledge, this work presents the highest radiated power and DC-to-THz radiation efficiency in silicon-based THz radiating sources."
+ },
+ "mwcl15-neg-l": {
+  "doi": "10.1109/lmwc.2014.2382631",
+  "authors": [
+   "Soheil Saadat",
+   "Hamidreza Aghasi",
+   "Ehsan Afshari",
+   "Hossein Mosallaei"
+  ],
+  "abstract": "A negative impedance converter (NIC) design is proposed to obtain a negative inductance of L=-1 nH operating from 0.1 to 6 GHz. The design is based on Linvill's open circuit stable topology, and it is implemented by 65 nm CMOS process to achieve a low power negative inductance integrated circuit. The NIC circuit is attached to a 1.2 V dc power supply and consumes 5 mW of power. The simulation and theoretical results are compared with the measurement, and good agreements are obtained."
+ },
+ "eurasip11-loc": {
+  "doi": "10.1186/1687-6180-2011-81",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Hamidreza R. Amindavar",
+   "Alireza Aghasi"
+  ],
+  "abstract": "We consider the localization problem of multiple wideband sources in a multi-path environment by coherently taking into account the attenuation characteristics and the time delays in the reception of the signal. Our proposed method leaves the space for unavailability of an accurate signal attenuation model in the environment by considering the model as an unknown function with reasonable prior assumptions about its functional space. Such approach is capable of enhancing the localization performance compared with only utilizing the signal attenuation information or the time delays. In this article, the localization problem is modeled as a cost function in terms of the source locations, attenuation model parameters, and the multi-path parameters. To globally perform the minimization, we propose a hybrid algorithm combining the differential evolution algorithm with the Levenberg-Marquardt algorithm. Besides the proposed combination of optimization schemes, supporting the technical details such as closed forms of cost function sensitivity matrices are provided. Finally, the validity of the proposed method is examined in several localization scenarios, taking into account the noise in the environment, the multi-path phenomenon and considering the sensors being not synchronized."
+ },
+ "ijcee12-loc": {
+  "doi": "10.7763/ijcee.2012.v4.526",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Morteza Hashemi",
+   "Babak Hossein Khalaj"
+  ],
+  "abstract": "The problem of localization in sensor networks, based on both the time delays in signal reception and signal attenuation is considered in this paper. This approach would enhance the localization performance compared to when only phase shifts resulted by time delays or only attenuation information are used. Considering an attenuation model for the signal and taking into account the signal reception delays, a cost function minimization problem is formed. Due to the convergence speed, stability and the advantage of using trust region methods, a Levenberg-Marquardt algorithm is used to find the location of signal sources. Implementation details of the algorithm such as closed form equations to calculate the Jacobian at every iteration are also provided in this paper. At the end, some simulation results would demonstrate the validity of our proposed method. Keywords-sensors, localization, Levenberg-Marquardt algorithm"
+ },
+ "rfic26-pmcw": {
+  "doi": "10.1109/rfic70222.2026.11602168",
+  "authors": [
+   "Zhengyang Zhang",
+   "Xuyang Liu",
+   "Yilun Huang",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This work presents a radar transceiver (TRX) featuring a hybrid operation scheme, where Doppler-CW and PMCW are employed in distinct frequency bands to enable cooperative sensing. By synchronizing the PRBS generator of PMCW radar and the Doppler radar carrier signal, the joint operation achieves range accuracy down to tens of µm without range ambiguity. The radar chip is fabricated in 65 nm CMOS technology, occupies 1.55 mm² of area and consumes 329.7 mW of power, demonstrating 0.18° of phase accuracy leading to 50 µm range accuracy with a meter-scale unambiguous range."
+ },
+ "iscas26-synthesis": {
+  "doi": "10.1109/iscas66217.2026.11562320",
+  "authors": [
+   "Yilun Huang",
+   "Asal Mehradfar",
+   "Salman Avestimehr",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This paper presents an ML-driven framework for automated RF physical synthesis that transforms circuit netlists into manufacturable GDSII layouts. While recent ML approaches demonstrate success in topology selection and parameter optimization, they fail to produce manufacturable layouts due to oversimplified component models and lack of routing capabilities. Our framework addresses these limitations through three key innovations: (1) a neural network framework trained on 18,210 inductor geometries with frequency sweeps from 1–100 GHz, generating 7.5 million training samples that predicts inductor Q-factor with <2% error and enables fast gradient-based layout optimization with a 93.77% success rate in producing high-Q layouts (2) an intelligent P-Cell optimizer that reduces layout area while maintaining design-rule-check (DRC) compliance, and (3) a complete placement and routing engine with frequency-dependent EM spacing rules and DRC-aware synthesis. The neural inductor model demonstrates superior accuracy across 1–100 GHz, enabling EM-accurate component synthesis with real-time inference. The framework successfully generates DRC-aware GDSII layouts for RF circuits, representing a significant step toward automated RF physical design."
+ },
+ "rww26-pa": {
+  "doi": "10.1109/pawr69496.2026.11408619",
+  "authors": [
+   "Md Hedayatullah Maktoomi",
+   "Xuyang Liu",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This paper presents a high-output broadband power amplifier (PA) for the D-band (110–170 GHz) frequency range. To enhance the output power from the PA stage, a current-reuse cascode configuration based on a novel device-centric power maximization is proposed. To facilitate a larger current in the common-gate transistor, an additional third transistor is added to the cascode stage, which enables simultaneous parasitic neutralization, impedance matching, and gain enhancement. To further enhance the output power, a novel slotline-based dual-coupled 4-way differential combiner is proposed. The PA is fabricated in 65-nm CMOS process. The measured peak saturated output power is 19 dBm, and the peak small signal gain is 15.3 dB with 32.8 GHz of bandwidth. Various amplitude modulations are evaluated with this PA with an average output power ≥ 7.5 dBm and an error vector magnitude (EVM) ≤-21 dB."
+ },
+ "radarconf25-beam": {
+  "doi": "10.1109/radarconf2559087.2025.11204903",
+  "authors": [
+   "Andrew Ding",
+   "Yilun Huang",
+   "Sungheon Jeong",
+   "Xuyang Liu",
+   "Hamidreza Aghasi",
+   "Mohsen Imani"
+  ],
+  "abstract": "Cognitive beam steering dynamically adjusts radar beamwidth or direction to regions of interest within the environmental field of view (FOV); this addresses the inefficiencies of traditional radar systems with fixed apertures and static scanning patterns. In automotive scenarios, regions of interest (ROIs) are often sparse within the radar's FOV, leading to underutilized sensing resources and excessive low-value data. To overcome this limitation, the proposed system dynamically controls the radar beam directivity and direction, beamwidth, and scan rate, guided by attention feedback from a compact transformer model. The multi-head attention transformer model identifies ROIs, and a small multi-layer perceptron model generates reflectarray antenna masks to steer the radar beam based on the ROI direction. This environment-informed cognitive approach enables adaptive modulation of the radar's beamwidth and direction, optimizing both power consumption and sensing accuracy. This system is realized on a custom designed 24 GHz 20 × 20 reflectarray antenna. Simulation results demonstrate significant reductions in scanning overhead and data redundancy without compromising radar performance. Our 24 GHz reflectarray demonstrates ± 50° of steering range, with scan loss less than 3 dB."
+ },
+ "neurips25-falcon": {
+  "doi": "10.52202/085713-1819",
+  "authors": [
+   "Asal Mehradfar",
+   "Xuzhe Zhao",
+   "Yilun Huang",
+   "Emir Ceyani",
+   "Yankai Yang",
+   "Shihao Han",
+   "Hamidreza Aghasi",
+   "Salman Avestimehr"
+  ],
+  "abstract": "Designing analog circuits from performance specifications is a complex, multi-stage process encompassing topology selection, parameter inference, and layout feasibility. We introduce FALCON, a unified machine learning framework that enables fully automated, specification-driven analog circuit synthesis through topology selection and layout-constrained optimization. Given a target performance, FALCON first selects an appropriate circuit topology using a performance-driven classifier guided by human design heuristics. Next, it employs a custom, edge-centric graph neural network trained to map circuit topology and parameters to performance, enabling gradient-based parameter inference through the learned forward model. This inference is guided by a differentiable layout cost, derived from analytical equations capturing parasitic and frequency-dependent effects, and constrained by design rules. We train and evaluate FALCON on a large-scale custom dataset of 1M analog mm-wave circuits, generated and simulated using Cadence Spectre across 20 expert-designed topologies. Through this evaluation, FALCON demonstrates >99% accuracy in topology inference, <10% relative error in performance prediction, and efficient layout-aware design that completes in under 1 second per instance. Together, these results position FALCON as a practical and extensible foundation model for end-to-end analog circuit design automation."
+ },
+ "apwc25-ml": {
+  "doi": "10.1109/apwc65665.2025.11190414",
+  "authors": [
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "Modern radio-frequency (RF) and millimeter-wave (mm-wave) circuits are becoming increasingly complex to meet stringent performance requirements for high-speed communications, radar, imaging, and sensing. Manual circuit design flows depend heavily on expert knowledge and lengthy simulations to iteratively tune numerous parameters. Recent advances in machine learning (ML), particularly supervised learning, offer a promising avenue for automating and accelerating circuit design. This paper synthesizes and expands on insights from recent developments, demonstrating how supervised ML models can map performance specifications to optimal circuit parameters. We also delve into technical results from two recent works to highlight reported error rates, data efficiency, and approaches to multi-block circuit design. Key challenges-such as limited data availability, non-unique mappings, and out-of-distribution generalization-are discussed, alongside future directions in datadriven RF design."
+ },
+ "aps25-leaky": {
+  "doi": "10.1109/ap-s/cnc-usnc-ursi55537.2025.11266191",
+  "authors": [
+   "Mahdi Alesheikh",
+   "Soheil Saadat",
+   "Amin Montazar",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This paper presents a leaky-wave antenna (LWA) with a linear frequency-dependent beam-steering profile for monostatic frequency-modulated continuous-wave (FMCW) radar systems, addressing the demand for precise angle estimation in autonomous driving, smart industries, and healthcare applications. The half-width microstrip leaky-wave antenna (HWLWA) operates in the 55-65 GHz range, achieving a measured beam steering of over 30° without requiring physical movement, thereby enhancing radar system efficiency and minimizing power consumption. The antenna demonstrates over 80% efficiency, a peak gain of 13 dBi, and a highly directional radiation pattern with more than 12 dB side-lobe suppression across the bandwidth, achieved through the incorporation of two via arrays. Co-integrated with a 65 nm CMOS radar chipset, measurement results validate the antenna's suitability for high-resolution sensing applications, particularly for direction-of-arrival detection, offering significant power savings compared to traditional multiple-input multiple-output (MIMO) systems."
+ },
+ "aps25-curvature": {
+  "doi": "10.1109/ap-s/cnc-usnc-ursi55537.2025.11265965",
+  "authors": [
+   "Mahdi Alesheikh",
+   "Soheil Saadat",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This article investigates the influential role of flexible antenna array curvature on the performance of 6 G communication systems with carrier frequencies above 100 GHz. It is demonstrated that the curvature of flexible antenna arrays can be leveraged for 2-dimensional beam alignment in phased arrays with relatively small insertion loss. The effect of antenna array bending on the radiation properties such as gain and antenna impedance are analytically studied and simulated for a 4 × 4 microstrip patch antenna array operating between 97.5-102.5 GHz. Moreover, the deployment of this flexible antenna array is examined for 6 G wireless transceivers based on 65 nm CMOS technology and simulated for three variants of quadrature amplitude modulation (4QAM, 16 QAM, and 64 QAM). The communication performance in terms of signal-to-noise ratio (SNR) and bit error rate (BER) is evaluated using analytical derivations and simulation results which exhibit a close match."
+ },
+ "ml4ps24-aicircuit": {
+  "doi": "10.48550/arxiv.2407.18272",
+  "authors": [
+   "Asal Mehradfar",
+   "Xuzhe Zhao",
+   "Yue Niu",
+   "Sara Babakniya",
+   "Mahdi Alesheikh",
+   "Hamidreza Aghasi",
+   "Salman Avestimehr"
+  ],
+  "abstract": "Analog and radio-frequency circuit design requires extensive exploration of both circuit topology and parameters to meet specific design criteria like power consumption and bandwidth. Designers must review state-of-the-art topology configurations in the literature and sweep various circuit parameters within each configuration. This design process is highly specialized and time-intensive, particularly as the number of circuit parameters increases and the circuit becomes more complex. Prior research has explored the potential of machine learning to enhance circuit design procedures. However, these studies primarily focus on simple circuits, overlooking the more practical and complex analog and radio-frequency systems. A major obstacle for bearing the power of machine learning in circuit design is the availability of a generic and diverse dataset, along with robust metrics, which are essential for thoroughly evaluating and improving machine learning algorithms in the analog and radio-frequency circuit domain. We present AICircuit, a comprehensive multi-level dataset and benchmark for developing and evaluating ML algorithms in analog and radio-frequency circuit design. AICircuit comprises seven commonly used basic circuits and two complex wireless transceiver systems composed of multiple circuit blocks, encompassing a wide array of design scenarios encountered in real-world applications. We extensively evaluate various ML algorithms on the dataset, revealing the potential of ML algorithms in learning the mapping from the design specifications to the desired circuit parameters."
+ },
+ "aps24-leaky": {
+  "doi": "10.1109/ap-s/inc-usnc-ursi52054.2024.10686419",
+  "authors": [
+   "Mahdi Alesheikh",
+   "Md Hedayatullah Maktoomi",
+   "Soheil Saadat",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "In this paper, a 2-D beam steering mm-wave antenna based on the leaky wave configuration is presented. Microstrip leaky wave antennas are known to exhibit beam rotation by changing the frequency. In this work, the microstrip leaky wave antenna is adopted and co-integrated with electronically tunable board components that periodically load the antenna. By independent control of variable capacitors and diodes, single-frequency 2-D beam steering across the bandwidth is achieved. The proposed antenna is fabricated in Rogers printed circuit board technologies and the simulation results exhibit a peak realized gain of 8 dBi, radiation bandwidth of 28–34 GHz, radiation efficiency of more than 80%, and more than 90° and 70° of beam rotation in the ϕ and θ directions."
+ },
+ "esscirc23-fmcw": {
+  "doi": "10.1109/esscirc59616.2023.10268798",
+  "authors": [
+   "Xuyang Liu",
+   "Md Hedayatullah Maktoomi",
+   "Mahdi Alesheikh",
+   "Payam Heydari",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "This paper presents an mmWave FMCW radar that can achieve sub-centimeter-scale range resolution at 14GHz chirp-bandwidth while maintaining the radar range beyond 50 meters. To meet the requirements on power efficiency, chirp linearity, and signal-to-noise ratio (SNR), a phase-locked stepped-chirp FMCW radar architecture is introduced. Specifically, a fully integrated radar transceiver comprising an interleaved frequency-segmented phase-locked transmitter and a segmented receiver architecture with high sensitivity is presented. The proposed design addresses the limitations of conventional type II phase-locked loops (PLLs) in extending the radar bandwidth across multiple sub-bands with identical chirp profiles. Fabricated in a 22nm FD-SOI technology, the prototype chip comprises two sub-bands with 14GHz of free-running bandwidth and 10 GHz of phase-locked bandwidth. The system achieves -101.7 dBc/Hz phase noise at 1MHz offset, 8dBm of effective isotropic radiated power (EIRP), 10dB noise figure (NF), and 362.6mW collective power consumption of transmitter and receiver arrays."
+ },
+ "icml23-threshold": {
+  "doi": "10.48550/arxiv.2307.13861",
+  "authors": [
+   "Dmitrii Krylov",
+   "Pooya Khajeh",
+   "Junhan Ouyang",
+   "Thomas C. Reeves",
+   "Tongkai Liu",
+   "Hiba Ajmal",
+   "Hamidreza Aghasi",
+   "Roy Fox"
+  ],
+  "abstract": "Automated design of analog and radio-frequency circuits using supervised or reinforcement learning from simulation data has recently been studied as an alternative to manual expert design. It is straightforward for a design agent to learn an inverse function from desired performance metrics to circuit parameters. However, it is more common for a user to have threshold performance criteria rather than an exact target vector of feasible performance measures. In this work, we propose a method for generating from simulation data a dataset on which a system can be trained via supervised learning to design circuits to meet threshold specifications. We moreover perform the to-date most extensive evaluation of automated analog circuit design, including experimenting in a significantly more diverse set of circuits than in prior work, covering linear, nonlinear, and autonomous circuit configurations, and show that our method consistently reaches success rate better than 90% at 5% error margin, while also improving data efficiency by upward of an order of magnitude. A demo of this system is available at circuits.streamlit.app"
+ },
+ "globecom22-adc": {
+  "doi": "10.1109/gcwkshps56602.2022.10008530",
+  "authors": [
+   "Farhad Shirani",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "The power consumption of high-speed, high-resolution analog to digital converters (ADCs) is a limiting factor in implementing large-bandwidth mm-wave communication systems. A mitigating solution, which has drawn considerable recent interest, is to use a few low-resolution ADCs at the receiver. While reducing the number and resolution of the ADCs decreases power consumption, it also leads to a reduction in channel capacity due to the information loss induced by coarse quantization. This implies a rate-energy tradeoff governed by the number and resolution of ADCs. Recently, it was shown that given a fixed number of low-resolution ADCs, the application of practically implementable nonlinear analog operators, prior to sampling and quantization, may significantly reduce the aforementioned rate-loss. Building upon these observations, this work focuses on single-input single-output (SISO) communication scenarios, and i) characterizes capacity expressions under various assumptions on the set of implementable nonlinear analog functions, ii) provides computational methods to calculate the channel capacity numerically, and iii) quantifies the gains due to the use of nonlinear operators in SISO receiver terminals. Furthermore, circuit-level simulations, using a 65 nm Bulk CMOS technology, are provided to show the implementability of the desired nonlinear operators in the analog domain. The power requirements of the proposed circuits are quantified for various analog operators."
+ },
+ "isit22-mimo": {
+  "doi": "10.1109/isit50566.2022.9834405",
+  "authors": [
+   "Farhad Shirani",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "Analog to Digital Converters (ADCs) are a major contributor to the energy consumption on the receiver side of millimeter-wave multiple-input multiple-output (MIMO) systems with large antenna arrays. Consequently, there has been significant interest in using low-resolution ADCs along with hybrid beamforming at MIMO receivers for energy eﬃciency. However, decreasing the ADC resolution results in performance loss — in terms of achievable rates — due to increased quantization error. In this work, we study the application of practically implementable nonlinear analog operations, prior to sampling and quantization at the ADCs, as a way to mitigate the afore-mentioned rate-loss. A receiver architecture consisting of linear analog combiners, implementable nonlinear analog operators, and one-bit threshold ADCs is designed. The fundamental information theoretic performance limits of the resulting communication system, in terms of achievable rates, are investigated under various assumptions on the set of implementable nonlinear analog functions. In order to justify the feasibility of the nonlinear operations in the proposed receiver architecture, an analog circuit is introduced, and circuit simulations exhibiting the generation of the desired nonlinear analog operations are provided."
+ },
+ "rfic22-vco": {
+  "doi": "10.1109/rfic54546.2022.9863140",
+  "authors": [
+   "Behnam Moradi",
+   "Xuyang Liu",
+   "Michael M. Green",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "A compact super- harmonic voltage-controlled oscillator (VCO) for mm-wave radar applications employing a novel distributed structure operating at a center frequency of 78.9 GHz is presented. An state-of-the-art phase-noise performance is achieved by leveraging the strong presence of second harmonic at the output. This new VCO structure operates based on the minimization of the thermal noise contribution for fundamental signal and thus, improves the phase noise. The V CO is fabricated in 65nm Bulk CMOS technology and attains a measured phase-noise of −109.82 dBc/Hz at 1 MHz offset frequency, corresponding to a figure-of-merit of 189dBc/Hz. The VCO also demonstrates 7 % of frequency tuning, 4.6 % efficiency, and −0.6 dBm peak output power. To the best of our knowledge, this is the highest reported FOM for a super-harmonic CMOS oscillator operating at this frequency band."
+ },
+ "aps21-patch": {
+  "doi": "10.1109/aps/ursi47566.2021.9703720",
+  "authors": [
+   "Md Hedayatullah Maktoomi",
+   "Zisong Wang",
+   "Huan Wang",
+   "Soheil Saadat",
+   "Payam Heydari",
+   "Hamidreza Aghasi"
+  ],
+  "abstract": "An ultra-wideband aperture coupled stacked antenna operating in the WR08 band (90–140 GHz) is presented. The design consists of two rectangular stacked patches fed by a rectangular slot coupled to a stripline feed. A ground-signal-ground (GSG) probe pad configuration is included in the design to excite the antenna and perform wideband measurements. Ansys HFSS simulation tool is used for the simulation level design and the final layout is fabricated using the MFLEX modified polyimide (MPI) material. The simulated antenna achieves a −10 dB bandwidth of 44.9 GHz, with an average realized gain of 5.7 dBi and average efficiency of 73.9% across the bandwidth. To the best of our knowledge, this is the first antenna with more than 30% bandwidth fabricated on flexible printed circuit (FPC) technologies above 100 GHz."
+ },
+ "cicc19-imaging": {
+  "doi": "10.1109/cicc.2019.8780262",
+  "authors": [
+   "Ali Mostajeran",
+   "Hamidreza Aghasi",
+   "S. M. Hossein Naghavi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "This paper is an overview of the advances of the integrated sub-THz/THz imaging technology. The challenges to implement fully integrated imaging systems at this frequency range are discussed and solutions to overcome them are presented. We review the design of a 320 GHz transmission based coherent imaging transceiver fabricated in 130 nm SiGe BiCMOS technology. The optimum design of the terahertz radiator in this work is discussed and the measurement results are provided. Next, we present the implementation of a fully integrated reflection-based FMCW imaging radar which operates at 170 GHz. In order to provide a wideband chirp, we provide a design technique to maximize the tuning bandwidth of the VCO. We also review a FMCW radar at 220 GHz with 62GHz of bandwidth, where we use the Inverse Synthetic Aperture Radar technique to reconstruct high resolution 2D and 3D images. We conclude the paper by a brief overview of the other available THz imaging techniques, and suggest emerging methods for a real-time THz imaging system."
+ },
+ "nanocom17-thz": {
+  "doi": "10.1145/3109453.3122844",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "Recent advances in CMOS/BiCMOS technologies have an enormous impact on the demonstration of mm-wave and terahertz integrated circuits. The higher frequency of operation at these ranges compared to RF frequencies, is specifically important for design of high speed communication systems. In this paper, we review the design challenges and recent demonstrations of communication circuits at the terahertz band. In order to achieve an efficient power generation in terahertz oscillators, a return-path gap coupler structure is introduced. Based on this structure, a 220 GHz spatial-orthogonal ASK transmitter is designed in 130 nm SiGe BiCMOS technology. This transmitter achieves an EIRP of 21 dBm and DC-to-THz-radiation efficiency of 0.7%. Compared with the state-of-the-art terahertz communication circuits, this circuit achieves a higher output power and higher DC-to-RF efficiency1."
+ },
+ "esscirc16-doubler": {
+  "doi": "10.1109/esscirc.2016.7598318",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Ehsan Afshari"
+  ],
+  "abstract": "Wideband high power generation is an essential and challenging part of many Terahehrtz systems. In this paper we review some of our recent demonstrations of Si/SiGe THz frequency multipliers that generate a wideband high power signal. The proposed design techniques blend the nonlinear modeling of the active device with new circuit topologies and high efficiency microwave structures. In the first prototype, using a 130-nm SiGe HBT process (fmax=280GHz), a wideband frequency doubler operating from 430 to 510 GHz is designed. The active doubler generates an unsaturated output power of -8.2 dBm, corresponding to 16.2 dB of conversion loss. The second circuit is a 220-275 GHz travelling wave frequency multiplier, which achieves a 3-dB bandwidth of 7.8% with a saturated output power of -6.6 dBm in a 65 nm bulk CMOS technology. The last circuit is a passive frequency doubler, based on a 65 nm bulk CMOS process. This doubler also achieves a high output power of -6.3 dBm at 478 GHz and a simulated bandwidth of 70 GHz."
+ },
+ "ict11-loc": {
+  "doi": "10.1109/cts.2011.5898908",
+  "authors": [
+   "Hamidreza Aghasi",
+   "Morteza Hashemi",
+   "Babak Hossein Khalaj"
+  ],
+  "abstract": "In this paper we present a method of localizing multiple wideband acoustic sources based on both signal attenuation pattern and delays in the reception of the signal. Moreover, an additional order of flexibility is added to the problem by considering the attenuation model as an unknown function with reasonable prior assumptions about its functional space. Such approach is capable of enhancing the localization performance compared to when only the signal attenuation data or the time delays are used. A cost function is then formed in terms of the sources locations and the attenuation model parameters. Having different types of unknowns in the cost function, convergence concerns, and the advantage of using trust region methods encourages using the Levenberg-Marquardt algorithm. Accordingly, to simplify the implementation of the proposed algorithm, methods of calculating the Jacobian are provided. Finally the validity of the proposed method is verified by providing simulation results."
+ },
+ "isscc15-tx": {
+  "doi": "10.1109/isscc.2015.7063118",
+  "authors": [
+   "Ruonan Han",
+   "Chen Jiang",
+   "Ali Mostajeran",
+   "Mohammad Emadi",
+   "Hamidreza Aghasi",
+   "Hani Sherry",
+   "Andreia Cathelin",
+   "Ehsan Afshari"
+  ]
+ }
+}
