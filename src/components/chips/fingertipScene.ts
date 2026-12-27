@@ -38,6 +38,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const faded = ([r, g, b, a]: Rgba, share: number): Rgba => [r, g, b, a * share];
 const mixed = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
 
+const lengthOf = (mm: number) => (mm >= 1 ? `${mm} mm` : `${Math.round(mm * 1000)} µm`);
+
 async function decoded(src: string): Promise<ImageBitmap> {
   const answer = await fetch(src);
   if (!answer.ok) throw new Error(`Fingertip: ${src} answered ${answer.status}.`);
@@ -138,7 +140,10 @@ export class FingertipScene {
     if (this.gone) return;
     o.onReady();
     await Promise.all(o.dies.map((_, i) => (i === first ? undefined : photo(i))));
-    if (this.gone || this.opening !== 'waiting') return;
+    if (this.gone) return;
+    o.dies.forEach((d) => painter.prepare(...this.nameOf(d)));
+    SCALES.forEach((mm) => painter.prepare(lengthOf(mm), 14));
+    if (this.opening !== 'waiting') return;
     this.opening = 'ready';
     if (this.seen) this.pullBack();
   }
@@ -164,6 +169,11 @@ export class FingertipScene {
     this.painter.resize(box.width, box.height, dpr);
     this.draw();
   };
+
+  /** A die's name and its size in px. */
+  private nameOf(die: FingertipDie): [string, number] {
+    return this.wide ? [die.label, 13] : [die.short, 11];
+  }
 
   private get wide() {
     return this.size.w > WIDE;
@@ -237,8 +247,7 @@ export class FingertipScene {
       const lit = this.glow[i];
       painter.die(photo, box, die.cut ?? 0, mixed(faded(WHITE, 0.5), GOLD, lit), 0.8 + 1.7 * lit);
       if (names > 0.02) {
-        const [text, px] = this.wide ? [die.label, 13] : [die.short, 11];
-        painter.word(text, px, box.x + box.w / 2, box.y + box.h + 5, faded(mixed(WHITE, GOLD, lit), names), !this.trip);
+        painter.word(...this.nameOf(die), box.x + box.w / 2, box.y + box.h + 5, faded(mixed(WHITE, GOLD, lit), names), !this.trip);
       }
     });
     if (this.chosen >= 0 && this.parts > 0) this.drawParts(this.o.dies[this.chosen], this.boxOf(this.chosen));
@@ -261,7 +270,7 @@ export class FingertipScene {
     const mm = SCALES.find((v) => v * s <= 150) ?? SCALES[SCALES.length - 1];
     const [w, x, y] = [mm * s, size.w - 24 - mm * s, size.h - 24];
     for (const box of [{ x, y: y - 8, w: 1.5, h: 8 }, { x: x + w - 1.5, y: y - 8, w: 1.5, h: 8 }, { x, y: y - 1.5, w, h: 1.5 }]) painter.frame(box, WHITE, 0);
-    painter.word(mm >= 1 ? `${mm} mm` : `${Math.round(mm * 1000)} µm`, 14, x + w / 2, y - 30, WHITE, !this.trip);
+    painter.word(lengthOf(mm), 14, x + w / 2, y - 30, WHITE, !this.trip);
   }
 
   private place(e: MouseEvent) {

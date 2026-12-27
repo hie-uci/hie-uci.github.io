@@ -230,6 +230,11 @@ export class FingertipPainter {
     this.tools.word.draw({ x: snap(x - w / 2), y: snap(y - HALO), w, h }, { uCanvas: this.canvas, uSize: [w, h], uTint: tint }, word);
   }
 
+  /** Makes a line of text ahead of time, so that its first appearance costs nothing. */
+  prepare(text: string, size: number) {
+    this.wordFor(text, size);
+  }
+
   private wordFor(text: string, size: number): Texture {
     const key = `${size} ${text}`;
     const known = this.words.get(key);
