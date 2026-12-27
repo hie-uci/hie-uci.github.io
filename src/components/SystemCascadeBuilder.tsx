@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, use, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, use, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -384,7 +384,7 @@ function SweptChart({ data }: { data: SweptCascadeResult[] }) {
               labelFormatter={(v) => `${(Number(v) / 1e9).toFixed(3)} GHz`}
               formatter={(v, name) => [figure(Number(v)), name]}
             />
-            <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'var(--font-geist-mono)', color: 'var(--ink-2)' }} />
+            <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'var(--font-geist-mono)' }} formatter={(name: ReactNode) => <span className="text-ink-2">{name}</span>} />
             <Line type="monotone" dataKey="cascadedGain" name="Gain dB" stroke="var(--series-1)" dot={false} strokeWidth={2} isAnimationActive={false} />
             <Line type="monotone" dataKey="cascadedNF" name="NF dB" stroke="var(--series-2)" dot={false} strokeWidth={2} isAnimationActive={false} />
             <Line type="monotone" dataKey="cascadedOIP3" name="OIP3 dBm" stroke="var(--series-3)" dot={false} strokeWidth={2} isAnimationActive={false} />
