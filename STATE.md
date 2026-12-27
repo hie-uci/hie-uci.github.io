@@ -189,9 +189,10 @@ line in `ToolView.tsx` (the type checker asks for it).
 
 ### Added on this branch
 
+The Home hero is unchanged: a beam that followed the pointer and lit the dies was tried and dropped by the maintainer (2026-12-27).
+
 | Where | What | Code |
 |---|---|---|
-| Home, hero | a steerable beam lights the floating dies; each links to its chip | `lib/beam.ts` (tested), `components/home/beamField.ts`, `HeroDieField.tsx`; keep the dies in `heroDies.ts` clear of the headline and the navigation |
 | Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
 | Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipScene.ts`, `studioLight.ts`; geometry in `lib/chipModel.ts` (tested); models in `public/chips3d/<slug>.json` |
 | Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts`, sizes in `data/fingertip.ts` (tested against `chips.ts`); the print in `public/fingertip/` is computed, nobody's |
