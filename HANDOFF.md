@@ -20,7 +20,7 @@
 
 ## Next steps
 
-- [ ] Real phone; Bing and the other search steps outside the repo (`STATE.md`, Open).
+- [ ] Real phone; the search steps outside the repo (`STATE.md`, Open).
 - [ ] Offered, not started: comparison with the state of the art, citations over time, all chips at one scale, page-specific
       share cards, an alumni section on Positions, moving the RF Toolbox audit table out of `STATE.md`.
 

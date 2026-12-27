@@ -299,7 +299,7 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
       the dark theme's background, so dark mode would need a lighter tint.
 - [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.
 - [ ] Check on a real phone. Safari's engine (WebKit 26, iPhone size) passes for Home's ride, films, corridor; ghost page only loaded.
-- [ ] Search, outside this repo: Bing does not have the sitemap yet (Webmaster Tools needs an account); link to the lab from the
+- [ ] Search, outside this repo: (Bing was dropped by the maintainer, 2026-12-27) link to the lab from the
       FALCON and AICircuit repositories; accepted manuscripts on the paper pages (IEEE allows it with its notice and the DOI).
 - [ ] Content to confirm: Allen Huang's bio starts "received the B.S."; the tutorials
       subtitle promises VNA calibration videos that do not exist yet; three alumni photos
