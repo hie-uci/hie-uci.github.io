@@ -3,8 +3,7 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 
 interface Course {
   code: string;
@@ -68,18 +67,7 @@ export default function TeachingPage() {
   return (
     <PageWrapper>
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-eng-blue via-navy to-uci-blue-dark text-white py-20 overflow-hidden">
-        <CircuitBackground density={25} variant="ic-layout" />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader
-            as="h1"
-            title="Teaching"
-            subtitle="Courses taught at UC Irvine and Cornell University"
-            centered
-            light
-          />
-        </div>
-      </section>
+      <PageHero title="Teaching" subtitle="Courses taught at UC Irvine and Cornell University" pattern="ic-layout" />
 
       <section className="py-16 bg-slate-warm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-14">

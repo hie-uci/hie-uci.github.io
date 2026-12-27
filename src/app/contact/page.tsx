@@ -4,8 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 
 const fieldClass =
   'mt-1.5 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-md outline-none transition-colors text-gray-800 focus:border-uci-blue focus:ring-2 focus:ring-uci-blue/20';
@@ -57,18 +56,7 @@ export default function ContactPage() {
   return (
     <PageWrapper>
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-eng-blue via-navy to-uci-blue-dark text-white py-20 overflow-hidden">
-        <CircuitBackground density={25} variant="thz-waves" />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader
-            as="h1"
-            title="Contact Us"
-            subtitle="Get in touch with the HIE Lab at UC Irvine"
-            centered
-            light
-          />
-        </div>
-      </section>
+      <PageHero title="Contact Us" subtitle="Get in touch with the HIE Lab at UC Irvine" pattern="thz-waves" />
 
       {/* Main Content */}
       <section className="py-16 bg-slate-warm">

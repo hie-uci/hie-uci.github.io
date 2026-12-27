@@ -1,7 +1,7 @@
 'use client';
 
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
+import PageHero from '@/components/PageHero';
 import { MonitorPlay } from 'lucide-react';
 
 interface Entry {
@@ -135,20 +135,11 @@ function Module({ tutorial: m, videoLeft }: { tutorial: TutorialModule; videoLef
 export default function MeasurementTutorialPage() {
   return (
     <PageWrapper>
-      <section className="relative pt-32 pb-24 lg:pt-40 lg:pb-32 bg-background min-h-screen z-10 overflow-hidden">
-        {/* Subtle grid background */}
-        <div className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20">
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.1)_1px,transparent_1px)] bg-[size:40px_40px]" />
-        </div>
+      <PageHero title="Measurement Tutorials" subtitle="Educational guides for VNA calibration, active circuit measurements, radar demos, and EDA workflows." pattern="radar" />
 
+      <section className="relative py-16 bg-slate-warm">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            as="h1"
-            title="Measurement Tutorials"
-            subtitle="Educational guides for VNA calibration, active circuit measurements, radar demos, and EDA workflows."
-          />
-
-          <div className="mt-12 space-y-12">
+          <div className="space-y-12">
 
             {/* Channel Banner */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 rounded-2xl p-6 glass-ios">

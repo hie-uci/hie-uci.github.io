@@ -408,14 +408,14 @@ body {
   box-shadow: 0 18px 50px rgba(0, 56, 109, 0.08);
 }
 
-.subpage-shell > .relative.z-10 > section:first-child {
+.subpage-shell > .relative.z-10 > section:first-of-type {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(248, 249, 252, 0.58)) !important;
   border-bottom: 1px solid rgba(0, 100, 164, 0.08);
   color: var(--foreground);
 }
 
-.subpage-shell > .relative.z-10 > section:first-child::after {
+.subpage-shell > .relative.z-10 > section:first-of-type::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -425,19 +425,19 @@ body {
     radial-gradient(circle at 72% 38%, rgba(255, 210, 0, 0.12), transparent 30%);
 }
 
-.subpage-shell > .relative.z-10 > section:first-child .text-white {
+.subpage-shell > .relative.z-10 > section:first-of-type .text-white {
   color: var(--eng-blue) !important;
 }
 
-.subpage-shell > .relative.z-10 > section:first-child [class*="text-white/"] {
+.subpage-shell > .relative.z-10 > section:first-of-type [class*="text-white/"] {
   color: rgba(32, 48, 67, 0.72) !important;
 }
 
-.subpage-shell > .relative.z-10 > section:first-child [class*="bg-white/"] {
+.subpage-shell > .relative.z-10 > section:first-of-type [class*="bg-white/"] {
   background-color: rgba(255, 255, 255, 0.62) !important;
 }
 
-.subpage-shell > .relative.z-10 > section:first-child [class*="border-white/"] {
+.subpage-shell > .relative.z-10 > section:first-of-type [class*="border-white/"] {
   border-color: rgba(0, 100, 164, 0.14) !important;
 }
 
@@ -458,25 +458,25 @@ body {
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 }
 
-.dark .subpage-shell > .relative.z-10 > section:first-child {
+.dark .subpage-shell > .relative.z-10 > section:first-of-type {
   background:
     linear-gradient(135deg, rgba(0, 56, 109, 0.74), rgba(9, 14, 23, 0.82)) !important;
   border-bottom-color: rgba(125, 211, 252, 0.10);
 }
 
-.dark .subpage-shell > .relative.z-10 > section:first-child .text-white {
+.dark .subpage-shell > .relative.z-10 > section:first-of-type .text-white {
   color: #ffffff !important;
 }
 
-.dark .subpage-shell > .relative.z-10 > section:first-child [class*="text-white/"] {
+.dark .subpage-shell > .relative.z-10 > section:first-of-type [class*="text-white/"] {
   color: rgba(255, 255, 255, 0.68) !important;
 }
 
-.dark .subpage-shell > .relative.z-10 > section:first-child [class*="bg-white/"] {
+.dark .subpage-shell > .relative.z-10 > section:first-of-type [class*="bg-white/"] {
   background-color: rgba(255, 255, 255, 0.10) !important;
 }
 
-.dark .subpage-shell > .relative.z-10 > section:first-child [class*="border-white/"] {
+.dark .subpage-shell > .relative.z-10 > section:first-of-type [class*="border-white/"] {
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 

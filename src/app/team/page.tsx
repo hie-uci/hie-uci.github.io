@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { GraduationCap } from 'lucide-react';
 import PageWrapper from '@/components/PageWrapper';
 import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 import { serializeJsonLd, SITE_URL } from '@/lib/metadata';
 
 // --------------- data ---------------
@@ -254,12 +254,7 @@ export default function TeamPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(directorJsonLd) }}
       />
       {/* Hero */}
-      <section className="relative bg-gradient-to-b from-eng-blue via-navy to-eng-blue py-24 overflow-hidden">
-        <CircuitBackground density={50} />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader as="h1" title="Our Team" subtitle="Meet the researchers driving innovation in high-frequency integrated electronics at UCI." centered light />
-        </div>
-      </section>
+      <PageHero title="Our Team" subtitle="Meet the researchers driving innovation in high-frequency integrated electronics at UCI." />
 
       {/* Director */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 -mt-16 relative z-20">

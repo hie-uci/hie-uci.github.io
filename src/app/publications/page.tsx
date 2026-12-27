@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 import { serializeJsonLd, SITE_URL } from '@/lib/metadata';
 
 // --------------- types ---------------
@@ -283,18 +282,7 @@ export default function PublicationsPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(publicationJsonLd) }}
       />
       {/* Hero */}
-      <section className="relative bg-gradient-to-b from-eng-blue via-navy to-eng-blue pt-24 pb-20 overflow-hidden">
-        <CircuitBackground density={50} />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader
-            as="h1"
-            title="Publications"
-            subtitle="Peer-reviewed research in mm-wave, THz electronics, and machine-learning-driven IC design."
-            centered
-            light
-          />
-        </div>
-      </section>
+      <PageHero title="Publications" subtitle="Peer-reviewed research in mm-wave, THz electronics, and machine-learning-driven IC design." />
 
       {/* Controls: search, and tabs that carry each type's count */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">

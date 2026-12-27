@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import PageWrapper from '@/components/PageWrapper';
 import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 import WaveformDivider from '@/components/WaveformDivider';
 
 /* ──────────────────────────── project data ──────────────────────────── */
@@ -258,46 +258,19 @@ export default function ResearchPage() {
   return (
     <PageWrapper>
       {/* ═══════ HERO BANNER ═══════ */}
-      <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-br from-eng-blue via-navy to-eng-blue">
-        <CircuitBackground className="opacity-10" density={35} variant="thz-waves" interactive={false} />
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-uci-blue/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-eecs-teal/8 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4" />
+      <PageHero title="Research Projects" subtitle="Five interconnected research thrusts advancing the frontiers of mm-wave, THz, and AI-driven electronics." pattern="thz-waves">
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+          {projects.map((p) => (
+            <a
+              key={p.id}
+              href={`#project-${p.id}`}
+              className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 hover:text-white hover:decoration-current transition-colors"
+            >
+              {p.short}
+            </a>
+          ))}
         </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white mb-4">
-              Research Projects
-            </h1>
-            <p className="text-lg text-white/60 max-w-2xl mx-auto leading-relaxed">
-              Five interconnected research thrusts advancing the frontiers of mm-wave, THz, and AI-driven electronics.
-            </p>
-          </motion.div>
-
-          {/* Quick jump links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
-          >
-            {projects.map((p) => (
-              <a
-                key={p.id}
-                href={`#project-${p.id}`}
-                className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 hover:text-white hover:decoration-current transition-colors"
-              >
-                {p.short}
-              </a>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      </PageHero>
 
       <WaveformDivider color="teal" />
 

@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -47,16 +46,7 @@ export default function AvailablePositionsPage() {
   return (
     <PageWrapper>
       {/* Hero */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-gradient-to-b from-slate-warm via-white to-white dark:from-eng-blue dark:via-navy dark:to-[#090e17]">
-        <CircuitBackground className="opacity-30" density={40} />
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <SectionHeader
-            as="h1"
-            title="Available Positions"
-            subtitle="Our laboratory always welcomes motivated and enthusiastic new members!"
-          />
-        </div>
-      </section>
+      <PageHero title="Available Positions" subtitle="Our laboratory always welcomes motivated and enthusiastic new members!" />
 
       {/* Welcome message */}
       <section className="relative py-12 bg-white">

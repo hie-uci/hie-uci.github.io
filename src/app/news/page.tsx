@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 import WaveformDivider from '@/components/WaveformDivider';
 import NewsPanel from '@/components/NewsPanel';
 import { labNews, newsCategoryLabels, type NewsCategory } from '@/data/news';
@@ -26,18 +25,7 @@ export default function NewsPage() {
   return (
     <PageWrapper>
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-eng-blue via-navy to-uci-blue-dark text-white py-20 overflow-hidden">
-        <CircuitBackground density={30} variant="radar" />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader
-            as="h1"
-            title="News & Highlights"
-            subtitle="Latest achievements, publications, and milestones from the HIE Lab"
-            centered
-            light
-          />
-        </div>
-      </section>
+      <PageHero title="News &amp; Highlights" subtitle="Latest achievements, publications, and milestones from the HIE Lab" pattern="radar" />
 
       {/* Filter Bar: tabs with an underline, each with its count */}
       <section className="sticky top-16 lg:top-20 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-100">

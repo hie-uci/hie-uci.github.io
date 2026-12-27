@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import PageWrapper from '@/components/PageWrapper';
-import SectionHeader from '@/components/SectionHeader';
-import CircuitBackground from '@/components/CircuitBackground';
+import PageHero from '@/components/PageHero';
 
 interface ChipData {
   id: number;
@@ -65,21 +64,11 @@ export default function ChipGalleryPage() {
   return (
     <PageWrapper>
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-navy via-eng-blue to-uci-blue-dark text-white py-20 overflow-hidden">
-        <CircuitBackground density={35} variant="ic-layout" interactive={false} />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHeader
-            as="h1"
-            title="Chip Gallery"
-            subtitle="High-resolution die photographs of integrated circuits designed and fabricated by the HIE Lab"
-            centered
-            light
-          />
-          <div className="text-center mt-2">
-            <p className="text-white/50 text-sm">{chips.length} fabricated chips across {categories.length - 1} categories</p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title="Chip Gallery"
+        subtitle="High-resolution die photographs of integrated circuits designed and fabricated by the HIE Lab"
+        pattern="ic-layout"
+      />
 
       {/* Filter */}
       <section className="sticky top-16 lg:top-20 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-100">
