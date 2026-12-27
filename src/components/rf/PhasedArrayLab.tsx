@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { Readout, Segmented, Slider, Stepper } from './controls';
 import PatternCutPlot from './PatternCutPlot';
@@ -17,6 +17,8 @@ import {
   type ArrayConfig,
   type Taper,
 } from '@/lib/arrayPattern';
+import { defaultsOf, numberValue, oneOf } from '@/lib/urlParams';
+import { useUrlState } from '@/lib/useUrlState';
 
 // three.js loads only when this module mounts, never with the rest of the page.
 const ArrayPatternStage = dynamic(() => import('./three/ArrayPatternStage'), {
@@ -26,16 +28,19 @@ const ArrayPatternStage = dynamic(() => import('./three/ArrayPatternStage'), {
 
 type ElementKind = 'isotropic' | 'cosine';
 
-const DEFAULTS = { nx: 8, ny: 8, spacing: 0.5, theta0: 25, phi0: 30, taper: 'uniform' as Taper, element: 'cosine' as ElementKind };
+const SCHEMA = {
+  nx: numberValue(8, { min: 1, max: 16, integer: true }),
+  ny: numberValue(8, { min: 1, max: 16, integer: true }),
+  d: numberValue(0.5, { min: 0.25, max: 1 }),
+  theta: numberValue(25, { min: 0, max: 75, integer: true }),
+  phi: numberValue(30, { min: 0, max: 355, integer: true }),
+  taper: oneOf<Taper>('uniform', ['uniform', 'cosine', 'hamming']),
+  element: oneOf<ElementKind>('cosine', ['isotropic', 'cosine']),
+};
 
 export default function PhasedArrayLab() {
-  const [nx, setNx] = useState(DEFAULTS.nx);
-  const [ny, setNy] = useState(DEFAULTS.ny);
-  const [spacing, setSpacing] = useState(DEFAULTS.spacing);
-  const [theta0, setTheta0] = useState(DEFAULTS.theta0);
-  const [phi0, setPhi0] = useState(DEFAULTS.phi0);
-  const [taper, setTaper] = useState<Taper>(DEFAULTS.taper);
-  const [element, setElement] = useState<ElementKind>(DEFAULTS.element);
+  const [v, set] = useUrlState(SCHEMA);
+  const { nx, ny, d: spacing, theta: theta0, phi: phi0, taper, element } = v;
 
   const cfg = useMemo<ArrayConfig>(
     () => ({ nx, ny, spacing, theta0Deg: theta0, phi0Deg: phi0, taper, elementQ: element === 'cosine' ? 1 : 0 }),
@@ -52,15 +57,7 @@ export default function PhasedArrayLab() {
   const grating = hasGratingLobe(cfg);
   const limit = maxGratingFreeSpacing(cfg);
 
-  const reset = () => {
-    setNx(DEFAULTS.nx);
-    setNy(DEFAULTS.ny);
-    setSpacing(DEFAULTS.spacing);
-    setTheta0(DEFAULTS.theta0);
-    setPhi0(DEFAULTS.phi0);
-    setTaper(DEFAULTS.taper);
-    setElement(DEFAULTS.element);
-  };
+  const reset = () => set(defaultsOf(SCHEMA));
 
   return (
     // Sized by container queries: the toolbox content column is narrower than the viewport.
@@ -70,18 +67,18 @@ export default function PhasedArrayLab() {
           <div className="flex flex-col gap-2.5">
             <span className="field-label mb-0">Array · Nx × Ny</span>
             <div className="flex items-center gap-2">
-              <Stepper label="Columns Nx" value={nx} min={1} max={16} onChange={setNx} />
+              <Stepper label="Columns Nx" value={nx} min={1} max={16} onChange={(n) => set({ nx: n })} />
               <span className="font-mono text-ink-3" aria-hidden="true">×</span>
-              <Stepper label="Rows Ny" value={ny} min={1} max={16} onChange={setNy} />
+              <Stepper label="Rows Ny" value={ny} min={1} max={16} onChange={(n) => set({ ny: n })} />
             </div>
           </div>
-          <Slider label="Spacing d/λ" value={spacing} min={0.25} max={1} step={0.01} format={(v) => `${v.toFixed(2)} λ`} onChange={setSpacing} />
-          <Slider label="Steer θ" value={theta0} min={0} max={75} step={1} format={(v) => `${v}°`} onChange={setTheta0} accent />
-          <Slider label="Steer φ" value={phi0} min={0} max={355} step={5} format={(v) => `${v}°`} onChange={setPhi0} accent />
+          <Slider label="Spacing d/λ" value={spacing} min={0.25} max={1} step={0.01} format={(v) => `${v.toFixed(2)} λ`} onChange={(d) => set({ d })} />
+          <Slider label="Steer θ" value={theta0} min={0} max={75} step={1} format={(v) => `${v}°`} onChange={(theta) => set({ theta })} accent />
+          <Slider label="Steer φ" value={phi0} min={0} max={355} step={5} format={(v) => `${v}°`} onChange={(phi) => set({ phi })} accent />
           <Segmented<Taper>
             label="Taper"
             value={taper}
-            onChange={setTaper}
+            onChange={(next) => set({ taper: next })}
             options={[
               { value: 'uniform', label: 'Uniform' },
               { value: 'cosine', label: 'Cosine' },
@@ -91,7 +88,7 @@ export default function PhasedArrayLab() {
           <Segmented<ElementKind>
             label="Element"
             value={element}
-            onChange={setElement}
+            onChange={(next) => set({ element: next })}
             options={[
               { value: 'isotropic', label: 'Isotropic' },
               { value: 'cosine', label: 'cos θ' },

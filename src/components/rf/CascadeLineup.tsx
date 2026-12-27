@@ -1,13 +1,12 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
 import { levelPlan, type LevelPlan, type LineupStage } from '@/lib/cascadeMath';
 import { useElementWidth } from '@/lib/useElementWidth';
 import { Readout, Slider } from './controls';
 
 // Noise bandwidth moves on a 1-2-5 ladder from 1 kHz to 10 GHz, like an instrument's RBW knob.
-const BANDWIDTH_STEPS = Array.from({ length: 7 }, (_, decade) => [1, 2, 5].map((m) => m * 10 ** (decade + 3))).flat().concat(1e10);
-const DEFAULT_BANDWIDTH_STEP = BANDWIDTH_STEPS.indexOf(1e8);
+export const BANDWIDTH_STEPS = Array.from({ length: 7 }, (_, decade) => [1, 2, 5].map((m) => m * 10 ** (decade + 3))).flat().concat(1e10);
 
 function formatHz(hz: number): string {
   const [unit, scale] = hz >= 1e9 ? ['GHz', 1e9] : hz >= 1e6 ? ['MHz', 1e6] : ['kHz', 1e3];
@@ -253,11 +252,19 @@ function Budget({ title, note, stages, share }: { title: string; note: string; s
   );
 }
 
+interface CascadeLineupProps {
+  stages: LineupStage[];
+  frequencyLabel?: string;
+  inputDbm: number;
+  /** One of BANDWIDTH_STEPS, Hz. */
+  bandwidth: number;
+  onInputDbm: (dbm: number) => void;
+  onBandwidth: (hz: number) => void;
+}
+
 /** Level diagram plus noise and linearity budgets for the resolved chain. */
-export default function CascadeLineup({ stages, frequencyLabel }: { stages: LineupStage[]; frequencyLabel?: string }) {
-  const [inputDbm, setInputDbm] = useState(-60);
-  const [bandwidthStep, setBandwidthStep] = useState(DEFAULT_BANDWIDTH_STEP);
-  const bandwidth = BANDWIDTH_STEPS[bandwidthStep];
+export default function CascadeLineup({ stages, frequencyLabel, inputDbm, bandwidth, onInputDbm, onBandwidth }: CascadeLineupProps) {
+  const bandwidthStep = Math.max(0, BANDWIDTH_STEPS.indexOf(bandwidth));
   const plan = useMemo(() => levelPlan(stages, inputDbm, bandwidth), [stages, inputDbm, bandwidth]);
   const bandwidthLabel = formatHz(bandwidth);
   const tight = stages[plan.tightestStage];
@@ -273,8 +280,8 @@ export default function CascadeLineup({ stages, frequencyLabel }: { stages: Line
               <h4 className="kicker text-[11px]">Level diagram</h4>
               <p className="mt-2 text-[13px] leading-snug text-ink-3">Drive the chain and watch the margins move at every interface.</p>
             </div>
-            <Slider label="Input power" value={inputDbm} min={-120} max={0} step={1} format={(v) => `${level(v)} dBm`} onChange={setInputDbm} />
-            <Slider label="Noise bandwidth" value={bandwidthStep} min={0} max={BANDWIDTH_STEPS.length - 1} step={1} format={(i) => formatHz(BANDWIDTH_STEPS[i])} onChange={setBandwidthStep} />
+            <Slider label="Input power" value={inputDbm} min={-120} max={0} step={1} format={(v) => `${level(v)} dBm`} onChange={onInputDbm} />
+            <Slider label="Noise bandwidth" value={bandwidthStep} min={0} max={BANDWIDTH_STEPS.length - 1} step={1} format={(i) => formatHz(BANDWIDTH_STEPS[i])} onChange={(step) => onBandwidth(BANDWIDTH_STEPS[step])} />
           </div>
           <div className="grid grid-cols-1 gap-5 border-t border-line pt-5 @md:grid-cols-3 @2xl:grid-cols-1 @2xl:border-l @2xl:border-t-0 @2xl:pl-8 @2xl:pt-0">
             <Readout label="Output SNR" value={level(plan.snrOutDB)} unit="dB" tone={plan.snrOutDB < 0 ? 'alert' : 'accent'} />

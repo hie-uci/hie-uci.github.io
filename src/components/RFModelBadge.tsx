@@ -2,17 +2,19 @@ import React from 'react';
 
 export type RFModelLevel = 'identity' | 'closed-form' | 'rule-of-thumb' | 'simulation';
 
-const LEVELS: Record<RFModelLevel, { label: string; classes: string }> = {
-  identity: { label: 'Exact identity', classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800' },
-  'closed-form': { label: 'Closed-form approximation', classes: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800' },
-  'rule-of-thumb': { label: 'Rule of thumb', classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800' },
-  simulation: { label: 'Requires simulation', classes: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800' },
+const LEVELS: Record<RFModelLevel, { label: string; dot: string }> = {
+  identity: { label: 'Exact identity', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+  'closed-form': { label: 'Closed-form approximation', dot: 'bg-trace' },
+  'rule-of-thumb': { label: 'Rule of thumb', dot: 'bg-amber-600 dark:bg-amber-400' },
+  simulation: { label: 'Requires simulation', dot: 'bg-violet-600 dark:bg-violet-400' },
 };
 
+/** How far to trust a model: a coloured dot and the level's name. */
 export function RFModelBadge({ level, detail }: { level: RFModelLevel; detail?: string }) {
   const config = LEVELS[level];
   return (
-    <span title={detail} className={`mb-4 inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${config.classes}`}>
+    <span title={detail} className="inline-flex w-fit items-center gap-2 text-xs font-semibold text-ink-2">
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${config.dot}`} />
       {config.label}
     </span>
   );
