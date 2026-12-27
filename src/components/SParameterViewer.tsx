@@ -33,6 +33,9 @@ interface TooltipPayloadEntry {
   color?: string;
 }
 
+// Series colours mark the lines; legend words stay in ink, which is readable in both themes.
+const legendText = (value: React.ReactNode) => <span className="text-ink">{value}</span>;
+
 function numericValue(point: PlotDataPoint, key: string): number {
   const value = point[key];
   return typeof value === 'number' ? value : Number(value);
@@ -76,7 +79,8 @@ function SParameterTooltip({
         else if (chartType === 'VSWR' || chartType === 'K' || chartType === 'Q') unit = '';
 
         return (
-          <p key={index} className="text-sm font-medium" style={{ color: entry.color }}>
+          <p key={index} className="flex items-center gap-2 text-sm font-medium text-ink">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: entry.color }} />
             {name}: {entry.value} {unit}
           </p>
         );
@@ -620,7 +624,7 @@ export default function SParameterViewer() {
                     stroke="var(--line-strong)"
                   />
                   <Tooltip content={<SParameterTooltip chartType={chartType} sParamViewType={sParamViewType} />} />
-                  <Legend verticalAlign="top" height={40} wrapperStyle={{ fontSize: '14px', fontWeight: 500 }} />
+                  <Legend verticalAlign="top" height={40} wrapperStyle={{ fontSize: '14px', fontWeight: 500 }} formatter={legendText} />
                   {selectedKeys.map((key, i) => (
                     <Line 
                       key={key} 
@@ -711,12 +715,12 @@ export default function SParameterViewer() {
                       ]}
                       labelFormatter={(label) => typeof label === 'number' ? `${label.toFixed(3)} ns` : label}
                     />
-                    <Legend verticalAlign="top" height={40} />
+                    <Legend verticalAlign="top" height={40} formatter={legendText} />
                     <Line 
                       type="stepAfter" 
                       dataKey="impedance" 
                       name="impedance"
-                      stroke="#4f46e5" 
+                      stroke="var(--trace)" 
                       strokeWidth={2.5}
                       dot={false}
                       isAnimationActive={false}
