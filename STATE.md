@@ -6,8 +6,8 @@ Last updated: 2026-12-27
 > checked). It added chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF
 > tool and resized images, and brought titles, authors, years and links in line with the published papers.
 
-> **Branch `feature/home-spectrum`, not deployed (2026-12-27).** Waiting for the maintainer's look: the frequency axis on Home,
-> driven by scrolling; a page per paper and per topic; search titles, structured data and share cards.
+> **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home, driven by scrolling; a page per paper and per
+> topic; search titles, structured data and share cards. Google has read the new sitemap: 107 pages, before 11.
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
@@ -299,7 +299,7 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
       the dark theme's background, so dark mode would need a lighter tint.
 - [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.
 - [ ] Check on a real phone. Safari's engine (WebKit 26, iPhone size) passes for Home's ride, films, corridor; ghost page only loaded.
-- [ ] Search, outside this repo: ask Google Search Console and Bing Webmaster to read the sitemap again; link to the lab from the
+- [ ] Search, outside this repo: Bing does not have the sitemap yet (Webmaster Tools needs an account); link to the lab from the
       FALCON and AICircuit repositories; accepted manuscripts on the paper pages (IEEE allows it with its notice and the DOI).
 - [ ] Content to confirm: Allen Huang's bio starts "received the B.S."; the tutorials
       subtitle promises VNA calibration videos that do not exist yet; three alumni photos
