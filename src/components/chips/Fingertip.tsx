@@ -78,7 +78,7 @@ export default function Fingertip() {
           {die ? (
             <button type="button" className={BUTTON} onClick={() => go(-1)}>Back to the fingertip</button>
           ) : (
-            stage === 'drawn' && <button type="button" className={BUTTON} onClick={() => handle.current?.pullBack()}>Play the zoom</button>
+            stage === 'drawn' && !still && <button type="button" className={BUTTON} onClick={() => handle.current?.pullBack()}>Play the zoom</button>
           )}
         </div>
       </div>
