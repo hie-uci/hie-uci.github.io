@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is a mm-wave radar?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:22px 20px 18px}
+h1{font:700 28px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 4px}
+p{margin:0;color:#b6c2d3}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:0 36px;margin-top:14px}
+#stage{position:relative;grid-row:1/4;height:500px}
+canvas{display:block;width:100%;height:100%}
+#chirpbox{height:240px}
+.h{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;cursor:ew-resize;touch-action:none;display:grid;place-items:center;outline:0}
+.h i{width:26px;height:26px;border-radius:50%;background:#ffd200;color:#090e17;font:700 14px/26px system-ui;text-align:center}
+.h:focus-visible i{outline:2px solid #f1f5f9;outline-offset:4px}
+.ctl{padding-top:20px}
+label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+output{color:#ffd200;font:700 24px/1.2 Montserrat,system-ui;font-variant-numeric:tabular-nums}
+input{width:100%;height:32px;margin:4px 0 0;accent-color:#ffd200;cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:#b6c2d3}
+button{font:inherit;color:#ffd200;background:none;border:0;padding:12px 0 0;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
+.lab{font-size:14px}
+.note{font-size:14px;margin-top:12px}
+@media(max-width:760px){
+ main{padding:14px 14px}
+ h1{font-size:22px}
+ p{font-size:15px;line-height:1.4}
+ .grid{display:flex;flex-direction:column;margin-top:8px}
+ #stage{height:336px}
+ .ends{margin-top:-4px}
+ .note{margin-top:8px}
+ .ctl{order:2;padding-top:8px}
+ #chirpbox{order:3;height:148px;margin-top:8px}
+ button{padding-top:6px}
+ .note,.lab{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>See two objects with one radar</h1>
+<p>Drag A and B, then widen the sweep until one peak becomes two.</p>
+<div class="grid">
+ <div id="stage"><canvas id="c" aria-hidden="true"></canvas>
+  <div class="h" id="hA" role="slider" tabindex="0" aria-label="Distance of object A" aria-valuemin="6" aria-valuemax="28"><i>A</i></div>
+  <div class="h" id="hB" role="slider" tabindex="0" aria-label="Distance of object B" aria-valuemin="6" aria-valuemax="28"><i>B</i></div>
+ </div>
+ <div id="chirpbox"><canvas id="k" aria-hidden="true"></canvas></div>
+ <div class="ctl">
+  <label for="bw">Sweep width <output id="bo" for="bw"></output></label>
+  <input id="bw" type="range" min="1" max="14" step="0.1" value="1">
+  <div class="ends"><span>1 GHz</span><span>14 GHz</span></div>
+  <button id="lab" type="button">Try our chip: 14 GHz, 1.4 cm</button>
+  <p class="lab">Our 49 to 63 GHz chip measured a resolution of 1.4 cm. The ideal limit c / 2B is 1.1 cm.</p>
+ </div>
+</div>
+<p class="note">Computed: range profile and limit c / 2B, for equal echoes with random phase. Illustrated: the waves and delays, slowed down.</p>
+</main>
+<script>
+/* FMCW radar. Sources: M. A. Richards, "Fundamentals of Radar Signal Processing", 2nd ed.
+   (range resolution, linear FM); M. I. Skolnik, "Introduction to Radar Systems", 3rd ed. (FM-CW radar).
+   Chirp slope S = B/T, echo delay tau = 2d/c, beat frequency fb = S*tau = 2Bd/(cT).
+   Spectrum of a beat tone seen for T (tau << T, no window): |sinc((r-d)*2B/c)|^2, sinc(x)=sin(pi x)/(pi x).
+   First null, and Rayleigh resolution: dR = c/(2B).
+   Two equal targets: P(r) = sinc^2(r-d1) + sinc^2(r-d2), the mean over a random relative carrier phase
+   (the cross term averages to zero). At a gap of exactly dR the dip between the peaks is 8/pi^2 = 0.81.
+   Lab result (src/data/papers.ts): 49-63 GHz FMCW radar, objects 1.4 cm apart; c/2B at 14 GHz = 1.07 cm.
+   Illustrated only: ring spacing, and one sweep lasting 8 s with waves at 30 cm/s. Scene and chirp chart
+   share that slowed clock, so the delays in both agree with each other. */
+const C=29.979, MAX=30, T=8, V=30; // c in cm*GHz, axis in cm, slowed sweep in s, slowed wave in cm/s
+const INK='#f1f5f9',SEC='#b6c2d3',BLUE='#38bdf8',GOLD='#ffd200',LINE='#334155';
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion: reduce)');
+const s={B:1,d:[17,21],touched:false}, handles=[$('hA'),$('hB')];
+let g={},t0=performance.now(),clock=2.9;
+const res=()=>C/(2*s.B), gap=()=>Math.abs(s.d[0]-s.d[1]);
+const sinc2=x=>{x*=Math.PI;return Math.abs(x)<1e-6?1:(Math.sin(x)/x)**2};
+const power=r=>sinc2((r-s.d[0])/res())+sinc2((r-s.d[1])/res());
+
+function fit(cv){
+  const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');
+  const w=Math.round(r.width*q),h=Math.round(r.height*q);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,r.width,r.height);
+  return [x,r.width,r.height];
+}
+function text(x,str,px,py,col=SEC,al='left',size=14,wt=400){
+  x.fillStyle=col;x.textAlign=al;x.font=`${wt} ${size}px system-ui`;x.fillText(str,px,py);
+}
+function seg(x,a,b,c,d,col,w=1,dash=[]){
+  x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);
+}
+function span(x,a,b,y,col){seg(x,a,y,b,y,col,2);seg(x,a,y-5,a,y+5,col,2);seg(x,b,y-5,b,y+5,col,2)}
+
+/* Wavefronts leave when the phase a*u + b*u^2/2 passes an integer: they crowd as the sweep rises. */
+function waves(x,now){
+  const a=4.5-1.5*s.B/14,b=(1+4*s.B/14)/T,k=Math.floor(now/T);
+  for(const sw of [k-1,k])for(let n=0;n<80;n++){
+    const u=(-a+Math.sqrt(a*a+2*b*n))/b;if(u>T)break;
+    const go=(now-sw*T-u)*V;if(go<0)break;if(go>2*MAX)continue;
+    if(go<MAX+3)arc(x,g.x0,g.yr,go*g.s,-.42,.42,BLUE,.75*(1-go/(MAX+8)));
+    s.d.forEach((d,i)=>{const e=go-d;if(e>0&&e<d-1)arc(x,g.x0+d*g.s,g.y[i],e*g.s,Math.PI-.3,Math.PI+.3,INK,.6*(1-e/(d+4)))});
+  }
+}
+function arc(x,cx,cy,r,a,b,col,al){
+  x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,a,b);x.stroke();x.globalAlpha=1;
+}
+function stage(now){
+  const [x,w,h]=fit($('c')),ph=w<500;
+  const sc=h*.42,base=h-42,top=sc+(ph?34:44);
+  g={x0:ph?26:44,yr:sc*.52,y:[sc*.3,sc*.74]};g.s=(w-g.x0-10)/MAX;
+  const X=r=>g.x0+r*g.s;
+  x.save();x.beginPath();x.rect(0,0,w,sc);x.clip();waves(x,now);x.restore();
+  // radar chip
+  x.fillStyle='#0064a4';x.fillRect(g.x0-(ph?20:30),g.yr-18,ph?20:30,36);
+  text(x,'Radar',g.x0-(ph?22:32),g.yr+38,INK);
+  // objects down to their peaks
+  s.d.forEach((d,i)=>{const q=Math.round(X(d))+.5;seg(x,q,g.y[i]+14,q,base,GOLD,1,[3,5]);handles[i].style.left=X(d)+'px';handles[i].style.top=g.y[i]+'px'});
+  // gap between the objects, and what the radar can separate: same scale, one above the other
+  const lo=Math.min(...s.d),hi=Math.max(...s.d),mid=(lo+hi)/2,two=gap()>=res();
+  const left=X(mid)>w*.5;
+  span(x,X(lo),X(hi),sc+6,GOLD);
+  text(x,`Gap ${gap().toFixed(1)} cm`,left?X(lo)-12:X(hi)+12,sc+11,GOLD,left?'right':'left',ph?14:16,600);
+  // profile
+  let max=0;for(let r=0;r<=MAX;r+=.05)max=Math.max(max,power(r)); // strongest point fills the height
+  const P=r=>base-(base-top)*power(r)/max;
+  x.beginPath();x.moveTo(X(0),base);for(let p=X(0);p<=X(MAX);p+=.5)x.lineTo(p,P((p-g.x0)/g.s));
+  x.lineTo(X(MAX),base);x.closePath();x.fillStyle='rgba(56,189,248,.16)';x.fill();
+  x.beginPath();for(let p=X(0);p<=X(MAX);p+=.5)x.lineTo(p,P((p-g.x0)/g.s));
+  x.strokeStyle=BLUE;x.lineWidth=2.5;x.lineJoin='round';x.stroke();
+  seg(x,X(0),base,X(MAX),base,SEC);
+  for(let r=0;r<=MAX;r+=5){seg(x,X(r),base,X(r),base+5,SEC);text(x,r===MAX?'30 cm':r,r===MAX?X(r)+6:X(r),base+21,SEC,r===MAX?'right':'center')}
+  text(x,'Distance from the radar',X(0),h-3);
+  // verdict in the widest free place beside the peaks
+  const free=[[0,lo],[lo,hi],[hi,MAX]].sort((a,b)=>b[1]-b[0]-a[1]+a[0])[0];
+  const al=free[0]===0?'left':free[1]===MAX?'right':'center',tx=al==='left'?X(0):al==='right'?X(MAX):X(mid);
+  const vy=sc+(ph?42:58);
+  x.fillStyle=INK;x.textAlign=al;x.font=`700 ${ph?18:26}px Montserrat,system-ui`;
+  x.fillText(two?'Two peaks':'One peak',tx,vy);
+  text(x,`Smallest gap seen: ${res().toFixed(1)} cm`,tx,vy+(ph?19:25),SEC,al,ph?13:16);
+}
+function chirp(now){
+  const [x,w,h]=fit($('k')),L=34,R=w-4,top=30,bot=h-28;
+  const Y=f=>bot-(f-48)/16*(bot-top),X=u=>L+u/T*(R-L);
+  text(x,'Frequency (GHz)',0,14);
+  for(const f of [49,56,63]){seg(x,L,Y(f),R,Y(f),LINE);text(x,f,0,Y(f)+5)}
+  text(x,'Time',R,h-6,SEC,'right');
+  const u=now%T,f0=56-s.B/2;
+  const line=(del,col,wd)=>{
+    seg(x,X(del),Y(f0),X(T),Y(f0+s.B*(T-del)/T),col+'55',wd);
+    if(u>del){const f=f0+s.B*(u-del)/T;seg(x,X(del),Y(f0),X(u),Y(f),col,wd);
+      x.fillStyle=col;x.beginPath();x.arc(X(u),Y(f),4,0,7);x.fill()}
+  };
+  s.d.forEach(d=>line(2*d/V,INK,1.5));line(0,BLUE,3);
+  seg(x,L,h-11,L+18,h-11,BLUE,3);text(x,'Sent',L+24,h-6);
+  seg(x,L+70,h-11,L+88,h-11,INK,1.5);text(x,'Echoes',L+94,h-6);
+}
+function draw(){
+  stage(clock);chirp(clock);
+  $('bw').value=s.B;$('bo').textContent=s.B.toFixed(1)+' GHz';
+  handles.forEach((e,i)=>{e.setAttribute('aria-valuenow',s.d[i].toFixed(1));e.setAttribute('aria-valuetext',s.d[i].toFixed(1)+' cm')});
+}
+let last=t0;
+function frame(n){
+  if(still.matches)return;
+  clock+=Math.min(.1,(n-last)/1000);last=n;
+  if(!s.touched){ // 1 -> 14 -> 1 GHz with a rest at both ends
+    const p=((n-t0)/1000%14)/14,q=p<.5?p*2:2-p*2,e=Math.max(0,Math.min(1,(q-.12)/.72));
+    s.B=Math.round(14**(e*e*(3-2*e))*10)/10;
+  }
+  draw();requestAnimationFrame(frame);
+}
+function touch(){s.touched=true;if(still.matches)draw()}
+const clamp=v=>Math.round(Math.max(6,Math.min(28,v))*10)/10;
+handles.forEach((e,i)=>{
+  let off=null;
+  e.addEventListener('pointerdown',v=>{e.setPointerCapture(v.pointerId);off=v.clientX-$('c').getBoundingClientRect().left-g.x0-s.d[i]*g.s;touch()});
+  e.addEventListener('pointermove',v=>{if(off===null)return;s.d[i]=clamp((v.clientX-off-$('c').getBoundingClientRect().left-g.x0)/g.s);touch()});
+  for(const k of ['pointerup','pointercancel'])e.addEventListener(k,()=>off=null);
+  e.addEventListener('keydown',v=>{
+    const m={ArrowRight:.2,ArrowUp:.2,ArrowLeft:-.2,ArrowDown:-.2,PageUp:2,PageDown:-2,Home:-99,End:99}[v.key];
+    if(!m)return;v.preventDefault();s.d[i]=clamp(s.d[i]+m);touch()});
+});
+for(const k of ['pointerdown','keydown'])$('bw').addEventListener(k,v=>{if(v.key!=='Tab')touch()});
+$('bw').addEventListener('input',e=>{s.B=+e.target.value;touch()});
+$('lab').addEventListener('click',()=>{s.B=14;s.d=[18,19.4];touch()});
+addEventListener('resize',draw);
+function start(){last=performance.now();if(still.matches){if(!s.touched)s.B=5;draw()}else requestAnimationFrame(frame)}
+still.addEventListener('change',start);start();
+</script>
+</body>
+</html>

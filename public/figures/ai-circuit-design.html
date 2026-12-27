@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find the best design in the fog</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:0 auto;padding:22px 16px 18px}
+h1{font:700 30px/1.15 "Montserrat",system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0;color:#b6c2d3}
+#stage{position:relative;margin-top:8px}
+#map{display:block;width:100%;height:470px;cursor:crosshair;touch-action:manipulation;border-radius:4px}
+#map:focus-visible,button:focus-visible{outline:2px solid #ffd200;outline-offset:3px}
+#count{position:absolute;left:0;top:10px;pointer-events:none;line-height:1.2}
+#count b{display:block;font:700 58px/1 "Montserrat",system-ui,sans-serif;color:#f1f5f9;font-variant-numeric:tabular-nums}
+#count span{color:#b6c2d3;font-size:15px}
+#best{position:absolute;right:0;top:14px;text-align:right;pointer-events:none;line-height:1.35;color:#b6c2d3;font-size:15px}
+#best b{color:#f1f5f9;font-weight:600}
+#say{min-height:26px;color:#f1f5f9;font-size:17px}
+#row{display:flex;gap:26px;align-items:center;margin-top:6px}
+#bars{flex:1;min-width:0;height:84px;display:block}
+#lift{min-width:162px}#btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 15px system-ui,sans-serif;color:#f1f5f9;background:none;border:1px solid #46566e;border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#b6c2d3}
+#note{font-size:13.5px;margin-top:10px}
+@media(max-width:760px){
+ main{padding:14px 16px}h1{font-size:24px}#map{height:350px}
+ #count b{font-size:42px}#count span,#best{font-size:13.5px}#best{top:6px}#count{top:4px}
+ #row{display:block}#bars{width:100%;height:66px;margin-bottom:8px}#say{font-size:15px;min-height:46px}
+ #btns{gap:8px}button{padding:8px 8px;font-size:13px}#lift{min-width:0}#btns{gap:6px}
+}
+</style></head><body><main>
+<h1>Find the best design in the fog</h1>
+<p>Tap the landscape to simulate one design, and reach a gain of 19 dB with as few simulations as you can.</p>
+<div id="stage">
+<canvas id="map" tabindex="0" role="application" aria-label="Landscape of amplifier designs. Arrow keys move the marker, Enter runs one simulation, N runs the point the model suggests."></canvas>
+<div id="count"><b id="n">0</b><span>simulations used</span></div>
+<div id="best"></div>
+</div>
+<p id="say" aria-live="polite"></p>
+<div id="row"><canvas id="bars" role="img" aria-label="Gain found by each simulation, against the 19 dB goal"></canvas>
+<div id="btns"><button id="next">Try the model’s point</button><button id="lift" aria-pressed="false">Lift the fog</button><button id="again">Start over</button></div></div>
+<p id="note">Computed: the gain of a textbook one-transistor amplifier at 28 GHz, and a Gaussian-process model fitted to your points. Illustrated: the device values and the fog. No lab software or measured data.</p>
+</main><script>
+"use strict";
+/* CIRCUIT: common-source stage with a parallel-RLC load, B. Razavi, "RF Microelectronics", 2nd ed.
+   (2012), tuned-load amplifiers. |Av| = gm |Z|, |Z| = 1/|1/Rp + j(w0 C - 1/(w0 L))|, Rp = Q w0 L.
+   Square-law gm = sqrt(2 mu_n Cox (W/Lg) Id); C = C0 + c W. All device values are illustrative.
+   On resonance the gain goes as sqrt(W)/(C0 + c W), so the best width is W = C0/c = 60 um.
+   MODEL: Gaussian-process regression, squared-exponential kernel, Rasmussen & Williams (2006), eqs.
+   2.23-2.24; prior mean = mean of the samples. Fog opacity = posterior standard deviation.
+   NEXT POINT: expected improvement, Jones, Schonlau & Welch, J. Global Optimization 13 (1998), eq. 15. */
+const G=41,W0=10,W1=150,L0=100,L1=500,GOAL=19,F0=28e9,Q=5;
+const wOf=u=>W0+u*(W1-W0),lOf=v=>L0+v*(L1-L0);
+function gain(u,v){const w=wOf(u),l=lOf(v)*1e-12,o=2*Math.PI*F0,C=(60+w)*1e-15,
+ gm=Math.sqrt(2*1e-4*(w/0.04)*5e-3),y=Math.hypot(1/(Q*o*l),o*C-1/(o*l));return 20*Math.log10(gm/y)}
+const LS=.2,SF=7,N2=G*G,truth=new Float64Array(N2);
+for(let i=0;i<N2;i++)truth[i]=gain((i%G)/(G-1),(i/G|0)/(G-1));
+const kern=(a,b)=>{const du=(a%G-b%G)/(G-1),dv=((a/G|0)-(b/G|0))/(G-1);return SF*SF*Math.exp(-(du*du+dv*dv)/(2*LS*LS))};
+let pts=[],mean=new Float64Array(N2).fill(8),sd=new Float64Array(N2).fill(SF),
+ vM=mean.slice(),vS=sd.slice(),sugg=-1;
+function chol(A,n){for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=A[i][k]*A[j][k];
+ A[i][j]=i===j?Math.sqrt(s):s/A[j][j]}return A}
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),
+ p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+function fit(){const n=pts.length;if(!n){mean.fill(8);sd.fill(SF);sugg=-1;return}
+ const mu=pts.reduce((s,p)=>s+p.y,0)/n,best=Math.max(...pts.map(p=>p.y));
+ const L=chol(pts.map((p,i)=>pts.map((q,j)=>kern(p.i,q.i)+(i===j?.02:0))),n),a=new Array(n),z=new Array(n);
+ for(let i=0;i<n;i++){let s=pts[i].y-mu;for(let k=0;k<i;k++)s-=L[i][k]*a[k];a[i]=s/L[i][i]}
+ let top=-1;const used=new Set(pts.map(p=>p.i));sugg=-1;
+ for(let g=0;g<N2;g++){let m=mu,v=SF*SF;
+  for(let i=0;i<n;i++){let s=kern(g,pts[i].i);for(let k=0;k<i;k++)s-=L[i][k]*z[k];z[i]=s/L[i][i];m+=z[i]*a[i];v-=z[i]*z[i]}
+  mean[g]=m;sd[g]=Math.sqrt(Math.max(v,1e-6));
+  const t=(m-best)/sd[g],ei=(m-best)*cdf(t)+sd[g]*.3989423*Math.exp(-t*t/2);
+  if(ei>top&&!used.has(g)){top=ei;sugg=g}}}
+const $=id=>document.getElementById(id),map=$("map"),bars=$("bars"),c=map.getContext("2d"),b=bars.getContext("2d");
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let demo=true,lifted=false,cur=-1,W=0,H=0,ang=-.62,t0=0,wake=0,msg="";
+function size(){const d=Math.min(devicePixelRatio||1,2);for(const k of[map,bars]){k.width=k.clientWidth*d;k.height=k.clientHeight*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}W=map.clientWidth;H=map.clientHeight;kick()}
+const bestY=()=>pts.length?Math.max(...pts.map(p=>p.y)):null;
+const metAt=()=>pts.findIndex(p=>p.y>=GOAL)+1;
+const place=i=>`width ${Math.round(wOf((i%G)/(G-1)))} µm, inductor ${Math.round(lOf((i/G|0)/(G-1)))} pH`;
+function text(){const m=metAt(),y=bestY();$("n").textContent=pts.length;
+ $("best").innerHTML=y===null?"Goal <b>19 dB</b>":`Best so far <b>${y.toFixed(1)} dB</b><br>Goal <b>19 dB</b>`;
+ $("say").textContent=lifted?"This is the true landscape. Drawing all of it took 1,681 simulations.":
+  m?`${demo?"Demo: goal":"Goal"} reached after ${m} simulation${m>1?"s":""}. Trying every point on this map takes 1,681.`+(demo?" Your turn: tap anywhere.":""):
+  msg||(demo?"Demo: each simulation clears some fog, and the model picks where to look next. Tap to take over.":
+  pts.length?"The fog is thin where the model is sure. The white ring is its next choice.":"Tap anywhere to run your first simulation.")}
+function probe(i,who){const old=pts.find(p=>p.i===i);
+ if(old){msg="You already know this point. No simulation was used.";text();return}
+ if(pts.length>=60){msg="60 simulations used. Start over to try again.";text();return}
+ pts.push({i,y:truth[i],who,t:performance.now()});fit();
+ msg=demo?"":`${truth[i].toFixed(1)} dB at ${place(i)}.`+(pts.length<3?" The white ring is where the model would look next.":"");text();kick()}
+function takeOver(){if(!demo)return;demo=false;pts=[];msg="";fit();text();kick()}
+/* view */
+function proj(u,v,h){const x=u-.5,y=v-.5,co=Math.cos(ang),si=Math.sin(ang),X=x*co-y*si,Y=x*si+y*co;
+ const s=Math.min(W*.70,H*1.26),p=1/(1+Y*-.22);
+ return[W/2+X*s*p,H*.56-(-Y)*s*.365*p-h*H*.33*p]}
+const FLOOR=-.15,ht=y=>Math.max(-.12,(y-2)/18);
+const ramp=[[-8,13,24,43],[4,10,52,96],[12,0,100,164],[17,56,189,248],[19.4,232,247,255]];
+function col(y,sh){let k=0;while(k<3&&y>ramp[k+1][0])k++;const A=ramp[k],B=ramp[k+1],t=Math.max(0,Math.min(1,(y-A[0])/(B[0]-A[0])));
+ return"rgb("+[1,2,3].map(j=>Math.round(Math.min(255,(A[j]+(B[j]-A[j])*t)*sh))).join()+")"}
+const puff=document.createElement("canvas");puff.width=puff.height=96;{const q=puff.getContext("2d"),g=q.createRadialGradient(48,48,0,48,48,48);
+ g.addColorStop(0,"rgba(158,176,200,.62)");g.addColorStop(.5,"rgba(140,160,188,.30)");g.addColorStop(1,"rgba(130,150,180,0)");q.fillStyle=g;q.fillRect(0,0,96,96)}
+let P=[];
+function label(s,x,y,al,colr){c.font="600 14px system-ui";c.textAlign=al;c.lineWidth=4;c.strokeStyle="#090e17";c.lineJoin="round";c.strokeText(s,x,y);c.fillStyle=colr;c.fillText(s,x,y)}
+function ring(i,color,r,dash){const[x,y]=P[i];c.beginPath();c.ellipse(x,y,r,r*.55,0,0,7);c.setLineDash(dash);
+ c.lineWidth=5;c.strokeStyle="rgba(9,14,23,.7)";c.stroke();c.lineWidth=2.5;c.strokeStyle=color;c.stroke();c.setLineDash([])}
+function draw(now){c.clearRect(0,0,W,H);
+ P=Array.from({length:N2},(_,i)=>proj((i%G)/(G-1),(i/G|0)/(G-1),ht(vM[i])));
+ // painter's order, back row (large v) last to first: depth = rotated y
+ const order=[],si=Math.sin(ang),co=Math.cos(ang);
+ for(let r=0;r<G-1;r++)for(let q=0;q<G-1;q++)order.push([(q*si+r*co),r*G+q,0]);
+ for(let r=0;r<G;r+=3)for(let q=0;q<G;q+=3)order.push([q*si+r*co+2,r*G+q,1]);
+ order.sort((a,z)=>a[0]-z[0]);
+ const ps=Math.min(W*.70,H*1.26)*.23;
+ for(const[,i,fog]of order){
+  if(!fog){const a=P[i],d=P[i+1],e=P[i+G+1],f=P[i+G],m=(vM[i]+vM[i+G+1])/2,sh=1+Math.max(-.3,Math.min(.3,(vM[i]-vM[i+1]+vM[i+G]-vM[i])*.13));
+   c.beginPath();c.moveTo(...a);c.lineTo(...d);c.lineTo(...e);c.lineTo(...f);c.closePath();c.fillStyle=c.strokeStyle=col(m,sh);c.lineWidth=.8;c.fill();c.stroke()}
+  else{const s=Math.max(0,Math.min(1,(vS[i]/SF-.12)/.7));if(s<.02)continue;
+   const w=calm?0:now/1000;c.globalAlpha=s*.8;
+   c.drawImage(puff,P[i][0]-ps/2+Math.sin(w*.5+i)*7,P[i][1]-ps*.42+Math.cos(w*.4+i*2)*3,ps,ps*.72)}
+  c.globalAlpha=1}
+ // cut faces of the block along the two front edges
+ for(const[at,shade]of[[k=>[k/(G-1),1,(G-1)*G+k],"#0b2038"],[k=>[0,k/(G-1),k*G],"#0d2a4a"]]){
+  c.beginPath();for(let k=0;k<G;k++){const q=P[at(k)[2]];k?c.lineTo(...q):c.moveTo(...q)}
+  for(let k=G-1;k>=0;k--){const[u,v]=at(k);c.lineTo(...proj(u,v,FLOOR))}c.closePath();c.fillStyle=shade;c.fill()}
+ // axes along the two front edges
+ const small=W<600;
+ label("Transistor width →",...axisPos(.5,1.0,20),"center","#b6c2d3");
+ label(small?"Inductor →":"Inductor size →",...axisPos(0,.5,24),"center","#b6c2d3");
+ for(const p of pts){const[x,y]=P[p.i],k=calm?1:Math.min(1,(now-p.t)/350),up=22+(1-k)*(1-k)*90,cl=p.who?"#f1f5f9":"#ffd200";
+  c.strokeStyle="#090e17";c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-up);c.stroke();c.strokeStyle=cl;c.lineWidth=2;c.stroke();
+  c.beginPath();c.arc(x,y-up,p.y>=GOAL?9:6,0,7);c.fillStyle=cl;c.fill();c.lineWidth=2;c.strokeStyle="#090e17";c.stroke();
+  if(p.y>=GOAL&&p===pts[metAt()-1])label(p.y.toFixed(1)+" dB",x,y-up-16,"center",cl)}
+ if(sugg>=0&&!lifted&&!metAt()){const r=13+(calm?0:2.5*Math.sin(now/260));ring(sugg,"#fff",r,[]);const[x,y]=P[sugg];
+  const tx=Math.max(62,Math.min(W-62,x));c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(x,y-r*.55);c.lineTo(x,y-46);c.stroke();label("Model: look here",tx,y-52,"center","#fff")}
+ if(cur>=0&&!demo){ring(cur,"#ffd200",10,[4,3]);if(!lifted&&pts.length&&cur!==sugg){const[x,y]=P[cur];
+  label(`guess ${mean[cur].toFixed(0)} ± ${sd[cur].toFixed(0)} dB`,Math.max(66,Math.min(W-66,x)),y-22,"center","#ffd200")}}
+}
+function axisPos(u,v,dy){const[x,y]=proj(u,v,FLOOR);return[x+(u?W*.06:-W*.06),y+dy]}
+function drawBars(){const w=bars.clientWidth,h=bars.clientHeight,top=8,base=h-6,sc=(base-top)/22,yy=v=>base-Math.max(.8,v)*sc;b.clearRect(0,0,w,h);
+ const step=Math.min(22,(w-64)/Math.max(1,pts.length));
+ pts.forEach((p,i)=>{b.fillStyle=p.who?"#f1f5f9":"#ffd200";b.globalAlpha=p.y>=GOAL?1:.8;b.fillRect(i*step,yy(p.y),Math.max(2,step*.6),base-yy(p.y))});b.globalAlpha=1;
+ b.strokeStyle="#b6c2d3";b.setLineDash([4,4]);b.beginPath();b.moveTo(0,yy(GOAL));b.lineTo(w-58,yy(GOAL));b.stroke();b.setLineDash([]);
+ b.fillStyle="#b6c2d3";b.font="13px system-ui";b.textAlign="right";b.fillText("19 dB",w,yy(GOAL)+5);
+ b.strokeStyle="#46566e";b.beginPath();b.moveTo(0,base+.5);b.lineTo(w-58,base+.5);b.stroke()}
+let raf=0,demoAt=0;
+function frame(now){raf=0;const f=calm?1:.12;let mv=0;
+ for(let i=0;i<N2;i++){const m=lifted?truth[i]:mean[i],s=lifted?0:sd[i];vM[i]+=(m-vM[i])*f;vS[i]+=(s-vS[i])*f}
+ if(!calm&&demo){t0+=16;ang=-.62+.10*Math.sin(t0/3800)}
+ if(demo&&!calm&&now>demoAt){if(demoAt){if(metAt()){pts=[];fit();seed();demoAt=now+1800}else{probe(sugg,1);demoAt=now+(metAt()?6500:1500)}}else demoAt=now+1800}
+ draw(now);drawBars();
+ if(!calm&&!document.hidden&&visible)raf=requestAnimationFrame(frame)}
+let visible=true;
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)kick()}).observe(map);
+document.addEventListener("visibilitychange",kick);
+function seed(){for(const[q,r]of[[8,30],[31,28],[22,6]])probe(r*G+q,0)}
+function pick(e){const R=map.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;let o=-1,d=1600;
+ P.forEach((p,i)=>{const k=(p[0]-x)**2+(p[1]-y)**2;if(k<d){d=k;o=i}});return o}
+map.addEventListener("pointermove",e=>{if(e.pointerType==="touch"||demo)return;cur=pick(e);kick()});
+map.addEventListener("pointerleave",()=>{cur=-1;kick()});
+map.addEventListener("click",e=>{const i=pick(e);if(i<0)return;takeOver();setLift(false);probe(i,0)});
+map.addEventListener("keydown",e=>{const m={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(m){e.preventDefault();takeOver();if(cur<0)cur=20*G+20;else{const q=Math.max(0,Math.min(40,cur%G+m[0])),r=Math.max(0,Math.min(40,(cur/G|0)+m[1]));cur=r*G+q}kick()}
+ else if(e.key==="Enter"||e.key===" "){e.preventDefault();takeOver();if(cur<0)cur=20*G+20;setLift(false);probe(cur,0)}
+ else if(e.key==="n"||e.key==="N")$("next").click()});
+function setLift(v){lifted=v;$("lift").setAttribute("aria-pressed",v);$("lift").textContent=v?"Fog back":"Lift the fog";text();kick()}
+$("next").onclick=()=>{takeOver();setLift(false);probe(sugg<0?20*G+20:sugg,1)};
+$("lift").onclick=()=>{takeOver();setLift(!lifted)};
+$("again").onclick=()=>{demo=false;pts=[];msg="";cur=-1;fit();setLift(false)};
+new ResizeObserver(size).observe(bars);addEventListener("resize",size);
+seed();if(calm)for(let i=0;i<3&&!metAt();i++)probe(sugg,1);
+vM.set(mean);vS.set(sd);text();size();
+</script></body></html>

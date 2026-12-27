@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go higher, or go further</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 20px 16px}
+h1{font:700 30px/1.15 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+p{margin:0;color:#b6c2d3}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.rate{white-space:nowrap;text-align:right;font:700 50px/1 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rate small{font-size:20px;font-weight:600;color:#b6c2d3}
+#say{color:#f1f5f9;margin-top:8px;min-height:1.45em}
+#fig{position:relative;margin-top:10px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%}
+.h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;outline:none}
+.h:focus-visible{box-shadow:0 0 0 2px #f1f5f9}
+.note{font-size:14px;margin-top:8px}
+@media(max-width:640px){main{padding:18px 14px 12px}h1{font-size:23px}.top{display:block}.rate{text-align:left;font-size:42px;margin-top:10px}#say{min-height:2.9em;margin-top:4px}.note{font-size:13px}}
+</style></head><body><main>
+<div class="top"><div><h1>Higher carries more. Lower reaches further.</h1>
+<p>Drag the receiver to set the distance, and drag the carrier along the spectrum.</p></div>
+<div class="rate"><span id="r"></span> <small>Gb/s</small></div></div>
+<p id="say"></p>
+<div id="fig"><canvas id="c"></canvas>
+<div class="h" id="hd" tabindex="0" role="slider" aria-label="Distance to the receiver" aria-valuemin="10" aria-valuemax="10000"></div>
+<div class="h" id="hf" tabindex="0" role="slider" aria-label="Carrier frequency" aria-valuemin="10" aria-valuemax="450"></div></div>
+<p class="note">Computed: Shannon limit in clear sea-level air, 10 mW sent, 40 dBi antennas at both ends, 10 dB receiver noise figure, channel 10% of the carrier. Real links carry less. Illustrated: the wave and the masts.</p>
+</main><script>
+/* MODEL
+ Received power: Friis / free-space loss, ITU-R P.525: L = 20 log10(4 pi d f / c).
+ Air: specific attenuation g(f) [dB/km], ITU-R P.676, sea-level row of the site's atmosphere.json. No rain, no fog.
+ Noise: k T0 F per hertz, T0 = 290 K (Pozar, Microwave Engineering, ch. 10).
+ Rate: C = integral over the band of log2(1 + S(f)/N0) df (Shannon 1949; Cover & Thomas ch. 9),
+ with the power spread evenly over the band (no water-filling).
+ ASSUMPTIONS: Pt = 10 dBm, G = 40 dBi at each end at every f, F = 10 dB, B = 0.1 f. B = 0.1 f stands for what
+ chips and antennas can cover; it is not a spectrum licence. */
+const AIR=[[4.831,-207],[4.898,-206],[4.966,-206],[5.035,-206],[5.105,-206],[5.176,-205],[5.248,-205],[5.321,-205],[5.395,-205],[5.47,-204],[5.546,-204],[5.623,-204],[5.702,-204],[5.781,-203],[5.861,-203],[5.943,-203],[6.026,-202],[6.109,-202],[6.194,-202],[6.281,-201],[6.368,-201],[6.457,-201],[6.546,-200],[6.637,-200],[6.73,-200],[6.823,-199],[6.918,-199],[7.015,-198],[7.112,-198],[7.211,-198],[7.311,-197],[7.413,-197],[7.516,-196],[7.621,-196],[7.727,-195],[7.834,-195],[7.943,-194],[8.054,-194],[8.166,-194],[8.279,-193],[8.395,-192],[8.511,-192],[8.63,-191],[8.75,-191],[8.872,-190],[8.995,-190],[9.12,-189],[9.247,-188],[9.376,-188],[9.506,-187],[9.638,-187],[9.772,-186],[9.908,-185],[10.046,-185],[10.186,-184],[10.328,-183],[10.471,-182],[10.617,-182],[10.765,-181],[10.914,-180],[11.066,-179],[11.22,-178],[11.376,-177],[11.535,-177],[11.695,-176],[11.858,-175],[12.023,-174],[12.19,-173],[12.359,-172],[12.531,-171],[12.706,-170],[12.882,-169],[13.062,-167],[13.243,-166],[13.428,-165],[13.614,-164],[13.804,-162],[13.996,-161],[14.191,-160],[14.388,-158],[14.588,-157],[14.791,-155],[14.997,-154],[15.205,-152],[15.417,-150],[15.631,-148],[15.849,-147],[16.069,-145],[16.293,-142],[16.52,-140],[16.749,-138],[16.982,-136],[17.219,-133],[17.458,-130],[17.701,-128],[17.947,-125],[18.197,-122],[18.45,-118],[18.707,-115],[18.967,-111],[19.231,-108],[19.498,-104],[19.77,-100],[20.045,-96],[20.324,-92],[20.606,-88],[20.893,-84],[21.184,-80],[21.478,-77],[21.777,-74],[22.08,-72],[22.387,-71],[22.699,-71],[23.014,-71],[23.335,-72],[23.659,-74],[23.988,-76],[24.322,-78],[24.66,-81],[25.003,-84],[25.351,-86],[25.704,-88],[26.062,-91],[26.424,-93],[26.792,-95],[27.164,-96],[27.542,-98],[27.925,-99],[28.314,-100],[28.708,-101],[29.107,-102],[29.512,-102],[29.923,-103],[30.339,-103],[30.761,-103],[31.189,-103],[31.623,-103],[32.063,-103],[32.509,-103],[32.961,-102],[33.42,-102],[33.884,-101],[34.356,-100],[34.834,-100],[35.318,-99],[35.81,-98],[36.308,-97],[36.813,-96],[37.325,-95],[37.844,-94],[38.371,-92],[38.905,-91],[39.446,-90],[39.994,-88],[40.551,-87],[41.115,-85],[41.687,-83],[42.267,-81],[42.855,-79],[43.451,-77],[44.055,-75],[44.668,-73],[45.29,-70],[45.92,-67],[46.559,-64],[47.206,-61],[47.863,-57],[48.529,-53],[49.204,-48],[49.888,-42],[50.582,-35],[51.286,-26],[52.0,-13],[52.723,3],[53.456,22],[54.2,42],[54.954,62],[55.719,80],[56.494,94],[57.28,104],[58.076,110],[58.884,114],[59.704,116],[60.534,118],[60.814,118],[61.376,118],[62.23,113],[63.096,103],[63.973,85],[64.863,64],[65.766,40],[66.681,16],[67.608,-3],[68.549,-17],[69.502,-26],[70.469,-32],[71.45,-36],[72.444,-39],[73.451,-42],[74.473,-43],[75.509,-45],[76.56,-46],[77.625,-46],[78.705,-46],[79.799,-47],[80.91,-46],[82.035,-46],[83.176,-46],[84.333,-45],[85.507,-45],[86.696,-44],[87.902,-43],[89.125,-43],[90.365,-42],[91.622,-41],[92.897,-40],[94.189,-39],[95.499,-38],[96.828,-37],[98.175,-35],[99.541,-34],[100.925,-33],[102.329,-32],[103.753,-30],[105.196,-29],[106.66,-27],[108.143,-26],[109.648,-24],[111.173,-21],[112.72,-18],[114.288,-12],[115.878,-2],[117.49,17],[118.85,29],[119.124,28],[120.781,8],[122.462,-4],[124.165,-9],[125.893,-11],[127.644,-11],[129.42,-10],[131.22,-9],[133.045,-8],[134.896,-7],[136.773,-6],[138.676,-4],[140.605,-3],[142.561,-1],[144.544,0],[146.555,2],[148.594,4],[150.661,6],[152.757,8],[154.882,10],[157.036,13],[159.221,16],[161.436,19],[163.682,23],[165.959,28],[168.267,34],[170.608,42],[172.982,53],[175.388,67],[177.828,89],[180.302,118],[182.81,144],[183.231,145],[185.353,132],[187.932,102],[190.546,80],[193.197,65],[195.884,55],[198.609,48],[201.372,44],[204.174,42],[207.014,40],[209.894,39],[212.814,39],[215.774,39],[218.776,39],[221.82,40],[224.905,41],[228.034,41],[231.206,42],[234.423,43],[237.684,45],[240.991,46],[244.343,47],[247.742,48],[251.189,50],[254.683,51],[258.226,52],[261.818,54],[265.461,55],[269.153,57],[272.898,58],[276.694,60],[280.543,62],[284.446,63],[288.403,65],[292.415,67],[296.483,70],[300.608,72],[304.789,76],[309.03,80],[313.329,87],[317.687,102],[322.107,135],[325.087,158],[326.588,151],[331.131,114],[335.738,100],[340.408,97],[345.144,97],[349.945,101],[354.813,106],[359.749,114],[364.754,127],[369.828,149],[374.973,191],[380.189,248],[385.478,193],[390.841,154],[396.278,135],[401.791,127],[407.38,125],[413.048,125],[418.794,128],[424.62,139],[425.598,139],[430.527,144],[436.516,171],[442.588,202],[447.713,254],[448.745,252],[454.988,185],[461.318,163],[467.735,165],[474.242,192],[480.839,168],[487.528,174],[488.652,175],[494.311,174],[501.187,182],[508.159,192],[515.229,204]];
+const PT=10,G=40,NF=10,FR=.1,NB=24,GOAL=10,F0=10,F1=450,D0=10,D1=1e4,YMIN=1,YMAX=1000;
+const GOLD='#ffd200',INK='#f1f5f9',SEC='#b6c2d3',BLUE='#38bdf8',UCI='#0064a4';
+const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function air(f){let a=0,b=AIR.length-1;while(b-a>1){const m=a+b>>1;AIR[m][0]>f?b=m:a=m}
+ const t=(f-AIR[a][0])/(AIR[b][0]-AIR[a][0]);return 10**((AIR[a][1]*(1-t)+AIR[b][1]*t)/100)}
+const GT=Float64Array.from({length:4801},(_,i)=>air(i/10+5)); // 0.1 GHz table
+const gam=f=>GT[Math.round((f-5)*10)];
+function rate(f,d,withAir=1){ // Gb/s
+ const B=FR*f,n0=-174+NF+10*Math.log10(B*1e9);let s=0;
+ for(let i=0;i<NB;i++){const x=f-B/2+B*(i+.5)/NB;
+  const snr=PT+2*G-(20*Math.log10(d*x*1e9)-147.55)-withAir*gam(x)*d/1000-n0;s+=Math.log2(1+10**(snr/10))}
+ return s*B/NB}
+function reach(f){let a=0,b=5;if(rate(f,1e5)>GOAL)return 1e5;for(let i=0;i<26;i++){const m=(a+b)/2;rate(f,10**m)>GOAL?a=m:b=m}return 10**a}
+const fmtD=d=>d<995?Math.round(d<100?d:Math.round(d/5)*5)+' m':(d/1000).toFixed(1)+' km';
+const fmtR=r=>r<.1?'0':r<10?r.toFixed(1):String(Math.round(r));
+let W=0,H=0,L,phone,f=140,d=700,touched=false,phase=0,t0=null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function size(){const w=C.clientWidth;phone=w<620;W=w;H=phone?475:510;const k=Math.min(devicePixelRatio||1,2.5);
+ C.width=W*k;C.height=H*k;C.style.height=H+'px';X.setTransform(k,0,0,k,0,0);
+ L=phone?{x0:36,x1:W-12,sy:78,sa:40,ax:142,p0:205,p1:440}:{x0:46,x1:W-24,sy:82,sa:46,ax:150,p0:218,p1:475}}
+const xd=v=>L.x0+22+(L.x1-L.x0-22)*Math.log10(v/D0)/3,dx=x=>clamp(D0*10**(3*(x-L.x0-22)/(L.x1-L.x0-22)),D0,D1);
+const xf=v=>L.x0+(L.x1-L.x0)*(v-F0)/(F1-F0),fx=x=>clamp(F0+(F1-F0)*(x-L.x0)/(L.x1-L.x0),F0,F1);
+const lv=r=>clamp(Math.log10(Math.max(r,1e-9)/YMIN)/3,0,1),yr=r=>L.p1-(L.p1-L.p0)*lv(r);
+function txt(s,x,y,c=SEC,al='center',font='14px'){X.font=font+' system-ui,sans-serif';X.textAlign=al;X.fillStyle=c;X.fillText(s,x,y)}
+function line(p,c,w,dash=[]){X.beginPath();p.forEach((q,i)=>i?X.lineTo(...q):X.moveTo(...q));X.strokeStyle=c;X.lineWidth=w;X.setLineDash(dash);X.stroke();X.setLineDash([])}
+function mast(x,dir,c){const y=L.sy;line([[x,y],[x,L.ax]],c,3);X.beginPath();X.ellipse(x,y,6,19,0,Math.PI/2,Math.PI*1.5,dir<0);X.closePath();X.fillStyle=c;X.fill()}
+function draw(){X.clearRect(0,0,W,H);const R=rate(f,d),rc=reach(f),x=xd(d),r28=rate(28,d);
+ // --- link: envelope height at each distance = rate there, same log scale as below
+ const a0=xd(D0),N=Math.ceil(L.x1-a0)*2,E=Array.from({length:122},(_,i)=>lv(rate(f,dx(a0+(L.x1-a0)*i/120)))),k=2*Math.PI/clamp(1500/f,3.4,60);X.save();
+ X.beginPath();for(let i=0;i<=N;i++){const q=i/N*120,m=Math.floor(q),px=a0+(L.x1-a0)*i/N;
+  const y=L.sy+L.sa*(E[m]+(E[m+1]-E[m])*(q-m))*Math.sin((px-a0)*k-phase);i?X.lineTo(px,y):X.moveTo(px,y)}
+ X.strokeStyle=BLUE;X.lineWidth=1.6;X.stroke();
+ X.restore();
+ X.fillStyle='rgba(9,14,23,.72)';X.fillRect(x,L.sy-L.sa-4,L.x1-x+4,2*L.sa+8);
+ line([[L.x0,L.ax],[L.x1,L.ax]],'#334155',1);
+ for(const v of[10,100,1000,10000]){line([[xd(v),L.ax],[xd(v),L.ax+5]],'#64748b',1);txt(v<1000?v+' m':v/1000+' km',v==1e4?L.x1:xd(v),L.ax+21,SEC,v==1e4?'right':'center')}
+ if(rc<D1&&rc>D0){const q=xd(rc);line([[q,L.sy-L.sa],[q,L.ax]],BLUE,1.5,[4,4]);
+  txt('10 Gb/s ends here',clamp(q,L.x0+62,L.x1-62),L.ax+39,BLUE)}
+ mast(a0-9,1,SEC);mast(x,-1,GOLD);
+ txt(fmtD(d),clamp(x,L.x0+30,L.x1-30),20,GOLD,'center','600 18px');
+ // --- spectrum
+ for(const v of[1,10,100,1000]){const y=yr(v);line([[L.x0,y],[L.x1,y]],v==1?'#475569':'#1b2536',1);txt(v,L.x0-6,y+5,SEC,'right',phone?'12px':'14px')}
+ txt('Gb/s at '+fmtD(d),L.x0,L.p0-24,SEC,'left');
+ const M=Math.min(560,W),dry=[],wet=[];for(let i=0;i<=M;i++){const g=F0+(F1-F0)*i/M,px=xf(g);dry.push([px,yr(rate(g,d,0))]);wet.push([px,yr(rate(g,d))])}
+ X.beginPath();dry.forEach((q,i)=>i?X.lineTo(...q):X.moveTo(...q));wet.slice().reverse().forEach(q=>X.lineTo(...q));X.closePath();X.fillStyle='rgba(182,194,211,.17)';X.fill();
+ X.beginPath();X.moveTo(L.x0,L.p1);wet.forEach(q=>X.lineTo(...q));X.lineTo(L.x1,L.p1);X.closePath();X.fillStyle='rgba(0,100,164,.5)';X.fill();
+ line(dry,'#8fa0b5',1,[3,4]);line(wet,BLUE,2.2);
+ {const q=xf(410),a=yr(rate(410,d,0)),b=yr(rate(410,d));if(b-a>30&&Math.abs(q-xf(f))>110)txt('lost to air',L.x1-8,(a+b)/2+5,INK,'right')}
+ // channel in use
+ const b0=xf(Math.max(F0,f*.95)),b1=xf(Math.min(F1,f*1.05));X.fillStyle='rgba(255,210,0,.3)';X.fillRect(b0,yr(R),Math.max(2,b1-b0),L.p1-yr(R));
+ for(const[g,s]of[[60,'oxygen'],[118.75,'oxygen'],[183.3,'water'],[325.2,'water'],[380.2,'water']]){const q=xf(g);
+  line([[q,L.p0+4],[q,L.p0+10]],SEC,1);if(!phone)txt(Math.floor(g)+' '+s,q,L.p0-1+(0),SEC,'center','13px');else txt(Math.floor(g),q,L.p0+1,SEC,'center','12px')}
+ line([[xf(28),L.p1],[xf(28),yr(r28)]],INK,1);X.beginPath();X.arc(xf(28),yr(r28),4,0,7);X.fillStyle=INK;X.fill();
+ for(const v of phone?[100,200,300]:[50,100,150,200,250,300,350,400])txt(v,xf(v),L.p1+19);
+ txt('28',xf(28),L.p1+19,INK);txt('GHz',L.x1,L.p1+19,SEC,'right');
+ const y=yr(R);X.beginPath();X.arc(xf(f),y,9,0,7);X.fillStyle=GOLD;X.fill();
+ const lab=Math.round(f)+' GHz';{const up=y>L.p1-75,lx=clamp(xf(f),L.x0+56,L.x1-56),ly=up?y-36:y+34;X.font='600 18px system-ui,sans-serif';X.textAlign='center';X.lineWidth=5;X.lineJoin='round';X.strokeStyle='#090e17';if(up)X.strokeText(lab,lx,ly);
+ txt(lab,lx,ly,GOLD,'center','600 18px');const wd='channel '+(f*FR<9.95?(f*FR).toFixed(1):Math.round(f*FR))+' GHz';if(up)X.font='14px system-ui,sans-serif',X.strokeText(wd,lx,ly+18);txt(wd,lx,ly+18,INK)}
+ // --- words
+ $('r').textContent=fmtR(R);const q=R/r28,fr=Math.round(f),tot=rate(f,d,0);let s=`At ${fmtD(d)}, `;
+ if(fr==28)s+='this is a 5G band with a 2.8 GHz channel.';
+ else if(R<1)s+=`${fr} GHz is ${R<.6*tot?'swallowed by the air':'too weak to be useful'}. 28 GHz, a 5G band, still carries ${fmtR(r28)} Gb/s.`;
+ else if(R<.6*tot)s+=`the air takes ${Math.round(100*(1-R/tot))}% of what ${fr} GHz could carry.`;
+ else if(q>=1.15)s+=`${fr} GHz carries ${q<9.5?q.toFixed(1):Math.round(q)} times as much as 28 GHz, a 5G band.`;
+ else if(q>.87)s+=`${fr} GHz and 28 GHz, a 5G band, carry about the same.`;
+ else s+=`${fr} GHz carries less than 28 GHz, a 5G band. ${f>28?'Come closer or go lower.':'Its channel is narrow.'}`;
+ $('say').textContent=s;
+ const hd=$('hd'),hf=$('hf');hd.style.left=x+'px';hd.style.top=L.sy+'px';hf.style.left=xf(f)+'px';hf.style.top=y+'px';
+ hd.setAttribute('aria-valuenow',Math.round(d));hd.setAttribute('aria-valuetext',fmtD(d)+', '+fmtR(R)+' Gb/s');
+ hf.setAttribute('aria-valuenow',fr);hf.setAttribute('aria-valuetext',fr+' GHz, '+fmtR(R)+' Gb/s')}
+let last=0;function tick(t){if(!calm.matches){const dt=Math.min(50,t-last);phase+=dt*.004;
+  if(!touched){t0??=t;const s=(t-t0)/1000; // carrier 28..300 GHz, distance 60 m..4 km, starts at 140 GHz, 700 m
+   f=164+136*Math.sin(s*.36-.177);d=10**(2.69+.91*Math.sin(s*.23+.171))}
+  draw()}last=t;requestAnimationFrame(tick)}
+let drag=null;const fig=$('fig');
+function move(e){const x=e.clientX-fig.getBoundingClientRect().left;drag=='d'?d=dx(x):f=fx(x);draw()}
+fig.addEventListener('pointerdown',e=>{touched=true;drag=e.clientY-fig.getBoundingClientRect().top<L.ax+28?'d':'f';fig.setPointerCapture(e.pointerId);move(e)});
+fig.addEventListener('pointermove',e=>drag&&move(e));for(const n of['pointerup','pointercancel'])fig.addEventListener(n,()=>drag=null);
+for(const id of['hd','hf']){$(id).addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10,Home:-1e4,End:1e4}[e.key];if(!s)return;
+ e.preventDefault();touched=true;id=='hd'?d=clamp(d*10**(clamp(s,-400,400)*.02),D0,D1):f=clamp(Math.round(f)+s,F0,F1);draw()})}
+addEventListener('resize',()=>{size();draw()});size();draw();requestAnimationFrame(tick);
+</script></body></html>

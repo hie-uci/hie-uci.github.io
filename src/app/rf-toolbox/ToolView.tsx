@@ -13,6 +13,7 @@ const VIEWS: Record<ToolSlug, ComponentType> = {
   'radar-range': dynamic(() => import('@/components/rf/tools/RadarRangeTool')),
   'fmcw-radar': dynamic(() => import('@/components/rf/fmcw/FmcwScope')),
   'doppler-shift': dynamic(() => import('@/components/rf/tools/DopplerTool')),
+  'laptop-radar': dynamic(() => import('@/components/rf/tools/LaptopRadarTool')),
   'l-match': dynamic(() => import('@/components/rf/tools/LMatchTool')),
   'smith-chart': dynamic(() => import('@/components/InteractiveSmithChart').then((m) => m.InteractiveSmithChart)),
   'patch-antenna': dynamic(() => import('@/components/rf/tools/PatchTool')),

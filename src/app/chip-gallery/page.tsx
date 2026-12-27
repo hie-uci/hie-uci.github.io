@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from '@/components/Link';
@@ -8,6 +9,9 @@ import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import JustifiedRows from '@/components/JustifiedRows';
 import { chips, type Chip } from '@/data/chips';
+
+/** A picture drawn by script only; the list of all chips below does not need it. */
+const Fingertip = dynamic(() => import('@/components/chips/Fingertip'), { ssr: false, loading: () => <div className="h-[min(calc(100svh-7rem),860px)] min-h-[600px] bg-[#060a12]" /> });
 
 const categories = ['All', ...new Set(chips.map((c) => c.category))];
 const inCategory = (category: string) => (category === 'All' ? chips : chips.filter((c) => c.category === category));
@@ -45,6 +49,8 @@ export default function ChipGalleryPage() {
           </Link>
         </p>
       </PageHero>
+
+      <Fingertip />
 
       <section className="sticky top-16 lg:top-20 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">

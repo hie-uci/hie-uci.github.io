@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn the knob, bend the wave</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#090e17;color:#f1f5f9;font-family:system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:22px 20px 16px}
+h1{font:700 28px/1.15 Montserrat,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0;color:#b6c2d3;font-size:16px;line-height:1.45}
+.stage{display:grid;grid-template-columns:250px 1fr 1fr;grid-template-areas:"knob wave wave" "noise spec shots";gap:20px 28px;margin:16px 0 12px}
+.knob{grid-area:knob;text-align:center}.wave{grid-area:wave}.noise{grid-area:noise;align-self:center}.spec{grid-area:spec}.shots{grid-area:shots}
+.stage>*{min-width:0}
+canvas{display:block;width:100%}.wave canvas{height:226px}.spec canvas,.shots canvas{height:222px}
+h2{font:600 15px/1.3 system-ui,sans-serif;margin:0 0 4px;color:#f1f5f9}h2 span{color:#b6c2d3;font-weight:400}
+#knob{width:218px;height:218px;touch-action:none;cursor:grab;border-radius:50%;outline:none;display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
+#knob:active{cursor:grabbing}#knob:focus-visible{outline:2px solid #f1f5f9;outline-offset:2px}
+label{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
+input{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:4px;background:#33445c;border-radius:2px}
+input::-moz-range-track{height:4px;background:#33445c;border-radius:2px}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#ffd200;border:0}
+input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffd200;border:0}
+input:focus-visible{outline:2px solid #f1f5f9;border-radius:4px}
+.ends{display:flex;justify-content:space-between;color:#b6c2d3;font-size:14px}
+.note{font-size:14px;border-top:1px solid #1e2b3e;padding-top:10px}
+@media(max-width:760px){
+main{padding:14px 16px}h1{font-size:23px}p{font-size:15px}.note{font-size:13px}
+.stage{grid-template-columns:148px 1fr;grid-template-areas:"wave wave" "knob noise" "spec spec" "shots shots";gap:10px 18px;margin:10px 0}
+.wave canvas{height:120px}.spec canvas{height:150px}.shots canvas{height:120px}#knob{width:148px;height:148px}h2{font-size:14px}}
+</style></head><body><main>
+<h1>Turn the knob, bend the wave</h1>
+<p>Turn the big knob to set the frequency, then add noise and watch the timing slip.</p>
+<div class="stage">
+<div class="knob"><svg id="knob" viewBox="-110 -110 220 220" role="slider" tabindex="0" aria-label="Control voltage" aria-valuemin="0" aria-valuemax="100"></svg></div>
+<div class="wave"><h2>The wave <span>against a perfect one, in grey</span></h2><canvas id="wave" role="img" aria-label="Running wave"></canvas></div>
+<div class="noise"><label for="noise">Noise</label><input id="noise" type="range" min="0" max="100" step="1" value="8"><div class="ends"><span>clean</span><span>noisy</span></div></div>
+<div class="spec"><h2>Its spectrum <span id="sLab"></span></h2><canvas id="spec" role="img" aria-label="Spectrum of the wave"></canvas></div>
+<div class="shots"><h2>Its timing <span id="tLab"></span></h2><canvas id="shots" role="img" aria-label="Forty snapshots of the wave laid over each other"></canvas></div>
+</div>
+<p class="note">Computed: wave, spectrum and timing, all from one random-phase model. Illustrated: the noise, far stronger than on a real chip, and the tuning curve between 174 and 232 GHz, the two ends of our published oscillator.</p>
+</main><script>
+/* MODEL  (units: ps, THz inside phase; GHz for display)
+ 1 Tuning: f = 1/(2 pi sqrt(L C)), varactor C(V) = C0/(1+V/phi)^m, phi = 0.7 V.
+   B. Razavi, RF Microelectronics, 2nd ed., ch. 8 (LC VCOs, varactors).
+   V = 0..3 V is an example; m is chosen so that f runs from 174 to 232 GHz, the published
+   tuning range of the lab's oscillator (site data: papers.ts, 174-232-ghz-vco).
+ 2 Phase noise from white noise: v = cos(2 pi f t + theta), theta a random walk with
+   var[theta(t+tau)-theta(t)] = 2 pi W tau, which gives a Lorentzian line of full width W
+   at half power (skirts fall 20 dB per decade). A. Demir, A. Mehrotra, J. Roychowdhury,
+   "Phase noise in oscillators", IEEE Trans. Circuits Syst. I, 47(5), 2000. No 1/f noise here.
+ 3 Spectrum trace: share of the power in a band B = 1 GHz wide,
+   P(d) = [atan((d+B/2)/(W/2)) - atan((d-B/2)/(W/2))]/pi.
+ 4 rms timing error after tau: sqrt(2 pi W tau)/(2 pi f). */
+const F0=174,F1=232,VM=3,PHI=.7,M=2*Math.log(F1/F0)/Math.log(1+VM/PHI);
+const freq=x=>F0*Math.pow(1+x*VM/PHI,M/2), width=n=>.01*Math.pow(400,n); // GHz
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)');
+let x=.15,n=.08,auto=!still.matches,phone=false;
+const BLUE='#38bdf8',INK='#f1f5f9',SEC='#b6c2d3',GOLD='#ffd200',LINE='#1e2b3e',TAU=2*Math.PI;
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(TAU*Math.random());
+
+// phase history of the running wave, one sample each DT ps, newest last
+const DT=.1,N=720,hist=new Float64Array(N),pure=new Float64Array(N);let head=0,frac=0,phase=0,ideal=0;
+function step(){const d=TAU*freq(x)*1e-3*DT;ideal+=d;phase+=d+Math.sqrt(TAU*width(n)*1e-3*DT)*gauss();head=(head+1)%N;hist[head]=phase;pure[head]=ideal}
+const back=(t,q=hist)=>{const k=t/DT,i=Math.floor(k),a=q[(head-i+2*N)%N],b=q[(head-i-1+2*N)%N];return a+(b-a)*(k-i)};
+for(let i=0;i<N;i++)step();
+
+// snapshots: unit random walks, scaled by the present noise
+const SH=40,TW=45,SN=150,walks=[];
+const walk=()=>{const w=new Float32Array(SN+1);for(let i=1;i<=SN;i++)w[i]=w[i-1]+gauss();return w};
+for(let i=0;i<SH;i++)walks.push(walk());let slot=0,last=0;
+
+function ctx(id){const c=$(id),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.lineJoin='round';g.font='13px system-ui,sans-serif';return[g,r.width,r.height]}
+function line(g,x0,y0,x1,y1,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
+
+function drawWave(){const[g,W,H]=ctx('wave'),m=H/2,A=H*.38,T=phone?28:58;
+ line(g,0,m,W,m,LINE);
+ // grey: the same wave without the random walk, in step with the real one at the gold dot
+ const t0=frac*DT,off=back(t0)-back(t0,pure);
+ for(const real of[false,true]){g.strokeStyle=real?BLUE:'#8291a8';g.lineWidth=real?(phone?2.5:3):1.5;g.beginPath();
+  for(let p=0;p<=W-8;p+=1){const t=t0+p/W*T,y=m-A*Math.sin(real?back(t):back(t,pure)+off);p?g.lineTo(p+7,y):g.moveTo(p+7,y)}g.stroke()}
+ const y0=m-A*Math.sin(back(frac*DT));g.fillStyle=GOLD;g.beginPath();g.arc(7,y0,6,0,TAU);g.fill()}
+
+function drawSpec(){const[g,W,H]=ctx('spec'),f=freq(x),w=width(n),lo=158,hi=248,b=H-24,t=8,FL=-45,X=q=>(q-lo)/(hi-lo)*W;
+ const P=d=>10*Math.log10((Math.atan((d+.5)/(w/2))-Math.atan((d-.5)/(w/2)))/Math.PI),Y=v=>t+(b-t)*Math.max(FL,Math.min(0,v))/FL;
+ line(g,0,b,W,b,'#33445c');g.fillStyle=SEC;g.textAlign='left';g.fillText('power, 45 dB tall',0,16);g.textAlign='center';
+ for(const e of[F0,F1]){line(g,X(e),b,X(e),b+5,GOLD,2);g.fillStyle=SEC;g.fillText(e+' GHz',X(e),H-4)}
+ line(g,X(F0),b,X(F1),b,GOLD,2);
+ const N2=Math.round(W*2);g.beginPath();g.moveTo(0,b);
+ for(let i=0;i<=N2;i++){const q=lo+(hi-lo)*i/N2;g.lineTo(i/2,Y(P(q-f)))}
+ g.lineTo(W,b);g.fillStyle='rgba(56,189,248,.2)';g.fill();
+ g.beginPath();for(let i=0;i<=N2;i++){const q=lo+(hi-lo)*i/N2,y=Y(P(q-f));i?g.lineTo(i/2,y):g.moveTo(0,y)}
+ g.strokeStyle=BLUE;g.lineWidth=2.5;g.stroke();
+ $('sLab').textContent=n<.35?'one sharp line':n<.7?'the line grows skirts':'power leaks to its neighbours'}
+
+function drawShots(){const[g,W,H]=ctx('shots'),b=H-24,m=b/2,A=b*.36,f=freq(x)*1e-3,s=Math.sqrt(TAU*width(n)*1e-3*TW/SN);
+ line(g,0,m,W,m,LINE);g.strokeStyle='rgba(56,189,248,.24)';g.lineWidth=1.6;
+ for(const w of walks){g.beginPath();for(let p=0;p<=W;p+=2){const u=p/W*SN,i=Math.min(SN-1,Math.floor(u)),th=w[i]+(w[i+1]-w[i])*(u-i),y=m-A*Math.sin(TAU*f*p/W*TW+s*th);p?g.lineTo(p,y):g.moveTo(0,y)}g.stroke()}
+ // where each snapshot crosses zero upward, near its last full cycle
+ const k=Math.floor(f*TW-.6),tc=k/f,sig=Math.sqrt(TAU*width(n)*1e-3*tc)/(TAU*f),xc=tc/TW*W,h=Math.max(1.5,sig/TW*W);
+ line(g,xc-h,b+1,xc+h,b+1,INK,3);line(g,xc,m-A-4,xc,b,'rgba(241,245,249,.55)');
+ g.fillStyle=INK;g.textAlign='right';g.fillText('after '+k+' cycles: ±'+sig.toFixed(2)+' ps rms',W,H-4);
+ g.fillStyle=SEC;g.textAlign='left';g.fillText('same start',0,H-4);
+ $('tLab').textContent=phone?'40 snapshots, one start':'40 snapshots from the same start'}
+
+function drawKnob(){const a=-135+270*x,pol=(r,d)=>{const q=d*Math.PI/180;return(r*Math.sin(q)).toFixed(2)+' '+(-r*Math.cos(q)).toFixed(2)};
+ const arc=(d,c)=>`<path d="M${pol(98,-135)}A98 98 0 ${d+135>180?1:0} 1 ${pol(98,d)}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
+ $('knob').innerHTML=arc(135,'#24334a')+arc(Math.max(a,-134.9),GOLD)+`<circle r="82" fill="#142033" stroke="#33445c" stroke-width="1.5"/><path d="M${pol(60,a)}L${pol(76,a)}" stroke="${GOLD}" stroke-width="8" stroke-linecap="round"/><text y="10" text-anchor="middle" fill="${INK}" font-size="42" font-weight="700" font-family="Montserrat,system-ui">${Math.round(freq(x))}</text><text y="33" text-anchor="middle" fill="${SEC}" font-size="17" font-family="system-ui">GHz</text><text y="100" text-anchor="middle" fill="${SEC}" font-size="15" font-family="system-ui">voltage</text>`;
+ const k=$('knob');k.setAttribute('aria-valuenow',Math.round(x*100));k.setAttribute('aria-valuetext',Math.round(freq(x))+' gigahertz')}
+function draw(){phone=innerWidth<=760;drawKnob();drawWave();drawSpec();drawShots()}
+function changed(){auto=false;if(still.matches){for(let i=0;i<N;i++)step();draw()}}
+
+const k=$('knob');let grab=null;
+const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
+const setX=v=>{x=Math.max(0,Math.min(1,v));changed()};
+k.addEventListener('pointerdown',e=>{k.setPointerCapture(e.pointerId);const r=k.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;
+ if(d>.36&&Math.abs(ang(e))<=140)setX((ang(e)+135)/270);else changed();grab=ang(e)});
+k.addEventListener('pointermove',e=>{if(grab===null)return;const a=ang(e);let d=a-grab;d=((d+540)%360)-180;grab=a;setX(x+d/270)});
+for(const t of['pointerup','pointercancel'])k.addEventListener(t,()=>grab=null);
+k.addEventListener('keydown',e=>{const s={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02,PageUp:.1,PageDown:-.1,Home:-1,End:1}[e.key];if(s){e.preventDefault();setX(x+s)}});
+$('noise').addEventListener('input',e=>{n=e.target.value/100;changed()});
+$('noise').addEventListener('pointerdown',()=>auto=false);
+addEventListener('resize',draw);still.addEventListener('change',()=>{auto=false;draw();if(!still.matches)requestAnimationFrame(loop)});
+
+let prev=0,clock=0;
+function loop(now){if(still.matches)return;const dt=Math.min(.05,(now-prev)/1000||0);prev=now;
+ if(auto){clock+=dt;x=.5-.42*Math.cos(clock*.9);n=.08+.8*Math.pow(Math.max(0,Math.sin(clock*.45)),1.5);$('noise').value=Math.round(n*100)}
+ frac+=dt*13/DT;while(frac>=1){step();frac--}
+ if(now-last>70){walks[slot]=walk();slot=(slot+1)%SH;last=now}
+ draw();requestAnimationFrame(loop)}
+if(still.matches){x=.45;n=.6;$('noise').value=60;for(let i=0;i<N;i++)step()}
+draw();if(!still.matches)requestAnimationFrame(loop);
+</script></body></html>

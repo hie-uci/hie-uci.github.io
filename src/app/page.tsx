@@ -17,6 +17,7 @@ import { getPublication } from '@/data/publications';
 import { HERO_DIE_DIR, HERO_DIES } from '@/components/home/heroDies';
 import RadarLiveLayer from '@/components/home/RadarLiveLayer';
 import { Flanked } from '@/components/home/vignettes/frame';
+import ScrollDoppler from '@/components/home/ScrollDoppler';
 import VitalSigns from '@/components/home/vignettes/VitalSigns';
 import ThzImaging from '@/components/home/vignettes/ThzImaging';
 import AntennaPattern from '@/components/home/vignettes/AntennaPattern';
@@ -72,7 +73,7 @@ const researchAreas: ResearchArea[] = [
   },
   {
     title: 'Sub-THz & THz Power Generation',
-    description: 'Breaking transistor frequency limits with Volterra-Weiner theory-based design methodology across MOSFET, BJT, HBT, and HEMT.',
+    description: 'Breaking transistor frequency limits with Volterra-Wiener theory-based design methodology across MOSFET, BJT, HBT, and HEMT.',
     iconVariant: 'thz',
     projectId: 2,
     gradient: 'from-[#203043]/95 via-[#0064a4]/75 to-[#528188]/90',
@@ -111,9 +112,9 @@ const researchAreas: ResearchArea[] = [
 const latestNewsItems = labNews.slice(0, 7);
 
 const selectedPapers = [
-  { paper: getPublication('tmtt26-mimo'), image: '/images/chips/die/dual-band-mimo-radar.png', width: 2130, height: 1570, alt: 'Die photograph of the 25/75 GHz radar transceiver' },
-  { paper: getPublication('jssc26-pa'), image: '/images/chips/die/110-142-ghz-power-amplifier.png', width: 620, height: 507, alt: 'Die photograph of the 110–142 GHz power amplifier' },
-  { paper: getPublication('neurips25-falcon'), image: '/images/research/visuals/research-ai-falcon.webp', width: 1440, height: 810, alt: 'Illustration: a graph neural network beside a circuit layout' },
+  { paper: getPublication('tmtt26-mimo'), slug: 'dual-band-mimo-radar-25-75-ghz', image: '/images/chips/die/dual-band-mimo-radar.png', width: 2130, height: 1570, alt: 'Die photograph of the 25/75 GHz radar transceiver' },
+  { paper: getPublication('jssc26-pa'), slug: 'd-band-power-amplifier-110-142-ghz', image: '/images/chips/die/110-142-ghz-power-amplifier.png', width: 620, height: 507, alt: 'Die photograph of the 110–142 GHz power amplifier' },
+  { paper: getPublication('neurips25-falcon'), slug: 'falcon-ai-analog-circuit-design', image: '/images/research/visuals/research-ai-falcon.webp', width: 1440, height: 810, alt: 'Illustration: a graph neural network beside a circuit layout' },
 ];
 
 const venues = ['JSSC', 'ISSCC', 'NeurIPS', 'Communications Engineering', 'RFIC', 'ESSCIRC', 'TCAS'];
@@ -558,18 +559,17 @@ export default function HomePage() {
             transition={{ duration: 0.6 }}
             className="mt-12 flex flex-col gap-10 text-left md:flex-row md:gap-6"
           >
-            {selectedPapers.map(({ paper, image, width, height, alt }) => (
+            {selectedPapers.map(({ paper, slug, image, width, height, alt }) => (
               <li key={paper.id} style={{ flex: `${width / height} 1 0%` }} className="min-w-0">
-                <a href={paper.link} target="_blank" rel="noopener noreferrer" className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-uci-blue-light">
+                <Link href={`/publications/${slug}/`} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-uci-blue-light">
                   <div className="overflow-hidden rounded-xl border border-panel-line">
                     <Image src={image} alt={alt} width={width} height={height} sizes="(min-width: 768px) 480px, 100vw" className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                   </div>
                   <p className="mt-4 text-sm font-semibold text-uci-blue dark:text-sky-300">{paper.venue}, {paper.year}</p>
                   <h3 className="mt-1 font-sans text-base font-semibold leading-snug text-eng-blue underline-offset-4 group-hover:underline dark:text-gray-100">
                     {paper.title}
-                    <span className="sr-only"> (opens in a new tab)</span>
                   </h3>
-                </a>
+                </Link>
               </li>
             ))}
           </motion.ul>
@@ -602,6 +602,11 @@ export default function HomePage() {
             </div>
           </motion.div>
         </div>
+      </section>
+
+      {/* ═══════ THE PAGE CLOCKS ITS READER ═══════ */}
+      <section className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">
+        <ScrollDoppler />
       </section>
 
       {/* ═══════ JOIN US CTA ═══════ */}

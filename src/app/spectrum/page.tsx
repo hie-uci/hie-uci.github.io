@@ -1,6 +1,7 @@
 import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
+import PaperSky from '@/components/spectrum/PaperSky';
 import SpectrumCorridor from '@/components/spectrum/SpectrumCorridor';
 import { bandText, spectrumWorks } from '@/data/spectrumWorks';
 
@@ -13,6 +14,10 @@ export default function SpectrumPage() {
         The landscape is the absorption of clear air by oxygen and water vapour, from the line-by-line model of ITU-R P.676-13: sea level at the back, then one ridge for every
         kilometre up to 15 km in front. Height and frequency are logarithmic. The chips are not to scale.
       </p>
+
+      <div className="mt-16">
+        <PaperSky />
+      </div>
 
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
         <h2 className="mb-6 text-center text-2xl font-semibold text-eng-blue">Everything on the axis</h2>

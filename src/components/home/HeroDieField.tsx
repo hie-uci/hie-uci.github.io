@@ -5,7 +5,10 @@ import * as THREE from 'three';
 import ThreeCanvas from '@/components/rf/three/ThreeCanvas';
 import { disposeObject, type StageRuntime } from '@/components/rf/three/stageRuntime';
 import { readPalette, subscribeTheme } from '@/components/rf/three/palette';
+import Link from '@/components/Link';
+import { ELEMENTS, elementPositions, focusPhases, gainAt, reachable, type Point } from '@/lib/beam';
 import { imageVariant } from '@/lib/imageLoader';
+import { createBeamField } from './beamField';
 import { HERO_DIE_DIR, HERO_DIES, type HeroDie } from './heroDies';
 
 interface HeroDieFieldProps {
@@ -15,32 +18,36 @@ interface HeroDieFieldProps {
 
 const FOV = 30;
 const CAMERA_Z = 16;
-const PULSE_EVERY_S = 3.2;
 const PULSE_S = 2.6;
 const FADE_IN_S = 1.4;
+/** The array's place above the bottom edge of the hero, in px. */
+const ARRAY_UP = 58;
+/** Without a hand on the pointer for this long, the beam goes round the dies by itself. */
+const IDLE_S = 3.5;
+const DWELL_S = 2.4;
+const WAVE_RATE = 4.4; // radians a second
 
 /** The blurrier a die was in the flat mosaic, the farther back it sits, and the fainter. */
 const depthForBlur = (blurPx: number) => 3 - 5.3 * blurPx;
 const fadeForBlur = (blurPx: number) => Math.max(0.4, 1.1 - 0.33 * blurPx);
-/** Pulses go to the dies at the sides, never behind the headline. */
-const atSide = (die: HeroDie) => (die.left ?? die.right ?? 0) < 25;
 
 interface DieNode {
   die: HeroDie;
   group: THREE.Group;
   body: THREE.Mesh;
   faceMaterials: THREE.Material[];
+  /** The sharp photo over the dim face, shown as far as the beam lights the die. */
+  photo: THREE.MeshBasicMaterial;
+  /** 0 to 1: rises fast under the beam and fades slowly, like the screen of an old radar. */
+  lit: number;
+  /** When its echo rings started, in stage time. */
+  echo: number;
   glow: THREE.Mesh;
   rings: THREE.Mesh[];
   aspect: number;
   opacity: number;
   phase: number;
   tilt: [number, number];
-}
-
-interface Pulse {
-  node: DieNode;
-  start: number;
 }
 
 function glowTexture(): THREE.CanvasTexture {
@@ -85,7 +92,7 @@ function blurredTexture(source: THREE.Texture, die: HeroDie): THREE.CanvasTextur
 }
 
 /** One die: a thin slab with the photo on its face, a glow behind it and two rings for its pulse. */
-function buildDie(die: HeroDie, texture: THREE.Texture, index: number, style: DieStyle): DieNode {
+function buildDie(die: HeroDie, texture: THREE.Texture, sharp: THREE.Texture, index: number, style: DieStyle): DieNode {
   const { dark, accent } = style;
   const image = texture.image as { width: number; height: number };
   const opacity = die.opacity * (dark ? 1.7 : 1.4) * fadeForBlur(die.blurPx);
@@ -100,6 +107,12 @@ function buildDie(die: HeroDie, texture: THREE.Texture, index: number, style: Di
   glow.position.z = -0.6;
   glow.scale.set(1.9, 1.9, 1);
   body.add(glow);
+  sharp.colorSpace = THREE.SRGBColorSpace;
+  const photo = new THREE.MeshBasicMaterial({ map: sharp, transparent: true, opacity: 0, depthWrite: false });
+  const front = new THREE.Mesh(style.plane, photo);
+  front.position.z = 0.026;
+  front.renderOrder = 1;
+  body.add(front);
   const group = new THREE.Group();
   group.add(body);
   const rings = [0, 1].map(() => {
@@ -116,6 +129,9 @@ function buildDie(die: HeroDie, texture: THREE.Texture, index: number, style: Di
     group,
     body,
     faceMaterials: [face, edge],
+    photo,
+    lit: 0,
+    echo: -Infinity,
     glow,
     rings,
     aspect: image.height / image.width,
@@ -156,19 +172,96 @@ function drawPulse(node: DieNode, u: number) {
   });
 }
 
-/** Per-frame update: layout on resize, fade-in, pointer parallax, drift, and the ring pulses. */
-function createAnimator(nodes: DieNode[], runtime: StageRuntime, pointer: THREE.Vector2) {
+/** The overlay drawn over the canvas: the array's eight marks with their phase hands, and one link per die. */
+interface Overlay {
+  marks: SVGGElement[];
+  hands: SVGLineElement[];
+  links: HTMLElement[];
+}
+
+/** Where the pointer last asked the beam to go, in px of the hero box. */
+interface Steering {
+  target: Point | null;
+  at: number;
+}
+
+const projected = new THREE.Vector3();
+
+/** Centre of a die on the screen, in px of the hero box. */
+function onScreen(node: DieNode, camera: THREE.Camera, w: number, h: number): Point {
+  node.group.getWorldPosition(projected).project(camera);
+  return { x: (projected.x * 0.5 + 0.5) * w, y: (0.5 - projected.y * 0.5) * h };
+}
+
+/** The beam: where it points, which phases do it, and how much of it each die gets. */
+function createBeam(nodes: DieNode[], runtime: StageRuntime, steering: Steering, overlay: Overlay, dark: boolean) {
+  const field = createBeamField(dark);
+  const aim: Point = { x: 0, y: 0 };
+  const round = nodes.map((_, i) => i).sort((a, b) => (nodes[a].group.position.x as number) - (nodes[b].group.position.x as number));
+  let [stop, stopAt] = [round.length - 1, -Infinity];
+  let placed = false;
+
+  const update = (t: number, dt: number, w: number, h: number, fade: number) => {
+    const { camera } = runtime;
+    camera.updateMatrixWorld();
+    const wavelength = Math.min(46, Math.max(30, w / 32));
+    const centre = { x: w / 2, y: h - ARRAY_UP };
+    const elements = elementPositions(centre, wavelength);
+    const idle = performance.now() / 1000 - steering.at > IDLE_S;
+    if (idle && t - stopAt > DWELL_S) {
+      stopAt = t;
+      stop = (stop + 1) % (2 * round.length - 2); // there and back
+    }
+    const next = nodes[round[stop < round.length ? stop : 2 * round.length - 2 - stop]];
+    const target = reachable(idle || !steering.target ? onScreen(next, camera, w, h) : steering.target, centre);
+    const follow = placed ? 1 - Math.exp(-dt * (idle ? 3.2 : 13)) : 1;
+    placed = true;
+    aim.x += (target.x - aim.x) * follow;
+    aim.y += (target.y - aim.y) * follow;
+
+    const phases = focusPhases(elements, aim, wavelength);
+    const middle = (phases[ELEMENTS / 2 - 1] + phases[ELEMENTS / 2]) / 2;
+    elements.forEach((e, i) => {
+      overlay.marks[i]?.setAttribute('transform', `translate(${e.x.toFixed(1)} ${e.y.toFixed(1)}) scale(${Math.min(1, (wavelength * 0.43) / 17).toFixed(2)})`);
+      overlay.hands[i]?.setAttribute('transform', `rotate(${(((phases[i] - middle) * 180) / Math.PI).toFixed(1)})`);
+    });
+    field.update({ w, h }, runtime.renderer.getPixelRatio(), wavelength, elements, phases, (t * WAVE_RATE) % (2 * Math.PI), fade);
+
+    nodes.forEach((node, i) => {
+      const at = onScreen(node, camera, w, h);
+      const share = Math.min(1, Math.max(0, (gainAt(at, elements, phases, wavelength) - 0.18) / 0.5));
+      const before = node.lit;
+      node.lit += (share - node.lit) * (1 - Math.exp(-dt * (share > node.lit ? 9 : 1.1)));
+      if (before < 0.6 && node.lit >= 0.6 && t - node.echo > PULSE_S) node.echo = t; // the die answers with an echo
+      node.photo.opacity = node.lit * fade;
+      drawPulse(node, Math.min(1, (t - node.echo) / PULSE_S));
+      const link = overlay.links[i];
+      if (!link) return;
+      const seen = Math.min(1, Math.max(0, (node.lit - 0.35) / 0.35));
+      link.style.transform = `translate(-50%, -50%) translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      link.style.width = `${node.die.width}px`;
+      link.style.height = `${(node.die.width * node.aspect).toFixed(0)}px`;
+      link.style.opacity = seen.toFixed(2);
+      link.style.pointerEvents = seen > 0.4 ? 'auto' : 'none';
+    });
+  };
+  return { mesh: field.mesh, update };
+}
+
+/** Per-frame update: layout on resize, fade-in, pointer parallax, drift, and the beam. */
+function createAnimator(nodes: DieNode[], runtime: StageRuntime, pointer: THREE.Vector2, beamOf: () => ReturnType<typeof createBeam>) {
   const canvas = runtime.renderer.domElement;
-  const pulsing = nodes.filter((n) => atSide(n.die));
   const parallax = new THREE.Vector2();
   let size = { w: 0, h: 0 };
   let start = -1;
-  let pulse: Pulse | null = null;
-  let nextPulse = 1.5;
+  let beam: ReturnType<typeof createBeam> | null = null;
   return (t: number, dt: number) => {
     if (canvas.clientWidth !== size.w || canvas.clientHeight !== size.h) {
       size = { w: canvas.clientWidth, h: canvas.clientHeight };
       layout(nodes, size.w, size.h);
+    }
+    if (!beam) {
+      beam = beamOf(); // after the first layout, because its round follows the dies from left to right
     }
     if (start < 0) start = t;
     const fade = Math.min(1, (t - start) / FADE_IN_S);
@@ -181,24 +274,22 @@ function createAnimator(nodes: DieNode[], runtime: StageRuntime, pointer: THREE.
       n.body.rotation.y = n.tilt[1] + 0.14 * Math.sin(t * 0.21 + n.phase * 0.7);
       for (const m of n.faceMaterials) m.opacity = n.opacity * fade;
     }
-    if (t >= nextPulse) {
-      if (pulse) drawPulse(pulse.node, 1);
-      pulse = { node: pulsing[Math.floor(Math.random() * pulsing.length)], start: t };
-      nextPulse = t + PULSE_EVERY_S * (0.8 + 0.4 * Math.random());
-    }
-    if (pulse) drawPulse(pulse.node, Math.min(1, (t - pulse.start) / PULSE_S));
+    beam.update(t, dt, size.w, size.h, fade);
   };
 }
 
 /**
- * The hero's die photos as slabs floating at different depths. They drift, follow the pointer
- * with parallax, and every few seconds one die sends out a ring — decoration, not a field model.
+ * The hero's die photos as slabs floating at different depths. They drift and follow the pointer with parallax.
+ * Below them stands a row of eight antennas: their beam follows the pointer, or goes round by itself, and a die in
+ * the beam lights up, sends back its rings and shows its name, a link to the chip's page. The waves are the exact
+ * field of the array (lib/beam); the brightness of the dies and their rings are illustration.
  */
 export default function HeroDieField({ onShown }: HeroDieFieldProps) {
   const [runtime, setRuntime] = useState<StageRuntime | null>(null);
   const [themeTick, setThemeTick] = useState(0);
   const onReady = useCallback((rt: StageRuntime | null) => setRuntime(rt), []);
   const shownRef = useRef(onShown);
+  const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     shownRef.current = onShown;
@@ -235,7 +326,20 @@ export default function HeroDieField({ onShown }: HeroDieFieldProps) {
     };
     textures.push(style.glow);
     const pointer = new THREE.Vector2();
-    const onPointer = (e: PointerEvent) => pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    const steering: Steering = { target: null, at: -Infinity };
+    const box = overlayRef.current;
+    const overlay: Overlay = {
+      marks: Array.from(box?.querySelectorAll<SVGGElement>('[data-mark]') ?? []),
+      hands: Array.from(box?.querySelectorAll<SVGLineElement>('[data-hand]') ?? []),
+      links: Array.from(box?.querySelectorAll<HTMLElement>('[data-die]') ?? []),
+    };
+    const onPointer = (e: PointerEvent) => {
+      pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+      const hero = box?.getBoundingClientRect();
+      if (!hero || e.clientY > hero.bottom) return;
+      steering.target = { x: e.clientX - hero.left, y: e.clientY - hero.top };
+      steering.at = performance.now() / 1000;
+    };
     window.addEventListener('pointermove', onPointer, { passive: true });
 
     const loader = new THREE.TextureLoader();
@@ -245,10 +349,15 @@ export default function HeroDieField({ onShown }: HeroDieFieldProps) {
         if (cancelled) return;
         const faces = HERO_DIES.map((die, i) => blurredTexture(loaded[i], die));
         textures.push(...faces);
-        const nodes = HERO_DIES.map((die, i) => buildDie(die, faces[i], i, style));
+        const nodes = HERO_DIES.map((die, i) => buildDie(die, faces[i], loaded[i], i, style));
         nodes.forEach((n) => root.add(n.group));
         runtime.scene.add(root);
-        stopFrame = runtime.onFrame(createAnimator(nodes, runtime, pointer));
+        const beamOf = () => {
+          const beam = createBeam(nodes, runtime, steering, overlay, p.dark);
+          root.add(beam.mesh);
+          return beam;
+        };
+        stopFrame = runtime.onFrame(createAnimator(nodes, runtime, pointer, beamOf));
         // Two frames: one to lay out and draw, one to be sure it reached the screen.
         requestAnimationFrame(() => requestAnimationFrame(() => !cancelled && shownRef.current()));
       })
@@ -266,12 +375,32 @@ export default function HeroDieField({ onShown }: HeroDieFieldProps) {
   }, [runtime, themeTick]);
 
   return (
-    <ThreeCanvas
-      init={{ cameraPosition: [0, 0, CAMERA_Z], target: [0, 0, 0], fov: FOV, orbit: false, requireGpu: true }}
-      onReady={onReady}
-      label="Chip dies designed by the HIE Lab, floating in depth"
-      className="pointer-events-none"
-      fallback={null}
-    />
+    <>
+      <ThreeCanvas
+        init={{ cameraPosition: [0, 0, CAMERA_Z], target: [0, 0, 0], fov: FOV, orbit: false, requireGpu: true }}
+        onReady={onReady}
+        label="Chip dies designed by the HIE Lab, lit by the beam of eight antennas"
+        className="pointer-events-none"
+        fallback={null}
+      />
+      <div ref={overlayRef} className={`absolute inset-0 transition-opacity duration-1000 ${runtime ? 'opacity-100' : 'opacity-0'}`}>
+        <svg className="absolute inset-0 h-full w-full fill-none stroke-eng-blue dark:stroke-uci-gold" strokeWidth={1.4}>
+          {Array.from({ length: ELEMENTS }, (_, i) => (
+            <g key={i} data-mark="">
+              <rect x={-6.5} y={-6.5} width={13} height={13} rx={2} className="fill-white/80 dark:fill-[#0b1a2c]" />
+              <line data-hand="" x1={0} y1={0} x2={0} y2={-5} strokeLinecap="round" />
+            </g>
+          ))}
+        </svg>
+        {HERO_DIES.map((die) => (
+          <Link key={die.file} data-die="" tabIndex={-1} href={`/chip-gallery/${die.file.replace('.png', '')}`} className="absolute left-0 top-0 opacity-0">
+            <span className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-white/90 px-2.5 py-1 text-[13px] font-semibold text-eng-blue dark:bg-[#060a12]/85 dark:text-white">
+              {die.name}
+            </span>
+          </Link>
+        ))}
+        <p className="absolute inset-x-0 bottom-4 text-center text-[13px] text-slate-700 dark:text-slate-300">Eight antennas, one beam. Point it at a chip.</p>
+      </div>
+    </>
   );
 }

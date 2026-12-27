@@ -5,6 +5,7 @@ import Link from '@/components/Link';
 import PageHero from '@/components/PageHero';
 import PageWrapper from '@/components/PageWrapper';
 import PaperList from '@/components/PaperList';
+import TopicFigure from '@/components/TopicFigure';
 import { findTool, toolPath } from '@/app/rf-toolbox/tools';
 import { chips } from '@/data/chips';
 import { papersOn } from '@/data/papers';
@@ -62,11 +63,14 @@ export default async function TopicPage({ params }: TopicPageProps) {
           <Link href="/publications" className="text-white/80 underline decoration-current/40 underline-offset-4 hover:text-white hover:decoration-current">All topics and publications</Link>
         </p>
       </PageHero>
+      <section className="mx-auto max-w-3xl px-4 pt-14 sm:px-6">
+        <h2 className="text-2xl font-semibold text-eng-blue">{topic.question}</h2>
+        <p className="mt-4 text-lg leading-relaxed text-gray-700">{topic.answer}</p>
+      </section>
+      <div className="mx-auto mt-10 max-w-6xl px-2 sm:px-6">
+        <TopicFigure slug={topic.slug} title={`Try it: ${topic.question}`} />
+      </div>
       <div className="mx-auto max-w-3xl space-y-14 px-4 py-14 sm:px-6">
-        <section>
-          <h2 className="text-2xl font-semibold text-eng-blue">{topic.question}</h2>
-          <p className="mt-4 text-lg leading-relaxed text-gray-700">{topic.answer}</p>
-        </section>
         <section>
           <h2 className="text-xl font-semibold text-eng-blue">What we have done</h2>
           <p className="mt-3 text-lg leading-relaxed text-gray-700">{topic.ours}</p>

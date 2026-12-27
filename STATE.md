@@ -9,6 +9,9 @@ Last updated: 2026-12-27
 > **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home; a page per paper and per
 > topic; search titles, structured data and share cards. Google has read the new sitemap: 107 pages, before 11.
 
+> **2026-12-27, branch `feature/ideas-merge`, NOT deployed, waiting for the maintainer's yes:** new parts added to the existing
+> pages (nothing replaced), and the confirmed errors of a page-by-page check corrected. See "Added on this branch" below.
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -104,7 +107,7 @@ git -c credential.https://github.com.helper= \
 Plus `robots.ts` and `sitemap.ts` (generated at build).
 
 **RF Toolbox**: `/rf-toolbox/` is a directory and each of
-26 tools has its own page at `/rf-toolbox/<slug>/`, listed in `src/app/rf-toolbox/tools.ts`
+27 tools has its own page at `/rf-toolbox/<slug>/`, listed in `src/app/rf-toolbox/tools.ts`
 (the directory, tool pages, navigation and sitemap read it). `ToolView.tsx` loads one chunk
 per tool, so three.js, recharts, XYFlow and KaTeX reach only the pages that use them. Old
 `?category=<id>` and `#<id>` links land on the matching group. Inputs travel in the query
@@ -183,6 +186,23 @@ line in `ToolView.tsx` (the type checker asks for it).
   `useMotionMode.ts`, and `basePath.ts` and `metadata.ts`.
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
   14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), 1 logo.
+
+### Added on this branch
+
+| Where | What | Code |
+|---|---|---|
+| Home, hero | a steerable beam lights the floating dies; each links to its chip | `lib/beam.ts` (tested), `components/home/beamField.ts`, `HeroDieField.tsx`; keep the dies in `heroDies.ts` clear of the headline and the navigation |
+| Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
+| Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipScene.ts`, `studioLight.ts`; geometry in `lib/chipModel.ts` (tested); models in `public/chips3d/<slug>.json` |
+| Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts`, sizes in `data/fingertip.ts` (tested against `chips.ts`); the print in `public/fingertip/` is computed, nobody's |
+| `/spectrum` | 7,772 papers by year and by the frequency in their titles | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` |
+| Topic pages | one playable figure each | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
+| RF Toolbox | `laptop-radar`: ranging with speaker and microphone | `lib/soundRadar.ts` (tested), `components/rf/tools/LaptopRadarTool.tsx`, `public/worklets/sound-radar.js` |
+
+- **3D chips come from the published die photos only.** Heights are display levels. Layout databases and process data stay out;
+  `chipModel.test.ts` fails on such words. Each file lists what is imagined.
+- **A new paper needs a news line:** `papers.test.ts` fails when a journal or conference paper since 2026 is not in `news.ts`.
+- Papers named under a research thrust: `src/data/thrustPapers.ts`, linked to their own pages.
 
 ## Quality gates — green as of 2026-12-27
 
@@ -297,6 +317,9 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - [ ] Decide on UCI's official colours, `#255799` / `#fecc07` (brand.uci.edu, verified
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
+- [ ] Before the branch above goes live: the laptop radar on a real speaker and microphone, and everything on a real phone.
+- [ ] To confirm by the lab: months of Hedayat's defense and of the NSF CAREER award (not in the news); the July 2023 MWTL item (the paper
+      is from 2025) and the two TCAS-I VCO items; the 2019 items on the Applied Physics Reviews article, which appeared in 2020.
 - [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.
 - [ ] Check on a real phone. Safari's engine (WebKit 26, iPhone size) passes for Home's ride, films, corridor; ghost page only loaded.
 - [ ] Search, outside this repo: (Bing was dropped by the maintainer, 2026-12-27) link to the lab from the

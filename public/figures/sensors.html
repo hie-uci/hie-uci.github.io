@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a sound with four sensors</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:22px 20px}
+h1{font:700 28px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+p{margin:0}.how{color:#b6c2d3;margin-bottom:14px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:28px;align-items:start}
+canvas{display:block;width:100%}
+#field{aspect-ratio:10/7;cursor:crosshair;touch-action:pan-y;background:#0c1422;border-radius:4px}
+h2{font:600 15px/1.3 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+.lanes{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px}
+.keys button{display:block;width:44px;height:44px;margin:0 0 6px;border:1px solid #38bdf8;border-radius:4px;background:#0c2238;color:#f1f5f9;font:600 16px system-ui;cursor:pointer}
+.keys button[aria-pressed=false]{border:1px dashed #64748b;background:none;color:#94a3b8;text-decoration:line-through}
+#tr{height:200px}
+label{display:flex;justify-content:space-between;margin-top:14px;font-weight:600;font-size:15px}
+label output{color:#ffd200;font-variant-numeric:tabular-nums}
+input{width:100%;height:32px;margin:2px 0 0;accent-color:#ffd200;cursor:pointer}
+#say{margin-top:12px;min-height:92px}
+#say b{display:block;font:700 22px/1.25 Montserrat,system-ui,sans-serif;margin-bottom:3px}
+#say span{color:#b6c2d3}
+.note{color:#b6c2d3;font-size:13.5px;margin-top:14px}
+:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
+@media(max-width:800px){main{padding:14px 16px}h1{font-size:23px}.how{margin-bottom:10px;font-size:15px}
+.fig{grid-template-columns:minmax(0,1fr);gap:12px}#field{aspect-ratio:10/8}
+.keys button{margin-bottom:0;height:44px}.keys{display:grid;gap:0}#tr{height:176px}label{margin-top:6px}#say{margin-top:4px;min-height:74px}#say b{font-size:19px}.note{margin-top:8px;font-size:13px}}
+</style></head><body><main>
+<h1>Find a sound with four sensors</h1>
+<p class="how">Tap anywhere in the room to make a sound, then switch a sensor off or add timing error.</p>
+<div class="fig">
+<canvas id="field" tabindex="0" role="application" aria-label="Room with four sensors. Tap to place the sound. Arrow keys move it, Enter plays it again."></canvas>
+<div>
+<h2>When each sensor hears it</h2>
+<div class="lanes"><div class="keys" id="keys"></div><canvas id="tr" aria-hidden="true"></canvas></div>
+<label for="n"><span>Timing error</span><output id="no"></output></label>
+<input id="n" type="range" min="0" max="3" step="0.1" value="0.5">
+<p id="say" aria-live="off"></p>
+</div></div>
+<p class="note">Computed: arrival times at 343 m/s, the curves and the best fit inside the room. Illustrated: the room, pulse shape and timing error. Slowed about 80 times. Radio works the same way, at the speed of light.</p>
+</main><script>
+'use strict';
+/* MODEL: time difference of arrival (TDOA).
+   Arrival:   t_i = t0 + |p - s_i| / c + n_i,  n_i ~ N(0, sigma^2), t0 unknown.
+   One pair:  |p - s_i| - |p - s_1| = c (t_i - t_1), one branch of a hyperbola with foci s_i, s_1.
+   Fix:       (p, t0) = argmin sum_i (c t_i - c t0 - |p - s_i|)^2. The best t0 is the mean residual,
+              so it drops out; p is found by grid search over the room + Levenberg-Marquardt.
+   This is maximum likelihood for equal independent Gaussian timing errors.
+   Refs: S. M. Kay, Fundamentals of Statistical Signal Processing: Estimation Theory, Prentice Hall 1993,
+   source localization example in ch. 6 and nonlinear least squares in ch. 8;
+   Y. T. Chan and K. C. Ho, IEEE Trans. Signal Process. 42(8), 1994, doi:10.1109/78.301830.
+   c = 343 m/s, dry air near 20 C (Kinsler et al., Fundamentals of Acoustics). */
+const C=0.343 /* m per ms */, SLOW=80, TRIES=200;
+const $=i=>document.getElementById(i), field=$('field'), tr=$('tr');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const FR=[[.1,.13],[.9,.2],[.83,.88],[.15,.8]], N='ABCD';
+let W=10,H=7,S=[],on=[1,1,1,1],sig=.5,src=[.62,.4],T0=0,playing=false,touched=false,sol,grid;
+// fixed random numbers: the picture changes only when the visitor changes something
+let seed=11;const rnd=()=>{seed=seed*48271%2147483647;return seed/2147483647};
+const gs=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd());
+const Z=Array.from({length:TRIES+1},()=>[gs(),gs(),gs(),gs()]);Z[0]=[.5,-.8,.7,-.6];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const P=()=>[src[0]*W,src[1]*H];
+const act=()=>[0,1,2,3].filter(i=>on[i]);
+
+function cost(p,t,A){let m=0;const r=A.map(i=>{const v=C*t[i]-dist(p,S[i]);m+=v;return v});m/=A.length;let s=0;for(const v of r)s+=(v-m)**2;return s}
+function lm(p,t,A){ // Levenberg-Marquardt, kept inside the room
+  let f=cost(p,t,A),l=1e-3;
+  for(let k=0;k<30&&f>1e-14;k++){
+    let u=A.map(i=>{const d=dist(p,S[i])||1e-6;return[(p[0]-S[i][0])/d,(p[1]-S[i][1])/d,C*t[i]-d]});
+    const m=[0,1,2].map(j=>u.reduce((s,v)=>s+v[j],0)/A.length);
+    let a=0,b=0,c=0,g=0,h=0;for(const v of u){const x=v[0]-m[0],y=v[1]-m[1],r=v[2]-m[2];a+=x*x;b+=x*y;c+=y*y;g+=x*r;h+=y*r}
+    const aa=a+l,cc=c+l,D=aa*cc-b*b,q=[Math.min(W,Math.max(0,p[0]+(cc*g-b*h)/D)),Math.min(H,Math.max(0,p[1]+(aa*h-b*g)/D))],fq=cost(q,t,A);
+    if(fq<f){const done=f-fq<1e-13;p=q;f=fq;l*=.2;if(done)break}else{l*=8;if(l>1e6)break}
+  }return{p,f}}
+const GX=30,GY=22;
+function solve(t,A){ // every place in the room that fits as well as the best one
+  const n=GX+1,v=new Float64Array(n*(GY+1));
+  for(let k=0;k<v.length;k++){let m=0,s=0;for(const i of A){const r=C*t[i]-grid[i][k];m+=r;s+=r*r}v[k]=s-m*m/A.length}
+  const c=[];
+  for(let y=0;y<=GY;y++)for(let x=0;x<=GX;x++){const k=y*n+x;let low=true;
+    for(let j=-1;j<2&&low;j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<=GX&&Y<=GY&&v[Y*n+X]<v[k]){low=false;break}}
+    if(low)c.push(lm([x/GX*W,y/GY*H],t,A))}
+  c.sort((a,b)=>a.f-b.f);const out=[];
+  for(const q of c)if(q.f<c[0].f+1e-8&&!out.some(o=>dist(o,q.p)<.05))out.push(q.p);
+  return out}
+function contour(f){ // marching squares for f = 0, as line segments in metres
+  const nx=100,ny=70,v=[],seg=[];for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++)v.push(f([x/nx*W,y/ny*H]));
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const c=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],w=c.map(q=>v[q[1]*(nx+1)+q[0]]),o=[];
+    for(let e=0;e<4;e++){const a=w[e],b=w[(e+1)%4];if(a<0!==b<0){const k=a/(a-b),p=c[e],q=c[(e+1)%4];o.push([(p[0]+(q[0]-p[0])*k)/nx*W,(p[1]+(q[1]-p[1])*k)/ny*H])}}
+    for(let i=0;i+1<o.length;i+=2)seg.push([o[i],o[i+1]])}
+  return seg}
+function compute(){
+  const p=P(),A=act(),d=S.map(s=>dist(p,s)/C),t=d.map((v,i)=>v+sig*Z[0][i]);
+  const order=[...A].sort((a,b)=>t[a]-t[b]),first=order[0];
+  const curves=order.slice(1).map(i=>({i,seg:contour(q=>dist(q,S[i])-dist(q,S[first])-C*(t[i]-t[first]))}));
+  let fix=[],cloud=[],miss=null;
+  if(A.length>2){fix=solve(t,A);const e=[];
+    for(let k=1;k<=TRIES;k++){const s=solve(d.map((v,i)=>v+sig*Z[k][i]),A);cloud.push(...s);e.push(Math.min(...s.map(q=>dist(q,p))))}
+    e.sort((a,b)=>a-b);miss=e[TRIES>>1]}
+  sol={t,d,order,first,curves,fix,cloud,miss,end:Math.max(...A.map(i=>Math.max(t[i],d[i])))}}
+function say(){
+  const k=act().length;let b,s;
+  if(k<3){b='One curve, no answer';s='Two sensors only tell you the sound is somewhere on this curve. You need a third.'}
+  else{const m=sol.miss;b=m<.01?'Found, within 1 cm':'Typical miss: '+(m<1?Math.round(m*100)+' cm':m.toFixed(1)+' m');
+    s=sol.fix.length>1?'With three sensors the curves cross twice here. Both places fit, so it cannot choose.':
+      sig===0?'With perfect timing, every curve crosses at the sound.':
+      k===3?'Three sensors give just two curves. Nothing is left over to average out the error.':
+      'Each curve compares two arrival times. White dots are 200 tries. The cross is this one.'}
+  $('say').innerHTML='<b>'+b+'</b><span>'+s+'</span>'}
+let g,q,fw,fh,tw,th;
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+function layout(){[g,fw,fh]=fit(field);[q,tw,th]=fit(tr);W=fw<500?7:10;H=W*fh/fw;S=FR.map(f=>[f[0]*W,f[1]*H]);
+  grid=S.map(s=>{const o=[];for(let y=0;y<=GY;y++)for(let x=0;x<=GX;x++)o.push(dist([x/GX*W,y/GY*H],s));return o});compute();draw()}
+const cl=v=>Math.max(0,Math.min(1,v));
+const now=()=>playing?(performance.now()-T0)/SLOW:1e4; // model time in ms since the sound
+function draw(){
+  const t=now(),k=fw/W,p=P(),X=p[0]*k,Y=p[1]*k,done=cl((t-sol.end-2)/6);
+  g.clearRect(0,0,fw,fh);
+  g.strokeStyle='#141f31';g.lineWidth=1;g.beginPath();for(let i=1;i<W;i++){g.moveTo(i*k,0);g.lineTo(i*k,fh)}for(let i=1;i<H;i++){g.moveTo(0,i*k);g.lineTo(fw,i*k)}g.stroke();
+  // wave fronts
+  for(let i=0;i<4;i++){const r=(t-i*1.6)*C*k;if(r>0&&r<fw*1.6){g.strokeStyle='#b6c2d3';g.globalAlpha=[.95,.5,.28,.14][i]*(1-.75*cl((t-sol.end)/12));g.lineWidth=i?1.3:2.4;g.beginPath();g.arc(X,Y,r,0,7);g.stroke()}}
+  if(!playing){g.strokeStyle='#b6c2d3';g.lineWidth=1;for(let i=1;i<4;i++){g.globalAlpha=.3/i;g.beginPath();g.arc(X,Y,14+i*13,0,7);g.stroke()}}
+  // curves of equal time difference
+  g.strokeStyle='#38bdf8';g.lineCap='round';
+  for(const c of sol.curves){const a=cl((t-Math.max(sol.t[c.i],sol.d[c.i]))/5);if(!a)continue;g.globalAlpha=a*.9;g.lineWidth=act().length<3?3:2;g.beginPath();for(const s of c.seg){g.moveTo(s[0][0]*k,s[0][1]*k);g.lineTo(s[1][0]*k,s[1][1]*k)}g.stroke()}
+  if(done){g.fillStyle='#f1f5f9';g.globalAlpha=.5*done;for(const c of sol.cloud){g.beginPath();g.arc(c[0]*k,c[1]*k,1.7,0,7);g.fill()}}
+  g.globalAlpha=1;g.fillStyle='#ffd200';g.beginPath();g.arc(X,Y,8,0,7);g.fill();g.strokeStyle='#090e17';g.lineWidth=2;g.stroke();
+  if(done){g.globalAlpha=done;for(const f of sol.fix)for(const[c,w]of[['#090e17',6],['#fff',2.6]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();const x=f[0]*k,y=f[1]*k;for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]]){g.moveTo(x+5*i,y+5*j);g.lineTo(x+14*i,y+14*j)}g.stroke()}}
+  // sensors
+  g.textAlign='center';g.textBaseline='middle';g.font='600 15px system-ui';
+  S.forEach((s,i)=>{const x=s[0]*k,y=s[1]*k,h=on[i]&&t>sol.d[i]?1-cl((t-sol.d[i])/9):0;g.globalAlpha=1;
+    if(h){g.strokeStyle='#f1f5f9';g.globalAlpha=h;g.lineWidth=2;g.beginPath();g.arc(x,y,17+(1-h)*16,0,7);g.stroke();g.globalAlpha=1}
+    g.beginPath();g.arc(x,y,16,0,7);g.fillStyle=on[i]?(h?'#38bdf8':'#0064a4'):'#0c1422';g.fill();g.setLineDash(on[i]?[]:[4,4]);g.strokeStyle=on[i]?'#38bdf8':'#64748b';g.lineWidth=1.5;g.stroke();g.setLineDash([]);g.fillStyle=on[i]?(h>.3?'#090e17':'#fff'):'#94a3b8';g.fillText(N[i],x,y+1)});
+  // labels
+  g.font='13px system-ui';g.fillStyle='#b6c2d3';g.strokeStyle='#b6c2d3';g.lineWidth=1.5;g.beginPath();const bx=fw/2-k/2;g.moveTo(bx,fh-12);g.lineTo(bx+k,fh-12);g.stroke();g.fillText('1 m',fw/2,fh-23);
+  g.textAlign=X>fw*.8?'right':'left';g.fillStyle='#ffd200';g.font='600 14px system-ui';g.lineWidth=4;g.strokeStyle='#090e17';const lx=X+(X>fw*.8?-18:18),ly=Y<30?Y+22:Y-18;g.strokeText('sound',lx,ly);g.fillText('sound',lx,ly);
+  traces(t)}
+function traces(t){
+  q.clearRect(0,0,tw,th);const L=th/4,t1=sol.t[sol.first],x=v=>14+(v-t1+1)*(tw-24)/36;
+  q.textBaseline='middle';
+  for(let i=0;i<4;i++){const y=L*i+L*.44+(th>180?0:3);
+    q.strokeStyle='#263449';q.lineWidth=1;q.beginPath();q.moveTo(0,y);q.lineTo(tw,y);q.stroke();
+    q.font='13px system-ui';q.fillStyle='#94a3b8';
+    if(!on[i]){q.textAlign='left';q.fillText('off',26,y-10);continue}
+    const a=sol.t[i];q.strokeStyle='#38bdf8';q.lineWidth=2;q.beginPath();
+    for(let u=0;u<=tw;u++){const v=(u-14)*36/(tw-24)-1+t1;if(v>t)break;const z=v-a,h=z<0?0:Math.exp(-z/1.1)*Math.sin(z*3.6);const yy=y-h*L*.4;u?q.lineTo(u,yy):q.moveTo(u,yy)}q.stroke();
+    if(t>a){const far=C*(a-t1),s=i===sol.first?'first':'+'+(a-t1).toFixed(1)+' ms, '+far.toFixed(1)+' m farther',m=q.measureText(s).width;q.fillStyle='#f1f5f9';
+      const px=x(a)+30;const right=px+m<tw;q.textAlign=right?'left':'right';q.fillText(s,right?px:x(a)-6,y-10)}}
+  if(t>t1){q.strokeStyle='#b6c2d3';q.globalAlpha=.6;q.setLineDash([3,4]);q.lineWidth=1;q.beginPath();q.moveTo(x(t1),0);q.lineTo(x(t1),th);q.stroke();q.setLineDash([]);q.globalAlpha=1}}
+let raf=0,told=true;
+function loop(){draw();if(!told&&now()>sol.end+5){told=true;say()}if(now()>sol.end+50)playing=false;if(playing)raf=requestAnimationFrame(loop);else{raf=0;draw();if(!touched)setTimeout(auto,2200)}}
+function ping(){compute();if(still.matches){say();draw();return}$('say').innerHTML='<b>Listening</b><span>Each new arrival time adds one curve.</span>';told=false;playing=true;T0=performance.now();if(!raf)raf=requestAnimationFrame(loop)}
+const tour=[[.3,.4],[.7,.66],[.45,.74],[.62,.4]];let ti=0;
+function auto(){if(touched||document.hidden){if(!touched)setTimeout(auto,1500);return}src=tour[ti++%tour.length];ping()}
+const touch=()=>{touched=true;$('say').setAttribute('aria-live','polite')}; // the tour is not read aloud
+function settle(){touch();playing=false;compute();say();draw()}
+function toggle(i){if(on[i]&&act().length<3){touch();told=true;playing=false;draw();$('say').innerHTML='<b>Keep at least two</b><span>One sensor has no second arrival time to compare.</span>';return}
+  on[i]=on[i]?0:1;keys();settle()}
+function keys(){[...$('keys').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!on[i]))}
+N.split('').forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-label','Sensor '+c);b.onclick=()=>toggle(i);$('keys').append(b)});keys();
+const lim=v=>Math.max(.02,Math.min(.98,v));let down=null;
+const at=e=>{const r=field.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+field.addEventListener('pointerdown',e=>{const a=at(e);down={a,hit:FR.findIndex(f=>Math.hypot((f[0]-a[0])*fw,(f[1]-a[1])*fh)<24),moved:false};field.setPointerCapture(e.pointerId)});
+field.addEventListener('pointermove',e=>{const a=at(e);if(!down){field.style.cursor=FR.some(f=>Math.hypot((f[0]-a[0])*fw,(f[1]-a[1])*fh)<24)?'pointer':'crosshair';return}
+  if(down.hit<0&&(down.moved||Math.hypot((a[0]-down.a[0])*fw,(a[1]-down.a[1])*fh)>6)){down.moved=true;src=[lim(a[0]),lim(a[1])];settle()}});
+field.addEventListener('pointerup',e=>{if(!down)return;touch();if(down.hit>=0)toggle(down.hit);else{const a=at(e);src=[lim(a[0]),lim(a[1])];ping()}down=null});
+field.addEventListener('pointercancel',()=>down=null);
+field.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(m){src=[lim(src[0]+m[0]*.02),lim(src[1]+m[1]*.02)];settle()}else if(e.key==='Enter'||e.key===' '){touch();ping()}else return;e.preventDefault()});
+const show=()=>$('no').textContent=sig?(+sig).toFixed(1)+' ms':'none';
+$('n').addEventListener('input',e=>{sig=+e.target.value;show();settle()});
+show();layout();say();new ResizeObserver(()=>{if(Math.abs(field.getBoundingClientRect().width-fw)>.5)layout()}).observe(field);
+ping();
+</script></body></html>

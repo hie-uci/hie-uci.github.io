@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What can a terahertz camera see?</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:26px 20px}
+h1{font:700 30px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+p{margin:0}
+.how{color:#b6c2d3;margin-bottom:18px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:36px;align-items:stretch}
+canvas#c{display:block;width:100%;aspect-ratio:4/3;touch-action:pan-y;cursor:ew-resize;border-radius:4px}
+:focus-visible{outline:2px solid #ffd200;outline-offset:3px}
+.side{display:flex;flex-direction:column}
+.f{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:0 14px;width:100%;padding:14px 0;border:0;border-bottom:1px solid #223047;background:none;color:#b6c2d3;font:inherit;text-align:left;cursor:pointer}
+.f b{display:block;font:700 22px/1.25 Montserrat,system-ui,sans-serif;color:#f1f5f9}
+.f span{display:block;font-size:14px;line-height:1.4}
+.f i{display:block;justify-self:center;border:2px solid #7f8fa6;border-radius:50%}
+.f[aria-checked=true] b{color:#ffd200}.f[aria-checked=true] i{border-color:#ffd200;background:#ffd20033}
+.f:hover b{color:#ffd200}
+.say{padding-top:26px;font:600 22px/1.35 Montserrat,system-ui,sans-serif;min-height:110px}
+.note{color:#b6c2d3;font-size:14px;margin-top:16px;max-width:92ch}
+@media(max-width:760px){
+ main{padding:18px 16px}h1{font-size:24px}.how{margin-bottom:14px}
+ .fig{grid-template-columns:minmax(0,1fr);gap:8px}
+ .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .f{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;padding:10px 0}
+ .f .o{height:32px;display:flex;align-items:center}
+ .f b{font-size:18px}.f span{font-size:13px}
+ .say{margin:0;padding-top:12px;min-height:66px;font-size:19px}.note{margin-top:8px}
+}
+@media(min-width:761px){.f .o{display:flex;justify-content:center}}
+</style></head><body><main>
+<h1>What can a terahertz camera see?</h1>
+<p class="how">Drag the gold line across the parcel, then pick another frequency.</p>
+<div class="fig">
+<canvas id="c" tabindex="0" role="slider" aria-label="Scan position across the parcel" aria-valuemin="0" aria-valuemax="100"></canvas>
+<div class="side"><div class="rows" role="radiogroup" aria-label="Frequency"></div><p class="say" id="say" aria-live="off"></p></div>
+</div>
+<p class="note">Computed: the blur of a perfect lens with a focal length twice its width. Illustrated: the parcel and its contents. Real cardboard also absorbs more at higher frequencies; that is left out.</p>
+</main><script>
+'use strict';
+/* MODEL. Diffraction-limited incoherent imaging through a circular lens, focal ratio N = f/D = 2.
+   Rayleigh criterion, smallest separable detail: d = 1.22 * lambda * N   (Hecht, Optics, sec. 10.2.6)
+   Blur: Airy pattern, applied in the frequency domain as the lens transfer function
+   H(v) = (2/pi) * (acos s - s*sqrt(1-s^2)), s = v*lambda*N, 0 for s > 1
+   (Goodman, Introduction to Fourier Optics, "OTF of an aberration-free system", circular pupil).
+   Ideal: no noise, speckle, cardboard loss, standing waves or depth. The gold circle has diameter d. */
+const C=299.792458, N=2, MM=96, W=640, H=480, PX=W/MM; // C in mm*GHz*1e-3 -> lambda[mm]=C/f[GHz]
+const F=[
+ {g:100,name:'0.1 THz',chip:'',say:'Perhaps a key. Its teeth are lost.'},
+ {g:320,name:'0.32 THz',chip:'Our transmitter chip works here',say:'A key and tablets. The tag stays blurred.'},
+ {g:920,name:'0.92 THz',chip:'Our quadrupler chip works here',say:'Now you can read the tag.'}];
+F.forEach(f=>{f.l=C/f.g;f.d=1.22*f.l*N});
+
+/* Hidden scene: reflectivity, in millimetres. */
+function scene(){
+ const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});
+ x.fillStyle='#000';x.fillRect(0,0,W,H);x.scale(PX,PX);
+ x.save();x.translate(19,25);x.rotate(-.07);x.fillStyle='#fff';
+ x.beginPath();x.arc(0,0,11,0,7);x.arc(-5,0,3,0,7,true);x.fill('evenodd');
+ x.beginPath();x.moveTo(9,-3.6);x.lineTo(56,-3.6);x.lineTo(60,0);
+ [[57,3.6],[54,1.2],[51,3.8],[48.5,3.8],[46,.6],[43,3.8],[40.5,2],[38,3.8],[35,.2],[32,3.8],[29,1.6],[26,3.8]].forEach(p=>x.lineTo(...p));
+ x.lineTo(23,4.4);x.lineTo(9,4.4);x.fill();
+ x.fillStyle='#000';x.fillRect(16,-1.2,38,.7);x.restore();
+ x.strokeStyle='#ddd';x.lineWidth=1.1;x.beginPath();x.ellipse(13.6,34,5.2,9.5,.12,0,7);x.stroke();
+ x.save();x.translate(9,40);x.rotate(.05);x.fillStyle='#e6e6e6';x.beginPath();x.roundRect(0,0,41,14,3);x.fill();
+ x.fillStyle='#000';x.beginPath();x.arc(4.4,4,1.5,0,7);x.fill();
+ x.font='700 3.7px Arial,Helvetica,sans-serif';x.textBaseline='middle';x.fillText('HIE LAB, UC IRVINE',3.4,9.6);x.restore();
+ x.fillStyle='#8c8c8c';
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){x.beginPath();x.arc(64+c*9.5,43+r*9.5,3.4,0,7);x.fill();x.save();x.fillStyle='#333';x.fillRect(61.4+c*9.5,42.7+r*9.5,5.2,.6);x.restore()}
+ const d=x.getImageData(0,0,W,H).data,o=new Float64Array(W*H);for(let i=0;i<o.length;i++)o[i]=d[i*4]/255;return o}
+
+/* Radix-2 FFT on n values, stride s, offset o. */
+function fft(re,im,n,s,o,inv){
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*s,c=o+j*s;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
+ for(let L=2;L<=n;L<<=1){const a=(inv?2:-2)*Math.PI/L,h=L>>1;
+  for(let k=0;k<h;k++){const c=Math.cos(a*k),q=Math.sin(a*k);
+   for(let i=k;i<n;i+=L){const u=o+i*s,v=u+h*s,xr=re[v]*c-im[v]*q,xi=re[v]*q+im[v]*c;re[v]=re[u]-xr;im[v]=im[u]-xi;re[u]+=xr;im[u]+=xi}}}}
+function fft2(re,im,w,h,inv){for(let y=0;y<h;y++)fft(re,im,w,1,y*w,inv);for(let x=0;x<w;x++)fft(re,im,h,w,x,inv)}
+function images(){
+ const w=1024,h=1024,o=scene(),re=new Float64Array(w*h),im=new Float64Array(w*h);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)re[y*w+x]=o[y*W+x];
+ fft2(re,im,w,h,false);
+ return F.map(f=>{
+  const a=new Float64Array(re),b=new Float64Array(im);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const u=(x<w/2?x:x-w)*PX/w,v=(y<h/2?y:y-h)*PX/h,s=Math.hypot(u,v)*f.l*N;
+   const m=(s>=1?0:2/Math.PI*(Math.acos(s)-s*Math.sqrt(1-s*s)))/(w*h);a[y*w+x]*=m;b[y*w+x]*=m}
+  fft2(a,b,w,h,true);
+  const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d'),I=c.createImageData(W,H);
+  const S=[[0,13,24,42],[.35,0,100,164],[.7,56,189,248],[1,241,250,255]];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=Math.min(1,Math.max(0,a[y*w+x])),i=(y*W+x)*4;
+   let j=0;while(j<2&&t>S[j+1][0])j++;const p=S[j],q=S[j+1],z=(t-p[0])/(q[0]-p[0]);
+   for(let n=0;n<3;n++)I.data[i+n]=p[n+1]+(q[n+1]-p[n+1])*z;I.data[i+3]=255}
+  c.putImageData(I,0,0);return k})}
+
+const cv=document.getElementById('c'),g=cv.getContext('2d'),say=document.getElementById('say'),rows=document.querySelector('.rows');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const img=images();
+let cur=1,prev=-1,pos=.55,target=1,auto=!still.matches,hold=0,phase=0,last=0,drag=false;
+if(still.matches)target=pos;
+
+const btn=F.map((f,i)=>{const b=document.createElement('button');b.className='f';b.type='button';b.setAttribute('role','radio');
+ b.innerHTML=`<div class="o"><i></i></div><div><b>${f.name}</b><span>Finest detail <span style="display:inline;white-space:nowrap">${f.d.toFixed(1)} mm</span></span><span>${f.chip}</span></div>`;
+ b.onclick=()=>{touch();pick(i)};
+ b.onkeydown=e=>{const s={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!s)return;e.preventDefault();touch();const n=(i+s+3)%3;pick(n);btn[n].focus()};
+ rows.append(b);return b});
+function touch(){auto=false;say.setAttribute('aria-live','polite')}
+function pick(i){if(i!==cur){if(pos>.5)prev=cur;else if(prev===i)prev=-1;cur=i;pos=0}else if(pos>.99)pos=0;target=1;if(still.matches)pos=1;hold=0;ui()}
+function ui(){btn.forEach((b,i)=>{b.setAttribute('aria-checked',i===cur);b.tabIndex=i===cur?0:-1});label()}
+function label(){const t=pos<.62?'Scanning a closed parcel.':F[cur].say,u=prev>=0&&pos<.62?'Scanning again, with a new spot size.':t;if(say.textContent!==u)say.textContent=u;
+ const p=Math.round(pos*100);cv.setAttribute('aria-valuenow',p);cv.setAttribute('aria-valuetext',p+' percent scanned at '+F[cur].name)}
+
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*.75*d);
+ btn.forEach((b,i)=>{const s=Math.max(5,F[i].d*r.width/MM);b.querySelector('i').style.cssText=`width:${s}px;height:${s}px`+(s<9?';border-width:1px':'')});draw()}
+function carton(w,h){ // closed lid, drawn in units of the canvas
+ g.fillStyle='#65533f';g.fillRect(0,0,w,h);
+ g.fillStyle='#5b4a38';for(let y=0;y<h;y+=h/60)g.fillRect(0,y,w,h/240);
+ g.fillStyle='#80705a';g.fillRect(0,h*.43,w,h*.14);
+ g.fillStyle='#4a3b2c';g.fillRect(0,h*.498,w,Math.max(1,h*.004));
+ g.fillStyle='#c9cdd2';g.fillRect(w*.66,h*.66,w*.27,h*.24);
+ g.fillStyle='#59616d';[.18,.13,.21].forEach((l,i)=>g.fillRect(w*.685,h*(.7+i*.035),w*l,h*.011));
+ let x=.685;[3,1,2,1,4,1,1,3,2,1,3,1,2,4,1,2].forEach(b=>{g.fillRect(w*x,h*.82,w*b*.0021,h*.055);x+=b*.0021+.0066});
+}
+function tag(t,x,y,al,s){g.font=`600 ${s}px system-ui,sans-serif`;g.textAlign=al;g.textBaseline='alphabetic';g.lineWidth=s*.3;g.strokeStyle='#090e17cc';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle='#f1f5f9';g.fillText(t,x,y)}
+function draw(){
+ const w=cv.width,h=cv.height,X=pos*w,u=w/cv.clientWidth,s=(cv.clientWidth<500?13:15)*u,m=12*u;if(!w)return;
+ g.imageSmoothingQuality='high';
+ if(prev<0)carton(w,h);else g.drawImage(img[prev],0,0,w,h);
+ g.save();g.beginPath();g.rect(0,0,X,h);g.clip();g.drawImage(img[cur],0,0,w,h);
+ tag(F[cur].name,m,m+s,'left',s);
+ const L=10*w/MM;g.fillStyle='#f1f5f9';g.fillRect(m,h-m-2*u,L,2*u);tag('10 mm',m,h-m-8*u,'left',s);g.restore();
+ g.save();g.beginPath();g.rect(X,0,w-X,h);g.clip();tag(prev<0?'Closed parcel':F[prev].name,w-m,m+s,'right',s);g.restore();
+ const x=Math.min(w-u,Math.max(u,X));g.fillStyle='#ffd200';g.fillRect(x-u*.75,0,u*1.5,h);
+ const r=Math.max(3*u,F[cur].d/2*w/MM),y=r+(h-2*r)*(.5-.5*Math.cos(phase));
+ g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ffd20055';g.fill();g.lineWidth=2*u;g.strokeStyle='#ffd200';g.stroke();
+}
+function frame(t){
+ const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(!still.matches&&!document.hidden){
+  phase+=dt*7;
+  if(!drag&&pos<target){pos=Math.min(target,pos+dt/(auto?4:2.4));label()}
+  else if(auto&&(hold+=dt)>2.6){hold=0;if(cur===2){cur=0;prev=-1}else{prev=cur;cur++}pos=0;ui()}
+  draw()}
+ requestAnimationFrame(frame)}
+function to(p){pos=target=Math.min(1,Math.max(0,p));label();draw()}
+const at=e=>{const r=cv.getBoundingClientRect();to((e.clientX-r.left)/r.width)};
+cv.onpointerdown=e=>{touch();drag=true;cv.setPointerCapture(e.pointerId);at(e)};
+cv.onpointermove=e=>{if(drag)at(e)};cv.onpointerup=cv.onpointercancel=()=>{drag=false};
+cv.onkeydown=e=>{const s={ArrowRight:.03,ArrowUp:.03,ArrowLeft:-.03,ArrowDown:-.03,Home:-1,End:1}[e.key];if(!s)return;e.preventDefault();touch();to(pos+s)};
+still.onchange=()=>{auto=false;draw()};
+new ResizeObserver(size).observe(cv.parentNode);ui();size();requestAnimationFrame(frame);
+</script></body></html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bend the curve, multiply the frequency</title>
+<style>
+*{box-sizing:border-box}:root{color-scheme:dark}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:22px 20px 18px}
+h1{font:700 30px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+p{margin:0}.how,.note{color:#b6c2d3}.note{font-size:14px;margin-top:12px}
+.fig{display:grid;grid-template-columns:1.12fr 1fr;gap:0 44px;margin-top:14px}
+.pane{position:relative;min-width:0}
+canvas{display:block;width:100%;height:440px}
+#knob{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;cursor:grab;touch-action:none;border-radius:50%}
+#knob:active{cursor:grabbing}
+#knob::after{content:"";position:absolute;inset:15px;border-radius:50%;background:#ffd200;box-shadow:0 0 0 4px #090e17}
+.row{display:flex;align-items:center;gap:14px;min-height:44px;margin-top:6px}
+.row input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:#ffd200;cursor:pointer}
+fieldset{border:0;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;min-height:44px}
+legend{float:left;padding:0;margin:0}
+fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=radio]{accent-color:#ffd200;width:18px;height:18px;margin:0}
+input:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
+.say{margin-top:8px;min-height:3em;font-size:18px}
+@media(max-width:760px){main{padding:16px 16px 14px}h1{font-size:20px}.how{font-size:15px;line-height:1.4}.fig{grid-template-columns:1fr;gap:4px;margin-top:8px}
+canvas{height:236px}#right{height:244px}.row,fieldset{margin-top:0}fieldset{gap:0 20px}.long{display:none}.say{font-size:15px;line-height:1.4;min-height:5.6em;margin-top:2px}.note{margin-top:4px;font-size:13px;line-height:1.4}}
+</style>
+</head>
+<body>
+<main>
+<h1>Bend the curve, multiply the frequency</h1>
+<p class="how">Drag the gold dot to bend the transistor’s curve, then choose which harmonic the filter keeps.</p>
+<div class="fig">
+ <div class="pane"><canvas id="left" role="img" aria-label="A smooth 232 GHz wave enters a transistor curve from below and leaves to the right, bent out of shape."></canvas><div id="knob" aria-hidden="true"></div>
+  <div class="row"><label for="bend">Bend</label><input id="bend" type="range" min="0" max="10" step="0.1" value="5"></div></div>
+ <div class="pane"><canvas id="right" role="img" aria-label="Bars show the strength of each harmonic. A filter keeps one and the kept wave is drawn below."></canvas>
+  <fieldset><legend>Filter keeps</legend>
+   <label><input type="radio" name="n" value="2">2nd<span class="long">harmonic</span></label>
+   <label><input type="radio" name="n" value="4" checked>4th<span class="long">harmonic</span></label></fieldset></div>
+</div>
+<p class="say" id="say"></p>
+<p class="note">Computed: the bent wave and every bar, from the exponential transistor law. Illustrated: an ideal filter, no losses, and an enlarged output wave.</p>
+</main>
+<script>
+/* MODEL. Memoryless exponential device, I = Is exp(V/VT) (Gray, Hurst, Lewis, Meyer, "Analysis and
+   Design of Analog Integrated Circuits", ch. 1), driven by V = A cos(t); bend b = A/VT.
+   Curve scaled so that -1..1 maps to -1..1 at every b:  y(u) = (exp(b u) - cosh b) / sinh b.
+   Jacobi-Anger, exp(b cos t) = I0(b) + 2 sum In(b) cos(n t)  (Abramowitz & Stegun 9.6.34),
+   so harmonic n has amplitude 2 In(b) / sinh b; at b -> 0 only n = 1 is left, with amplitude 1.
+   Left out: device capacitance, transit time, matching, loss. This is not the lab's Volterra-Wiener model.
+   Lab numbers (site data): quadrupler 920-944 GHz, transistor gain ends near 280 GHz; doubler 430-510 GHz. */
+const $=i=>document.getElementById(i), F0=232, INK='#f1f5f9', SEC='#b6c2d3', BLUE='#38bdf8', GOLD='#ffd200', LINE='#2a3648';
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let b=5, n=4, filt=4, auto=!still.matches, th=.9, t0=0, last=0, L={}, R={};
+const curve=(u,b)=>b<1e-3?u:(Math.exp(b*u)-Math.cosh(b))/Math.sinh(b);
+function besselI(n,x){let t=1;for(let k=1;k<=n;k++)t*=x/2/k;let s=t;for(let k=1;k<60;k++){t*=x*x/4/(k*(k+n));s+=t}return s}
+const amp=(n,b)=>b<1e-3?(n===1?1:0):2*besselI(n,b)/Math.sinh(b);
+const KU=.6;                                  // the gold dot sits at 0.6 of the input swing
+function bendFor(y){let lo=0,hi=10;for(let i=0;i<30;i++){const m=(lo+hi)/2;curve(KU,m)>y?lo=m:hi=m}return lo}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return[g,r.width,r.height]}
+function path(g,f,N,col,w,dash){g.beginPath();for(let i=0;i<=N;i++){const p=f(i/N);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.setLineDash(dash||[]);g.stroke();g.setLineDash([])}
+function seg(g,a,b,c,d,col,w,dash){path(g,t=>[a+(c-a)*t,b+(d-b)*t],1,col,w,dash)}
+function dot(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()}
+function text(g,s,x,y,col,al,size,wt){g.font=(wt||400)+' '+(size||14)+'px system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(s,x,y)}
+const CYC=2;                                  // input periods on screen
+function drawLeft(){
+ const [g,w,h]=fit($('left')),ph=w<440,s=ph?66:Math.min(w*.17,h*.27),cx=s+(ph?6:10),cy=s+28,
+  ox=cx+s+(ph?22:36),ow=w-ox-6,iy=cy+s+(ph?14:24),ih=h-iy-8;
+ L={cx,cy,s};
+ // axes
+ seg(g,cx-s,cy,cx+s,cy,LINE,1);seg(g,cx,cy-s,cx,cy+s,LINE,1);seg(g,ox,cy,ox+ow,cy,LINE,1);seg(g,cx,iy,cx,iy+ih,LINE,1);
+ path(g,t=>[cx-s+2*s*t,cy+s-2*s*t],1,'#4a5a72',1.5,[4,5]);
+ const T=2*Math.PI*CYC,ux=Math.cos(th),y=curve(ux,b),yi=iy+ih*th/T,xo=ox+ow*th/T;
+ // guide of the moving point: up from the input, across to the output
+ seg(g,cx+s*ux,yi,cx+s*ux,cy-s*y,SEC,1,[2,4]);seg(g,cx+s*ux,cy-s*y,xo,cy-s*y,SEC,1,[2,4]);
+ path(g,t=>[cx+s*Math.cos(t*T),iy+ih*t],160,SEC,2.5);
+ path(g,t=>[ox+ow*t,cy-s*curve(Math.cos(t*T),b)],400,BLUE,3);
+ path(g,t=>[cx-s+2*s*t,cy-s*curve(2*t-1,b)],160,INK,3.5);
+ dot(g,cx+s*ux,yi,5,INK);dot(g,cx+s*ux,cy-s*y,5,INK);dot(g,xo,cy-s*y,5,INK);
+ text(g,'Transistor curve',cx-s,14,INK,'left',14,600);text(g,'What comes out',ox,14,BLUE,'left',14,600);
+ text(g,'Smooth wave in',ox,iy+ih*.42,INK,'left',14,600);text(g,F0+' GHz',ox,iy+ih*.42+(ph?26:34),SEC,'left',ph?22:28,600);
+ const k=$('knob');k.style.left=cx+s*KU+'px';k.style.top=cy-s*curve(KU,b)+'px';
+}
+function drawRight(){
+ const [g,w,h]=fit($('right')),ph=w<440,H=6,top=30,base=Math.round(h*.52),bh=base-top-8,st=w/H,bw=ph?20:30;
+ R={st,base};
+ text(g,'Harmonics inside it',0,14,INK,'left',14,600);
+ // filter window: an ideal pass band
+ const fx=st*(filt-.5),fw=st*.4;
+ g.fillStyle='rgba(255,210,0,.10)';g.fillRect(fx-fw,top-6,2*fw,base-top+6);
+ path(g,t=>[[fx-fw,base],[fx-fw,top-6],[fx+fw,top-6],[fx+fw,base]][Math.round(t*3)],3,GOLD,2);
+ seg(g,0,base,w,base,LINE,1);
+ for(let i=1;i<=H;i++){const a=amp(i,b),x=st*(i-.5),on=i===n;g.fillStyle=on?GOLD:BLUE;g.globalAlpha=on?1:.55;
+  const hh=Math.max(a*bh,1.5);g.fillRect(x-bw/2,base-hh,bw,hh);g.globalAlpha=1;
+  text(g,String(F0*i),x,base+19,on?GOLD:SEC,'center',ph?13:14,on?700:400)}
+ text(g,'GHz',w,14,SEC,'right',13);
+ // kept wave, on the same time axis as the left side
+ const y0=base+36,oh=h-y0,cy=y0+oh*.62,A=Math.min(amp(n,b)/.5,1)*oh*.33,T=2*Math.PI*CYC,wv=ph?w-6:w*.62,tx=ph?w:w;
+ text(g,'After the filter',0,y0+14,GOLD,'left',14,600);
+ path(g,t=>[wv*t,cy-oh*.33*Math.cos(t*T)],200,'#53637c',1.5,[4,5]);
+ path(g,t=>[wv*t,cy-A*Math.cos(n*t*T)],500,GOLD,3);
+ dot(g,wv*th/T,cy-A*Math.cos(n*th),5,INK);
+ const gc=amp(n,b)<.01?'#53637c':GOLD;      // no harmonic yet: the number stays grey
+ if(ph)text(g,F0*n+' GHz',tx,y0+17,gc,'right',22,700);
+ else{text(g,F0*n,wv+28,cy+6,gc,'left',54,700);text(g,'GHz out',wv+30,cy+32,SEC,'left',16)}
+}
+let said='';
+function say(){
+ const s=b<.4?'A straight curve makes nothing new. The filter has nothing to keep.'
+  :n===4&&amp(4,b)<.04?'A slight bend makes the 2nd harmonic first. Bend more to raise the 4th.'
+  :n===4?'Four waves out for each wave in. Our quadrupler chip reaches 920 to 944 GHz this way, though its transistors stop amplifying near 280 GHz.'
+  :'Two waves out for each wave in. Our doubler chip covers 430 to 510 GHz this way.';
+ if(s!==said)$('say').textContent=said=s}
+function draw(){drawLeft();drawRight();say()}
+function frame(t){
+ const dt=Math.min((t-last)/1000,.05);last=t;
+ if(auto){t0+=dt;const c=9,p=t0%(2*c);          // 9 s per harmonic, bend swings out and back
+  b=4.2-4.2*Math.sin(2*Math.PI*t0/c+Math.PI);b=Math.max(0,Math.min(9.9,b));setN(p<c?4:2);$('bend').value=b}
+ filt+=(n-filt)*Math.min(1,dt*9);
+ th=(th+dt*1.7)%(2*Math.PI*CYC);
+ draw();if(!still.matches)requestAnimationFrame(frame)}
+function setN(v){if(v===n)return;n=v;document.querySelector('[name=n][value="'+v+'"]').checked=true;if(still.matches)filt=n}
+function touched(){auto=false;if(still.matches)draw()}
+$('bend').addEventListener('pointerdown',()=>auto=false);
+$('bend').addEventListener('input',e=>{b=+e.target.value;touched()});
+document.querySelectorAll('[name=n]').forEach(r=>r.addEventListener('change',()=>{setN(+r.value);touched()}));
+document.addEventListener('focusin',()=>{auto=false});
+const k=$('knob');
+k.addEventListener('pointerdown',e=>{k.setPointerCapture(e.pointerId);auto=false;e.preventDefault()});
+k.addEventListener('pointermove',e=>{if(!k.hasPointerCapture(e.pointerId))return;
+ const y=(L.cy-(e.clientY-$('left').getBoundingClientRect().top))/L.s;b=bendFor(y);$('bend').value=b;touched()});
+$('right').addEventListener('click',e=>{const r=$('right').getBoundingClientRect();if(e.clientY-r.top>R.base+26)return;
+ setN((e.clientX-r.left)/R.st<3?2:4);touched()});
+addEventListener('resize',draw);
+still.addEventListener('change',()=>{auto=false;if(!still.matches)requestAnimationFrame(frame)});
+draw();if(!still.matches)requestAnimationFrame(t=>{last=t;frame(t)});
+</script>
+</body>
+</html>
