@@ -1,6 +1,11 @@
 'use client';
 
 import React, { useRef, useState, useCallback, useMemo } from 'react';
+import { listOf, matchOp, type MatchOp } from '@/lib/urlParams';
+import { useUrlState } from '@/lib/useUrlState';
+
+const MAX_OPERATIONS = 32;
+const SCHEMA = { ops: listOf<MatchOp>([], matchOp, MAX_OPERATIONS) };
 
 // --- Math Helpers ---
 const zToGamma = (r: number, x: number) => {
@@ -25,6 +30,75 @@ const zToY = (r: number, x: number) => {
   return { g: r / den, b: -x / den };
 };
 
+/** The component an element stands for at the design frequency. */
+function componentLabel({ type, value }: MatchOp, omega: number): string {
+  if (type === 'series') {
+    if (value > 0) return `L = ${((value / omega) * 1e9).toFixed(2)} nH`;
+    if (value < 0) return `C = ${((-1 / (omega * value)) * 1e12).toFixed(2)} pF`;
+    return '0 Ω';
+  }
+  if (value > 0) return `C = ${((value / omega) * 1e12).toFixed(2)} pF`;
+  if (value < 0) return `L = ${((-1 / (omega * value)) * 1e9).toFixed(2)} nH`;
+  return '0 S';
+}
+
+interface OperationListProps {
+  operations: MatchOp[];
+  omega: number;
+  activeIndex?: number;
+  onChange: (operations: MatchOp[]) => void;
+}
+
+/** The matching elements in order from the load, with buttons to add and remove them. */
+function OperationList({ operations, omega, activeIndex, onChange }: OperationListProps) {
+  const full = operations.length >= MAX_OPERATIONS;
+  return (
+    <div className="flex-1 p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="kicker">Matching Operations</h2>
+        {operations.length > 0 && (
+          <button type="button" onClick={() => onChange([])} className="text-xs font-semibold text-alert underline-offset-4 hover:underline">
+            Clear All
+          </button>
+        )}
+      </div>
+
+      <div className="mb-4 flex gap-2">
+        <button type="button" disabled={full} onClick={() => onChange([...operations, { type: 'series', value: 0 }])} className="btn-icon flex-1 text-sm disabled:opacity-50">
+          + Series
+        </button>
+        <button type="button" disabled={full} onClick={() => onChange([...operations, { type: 'shunt', value: 0 }])} className="btn-icon flex-1 text-sm disabled:opacity-50">
+          + Shunt
+        </button>
+      </div>
+
+      <div className="max-h-80 divide-y divide-line overflow-y-auto">
+        {operations.map((op, i) => (
+          <div key={i} className={`flex items-center justify-between border-l-2 py-2.5 pl-3 transition-colors ${activeIndex === i ? 'border-marker bg-surface-2' : 'border-transparent'}`}>
+            <div>
+              <div className={`text-xs font-bold uppercase ${op.type === 'series' ? 'text-accent-ink' : 'text-alert'}`}>{op.type}</div>
+              <div className="readout text-sm text-ink">{componentLabel(op, omega)}</div>
+            </div>
+            <button
+              type="button"
+              aria-label={`Remove ${op.type} element ${i + 1}`}
+              onClick={() => onChange(operations.filter((_, idx) => idx !== i))}
+              className="grid size-8 place-items-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-alert"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        {operations.length === 0 && (
+          <p className="rounded-lg border border-dashed border-line-strong px-3 py-6 text-center text-sm text-ink-3">
+            Add an operation and drag the node on the Smith Chart.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveSmithChart({
   initialLoad = { r: 1, x: 0 },
   freqGHz = 2.45,
@@ -36,7 +110,8 @@ export function InteractiveSmithChart({
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const [operations, setOperations] = useState<{ type: 'series' | 'shunt', value: number }[]>([]);
+  const [{ ops: operations }, set] = useUrlState(SCHEMA);
+  const setOperations = useCallback((ops: MatchOp[]) => set({ ops }), [set]);
   const [activeDrag, setActiveDrag] = useState<{ index: number, type: 'series' | 'shunt' } | null>(null);
 
   // --- Calculations ---
@@ -95,20 +170,11 @@ export function InteractiveSmithChart({
     const targetZ = gammaToZ(gx, gy);
     const startZ = points[activeDrag.index];
     
-    setOperations(prev => {
-      const next = [...prev];
-      if (activeDrag.type === 'series') {
-        const deltaXNorm = targetZ.x - startZ.x;
-        next[activeDrag.index].value = deltaXNorm * z0;
-      } else {
-        const startY = zToY(startZ.r, startZ.x);
-        const targetY = zToY(targetZ.r, targetZ.x);
-        const deltaBNorm = targetY.b - startY.b;
-        next[activeDrag.index].value = deltaBNorm / z0;
-      }
-      return next;
-    });
-  }, [activeDrag, points, z0]);
+    const value = activeDrag.type === 'series'
+      ? (targetZ.x - startZ.x) * z0
+      : (zToY(targetZ.r, targetZ.x).b - zToY(startZ.r, startZ.x).b) / z0;
+    setOperations(operations.map((op, i) => (i === activeDrag.index ? { ...op, value } : op)));
+  }, [activeDrag, points, z0, operations, setOperations]);
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     if (activeDrag) {
@@ -142,8 +208,10 @@ export function InteractiveSmithChart({
   const xValues = [0.2, 0.5, 1, 2, 5, -0.2, -0.5, -1, -2, -5];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
-      <div className="relative w-full aspect-square max-w-lg mx-auto bg-white/70 dark:bg-slate-900/50 rounded-xl border border-gray-200 dark:border-gray-700 backdrop-blur-md">
+    <div className="@container">
+    <div className="grid overflow-hidden rounded-xl border border-line @2xl:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="graph-grid flex items-center justify-center bg-bg-raised p-3 text-ink">
+      <div className="relative aspect-square w-full max-w-lg">
         <svg 
           ref={svgRef}
           viewBox="-1.05 -1.05 2.1 2.1" 
@@ -241,94 +309,23 @@ export function InteractiveSmithChart({
           })}
         </svg>
       </div>
+      </div>
 
-      <div className="w-full lg:w-80 flex flex-col gap-4">
-        <div className="bg-white/70 dark:bg-slate-900/50 rounded-xl p-5 border border-gray-200 dark:border-gray-700 backdrop-blur-md flex-1">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Matching Operations</h3>
-            {operations.length > 0 && (
-              <button 
-                onClick={() => setOperations([])}
-                className="text-xs font-semibold text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition-colors"
-              >
-                Clear All
-              </button>
-            )}
-          </div>
-          
-          <div className="flex gap-2 mb-4">
-            <button 
-              onClick={() => setOperations([...operations, { type: 'series', value: 0 }])}
-              className="flex-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 py-2.5 rounded-lg text-sm font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors border border-blue-200 dark:border-blue-800"
-            >
-              + Series
-            </button>
-            <button 
-              onClick={() => setOperations([...operations, { type: 'shunt', value: 0 }])}
-              className="flex-1 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 py-2.5 rounded-lg text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors border border-red-200 dark:border-red-800"
-            >
-              + Shunt
-            </button>
-          </div>
-
-          <div className="space-y-3 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
-            {operations.map((op, i) => {
-              let compStr = "";
-              if (op.type === 'series') {
-                const x = op.value;
-                if (x > 0) {
-                  const L = x / omega;
-                  compStr = `L = ${(L * 1e9).toFixed(2)} nH`;
-                } else if (x < 0) {
-                  const C = -1 / (omega * x);
-                  compStr = `C = ${(C * 1e12).toFixed(2)} pF`;
-                } else {
-                  compStr = "0 Ω";
-                }
-              } else {
-                const b = op.value;
-                if (b > 0) {
-                  const C = b / omega;
-                  compStr = `C = ${(C * 1e12).toFixed(2)} pF`;
-                } else if (b < 0) {
-                  const L = -1 / (omega * b);
-                  compStr = `L = ${(L * 1e9).toFixed(2)} nH`;
-                } else {
-                  compStr = "0 S";
-                }
-              }
-
-              return (
-                <div key={i} className={`p-3 rounded-lg border flex justify-between items-center transition-all ${activeDrag?.index === i ? 'border-uci-blue bg-blue-50 dark:bg-blue-900/20 scale-[1.02]' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-950'}`}>
-                  <div>
-                    <div className={`text-xs font-bold uppercase ${op.type === 'series' ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>{op.type}</div>
-                    <div className="text-sm font-mono font-medium text-slate-900 dark:text-slate-100">{compStr}</div>
-                  </div>
-                  <button 
-                    onClick={() => setOperations(operations.filter((_, idx) => idx !== i))}
-                    className="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-            
-            {operations.length === 0 && (
-              <div className="text-sm text-slate-400 text-center py-6 px-2 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
-                Add an operation and drag the node on the Smith Chart.
-              </div>
-            )}
-          </div>
-        </div>
-        
-        <div className="bg-white/70 dark:bg-slate-900/50 rounded-xl p-5 border border-gray-200 dark:border-gray-700 backdrop-blur-md">
-          <div className="text-xs font-bold text-slate-500 uppercase mb-2">Target Impedance (Z_in)</div>
-          <div className="text-xl font-mono font-semibold text-slate-900 dark:text-slate-100">
+      <div className="flex flex-col border-t border-line @2xl:border-l @2xl:border-t-0">
+        <OperationList
+          operations={operations}
+          omega={omega}
+          activeIndex={activeDrag?.index}
+          onChange={setOperations}
+        />
+        <div className="border-t border-line bg-bg-raised p-5">
+          <h2 className="kicker">Target Impedance (Z_in)</h2>
+          <div className="readout mt-2 text-xl font-semibold text-ink" aria-live="polite">
             {((points[points.length-1].r) * z0).toFixed(1)} {points[points.length-1].x >= 0 ? '+' : '-'} j{Math.abs(points[points.length-1].x * z0).toFixed(1)} Ω
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

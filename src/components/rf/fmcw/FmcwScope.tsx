@@ -1,8 +1,10 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import { beatFrequency, chirpDerived, roundTripDelay, type RangeWindow } from '@/lib/fmcw';
+import { numberValue, oneOf } from '@/lib/urlParams';
 import { useElementWidth } from '@/lib/useElementWidth';
+import { useUrlState } from '@/lib/useUrlState';
 import { Readout, Segmented, Slider } from '../controls';
 import { ChirpLoupe, ChirpPlot } from './ChirpPlot';
 import IfTrace from './IfTrace';
@@ -29,15 +31,21 @@ function Legend() {
   );
 }
 
+const SCHEMA = {
+  b: numberValue(4, { min: 0.25, max: 10 }), // sweep bandwidth, GHz
+  tc: numberValue(20, { min: 5, max: 200 }), // chirp time, µs
+  if: numberValue(10, { min: 1, max: 50 }), // IF bandwidth, MHz
+  // The slider's own limit depends on the three above; the scope clamps to it.
+  range: numberValue(5, { min: 0.05, max: 10_000 }), // m
+  targets: oneOf<'one' | 'two'>('one', ['one', 'two']),
+  sep: numberValue(1.5, { min: 0.25, max: 4 }), // range cells
+  window: oneOf<RangeWindow>('rect', ['rect', 'hann']),
+};
+
 /** Animated FMCW chirp scope: chirps and their delay, the beat tone, and the range profile it becomes. */
 export default function FmcwScope() {
-  const [bandwidthGHz, setBandwidthGHz] = useState(4);
-  const [chirpUs, setChirpUs] = useState(20);
-  const [ifMHz, setIfMHz] = useState(10);
-  const [rangeM, setRangeM] = useState(5);
-  const [pair, setPair] = useState<'one' | 'two'>('one');
-  const [separation, setSeparation] = useState(1.5); // in range cells
-  const [rangeWindow, setRangeWindow] = useState<RangeWindow>('rect');
+  const [v, set] = useUrlState(SCHEMA);
+  const { b: bandwidthGHz, tc: chirpUs, if: ifMHz, range: rangeM, targets: pair, sep: separation, window: rangeWindow } = v;
   const [columnRef, columnWidth] = useElementWidth<HTMLDivElement>(900);
 
   const derived = chirpDerived({ bandwidthHz: bandwidthGHz * 1e9, chirpS: chirpUs * 1e-6, ifBandwidthHz: ifMHz * 1e6 });
@@ -61,14 +69,14 @@ export default function FmcwScope() {
     <div className="@container flex flex-col gap-6">
       <div className="overflow-hidden rounded-xl border border-line">
         <div className="grid gap-x-8 gap-y-6 border-b border-line p-5 @xl:grid-cols-2">
-          <Slider label="Sweep bandwidth B" value={bandwidthGHz} min={0.25} max={10} step={0.25} format={(v) => `${v.toFixed(2)} GHz`} onChange={setBandwidthGHz} />
-          <Slider label="Chirp time Tc" value={chirpUs} min={5} max={200} step={1} format={(v) => `${v} µs`} onChange={setChirpUs} />
-          <Slider label="IF bandwidth" value={ifMHz} min={1} max={50} step={0.5} format={(v) => `${v.toFixed(1)} MHz`} onChange={setIfMHz} />
-          <Slider label="Target range R" value={target} min={0.05} max={rangeLimit} step={rangeLimit / 500} format={(v) => joined(metres(v))} onChange={setRangeM} accent />
+          <Slider label="Sweep bandwidth B" value={bandwidthGHz} min={0.25} max={10} step={0.25} format={(v) => `${v.toFixed(2)} GHz`} onChange={(next) => set({ b: next })} />
+          <Slider label="Chirp time Tc" value={chirpUs} min={5} max={200} step={1} format={(v) => `${v} µs`} onChange={(tc) => set({ tc })} />
+          <Slider label="IF bandwidth" value={ifMHz} min={1} max={50} step={0.5} format={(v) => `${v.toFixed(1)} MHz`} onChange={(next) => set({ if: next })} />
+          <Slider label="Target range R" value={target} min={0.05} max={rangeLimit} step={rangeLimit / 500} format={(v) => joined(metres(v))} onChange={(range) => set({ range })} accent />
           <Segmented<'one' | 'two'>
             label="Targets"
             value={pair}
-            onChange={setPair}
+            onChange={(targets) => set({ targets })}
             options={[
               { value: 'one', label: 'One' },
               { value: 'two', label: 'Two, equal' },
@@ -77,13 +85,13 @@ export default function FmcwScope() {
           <Segmented<RangeWindow>
             label="Range FFT window"
             value={rangeWindow}
-            onChange={setRangeWindow}
+            onChange={(next) => set({ window: next })}
             options={[
               { value: 'rect', label: 'Rectangular' },
               { value: 'hann', label: 'Hann' },
             ]}
           />
-          {pair === 'two' && <Slider label="Separation" value={separation} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)} ΔR`} onChange={setSeparation} />}
+          {pair === 'two' && <Slider label="Separation" value={separation} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)} ΔR`} onChange={(sep) => set({ sep })} />}
         </div>
 
         <div ref={columnRef} className="min-w-0 bg-bg-raised">

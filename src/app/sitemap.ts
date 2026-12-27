@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { chips } from '@/data/chips';
+import { TOOLS, toolPath } from './rf-toolbox/tools';
 
 export const dynamic = 'force-static';
 
@@ -21,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...chips.map(({ slug }) => `/chip-gallery/${slug}`),
   ];
 
-  return routes.map((route) => ({
+  const pages = routes.map((route) => ({
     url: route === '' ? baseUrl : `${baseUrl}${route}/`,
     changeFrequency:
       route === '' || route === '/news' || route === '/publications'
@@ -29,4 +30,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         : 'yearly' as const,
     priority: route === '' ? 1 : route === '/research' || route === '/publications' ? 0.9 : 0.7,
   }));
+  const tools = TOOLS.map((tool) => ({
+    url: `${baseUrl}${toolPath(tool.slug)}`,
+    changeFrequency: 'yearly' as const,
+    priority: 0.5,
+  }));
+  return [...pages, ...tools];
 }

@@ -77,7 +77,7 @@ src/
 │   ├── chip-gallery/page.tsx     # Full chip photo gallery with lightbox
 │   ├── news/page.tsx             # Lab news items with timeline + filter
 │   ├── teaching/page.tsx         # Courses taught by Prof. Aghasi
-│   ├── rf-toolbox/page.tsx       # Interactive RF calculators and node-based cascade builder
+│   ├── rf-toolbox/               # Tool directory, one page per tool ([tool]/), registry in tools.ts
 │   ├── measurement-tutorial/page.tsx # Video resources and lab measurement guides
 │   ├── contact/page.tsx          # Contact form + lab info
 │   └── available-positions/page.tsx  # Open positions
@@ -93,7 +93,7 @@ src/
 │   ├── FallingChipsBackground.tsx# Matter.js physics-based falling chips
 │   ├── SystemCascadeBuilder.tsx  # XYFlow-based visual RF cascade node builder
 │   ├── InteractiveSmithChart.tsx # SVG-based interactive Smith Chart
-│   ├── AdvancedCalculators.tsx   # Complex RF formulas with KaTeX rendering
+│   ├── rf/                       # RF Toolbox instruments; rf/tools/ holds one module per tool
 │   └── ...                       # Many other components (cards, headers, layouts)
 │
 └── lib/
@@ -136,7 +136,7 @@ the build, which is the point. Do not add it back to get a build through.
 | Publications | `src/app/publications/page.tsx` → `publications` array | Add `{ authors, title, venue, year, type, link }` |
 | News timeline | `src/app/news/page.tsx` → `newsItems` array | Add `{ date, month, year, title, category }` |
 | Team members | `src/app/team/page.tsx` → `phdStudents`, etc. | Add Member/Alumnus objects |
-| RF Toolbox | `src/app/rf-toolbox/data.ts` & `src/components/Calculators.tsx` | Modify calculator logic or data arrays |
+| RF Toolbox | `src/app/rf-toolbox/tools.ts`, `data.ts` & `src/components/rf/tools/` | Register a tool, modify calculator logic or data arrays |
 | Videos | `src/app/measurement-tutorial/page.tsx` | Add iframe / YouTube links |
 
 ---

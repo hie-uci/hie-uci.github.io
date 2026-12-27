@@ -22,12 +22,14 @@ import {
 import '@xyflow/react/dist/style.css';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { calculateCascade, stageLineup, type CascadeBlock, type CascadeResult, type SweptCascadeResult } from '@/lib/cascadeMath';
+import { chainStage, listOf, numberValue, type ChainStage, type Param } from '@/lib/urlParams';
+import { useUrlState } from '@/lib/useUrlState';
 import { parseTouchstone, type ParseResult } from '@/lib/sParameterEngine';
 import { useElementWidth } from '@/lib/useElementWidth';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useMotionMode } from '@/lib/useMotionMode';
 import { BlockGlyph, type BlockKind } from './rf/BlockGlyph';
-import CascadeLineup, { stageColor } from './rf/CascadeLineup';
+import CascadeLineup, { BANDWIDTH_STEPS, stageColor } from './rf/CascadeLineup';
 import { Readout } from './rf/controls';
 
 // React Flow needs node data assignable to Record<string, unknown>; interfaces lack that implicit index signature.
@@ -64,15 +66,32 @@ function makeBlock(id: string, kind: BlockKind, position: { x: number; y: number
   return { id, type: 'rfBlock', position, data: { kind, name: kind, gain, nf, oip3 } };
 }
 
-const initialNodes: RFBlockNode[] = [
-  makeBlock('1', 'LNA', { x: 0, y: 0 }),
-  makeBlock('2', 'Filter', { x: STAGE_PITCH, y: 0 }),
-  makeBlock('3', 'Mixer', { x: 2 * STAGE_PITCH, y: 0 }),
-];
-const initialEdges: Edge[] = [
-  { id: 'e1-2', source: '1', target: '2', animated: true },
-  { id: 'e2-3', source: '2', target: '3', animated: true },
-];
+/** Blocks in a straight line, wired in order, for the example chain and for a shared link. */
+function lineGraph(stages: ChainStage<BlockKind>[]) {
+  const nodes: RFBlockNode[] = stages.map(({ kind, gain, nf, oip3 }, i) => {
+    const node = makeBlock(String(i + 1), kind, { x: i * STAGE_PITCH, y: 0 });
+    return { ...node, data: { ...node.data, gain, nf, oip3 } };
+  });
+  const edges: Edge[] = nodes.slice(1).map((node, i) => ({ id: `e${i + 1}-${i + 2}`, source: nodes[i].id, target: node.id, animated: true }));
+  return { nodes, edges };
+}
+
+const EXAMPLE: ChainStage<BlockKind>[] = (['LNA', 'Filter', 'Mixer'] as const).map((kind) => {
+  const { gain, nf, oip3 } = PARTS[kind];
+  return { kind, gain, nf, oip3 };
+});
+const { nodes: initialNodes, edges: initialEdges } = lineGraph(EXAMPLE);
+
+// The link holds the analysed chain and the two level-diagram controls.
+const SCHEMA = {
+  chain: listOf(EXAMPLE, chainStage(PART_ORDER), 64),
+  pin: numberValue(-60, { min: -120, max: 0, integer: true }), // input power, dBm
+  bw: {
+    def: 1e8,
+    parse: (text: string) => BANDWIDTH_STEPS.find((hz) => String(hz) === text),
+    format: String,
+  } satisfies Param<number>, // noise bandwidth, Hz
+};
 
 function formatSummaryFrequency(frequency?: number): string {
   if (frequency === undefined) return '';
@@ -442,7 +461,15 @@ function Builder() {
   const { fitView, setViewport } = useReactFlow();
   const [canvasRef, canvasWidth] = useElementWidth<HTMLDivElement>(0);
   const motion = useMotionMode();
-  const nextId = useRef(initialNodes.length + 1);
+  const nextId = useRef(1);
+  const refitRef = useRef<() => void>(() => {});
+  const [link, setLink, linkReady] = useUrlState(SCHEMA, ({ chain: shared }) => {
+    if (SCHEMA.chain.format(shared) === SCHEMA.chain.format(EXAMPLE)) return;
+    const graph = lineGraph(shared);
+    setNodes(graph.nodes);
+    setEdges(graph.edges);
+    refitRef.current();
+  });
 
   // Dragging rewrites node positions every frame; the analysis can trail behind at low priority.
   const liveNodes = useDeferredValue(nodes);
@@ -466,8 +493,16 @@ function Builder() {
 
   // Wide layout: fit the chain whenever the layout switches back.
   useEffect(() => {
+    refitRef.current = () => void (vertical || refit());
     if (!vertical) refit();
   }, [vertical, refit]);
+
+  // Keep the link's copy of the chain in step with the canvas, once the link has been read.
+  useEffect(() => {
+    if (!linkReady) return;
+    const kinds = new Map(liveNodes.map((n) => [n.id, n.data.kind]));
+    setLink({ chain: chain.map(({ id, gain, nf, oip3 }) => ({ kind: kinds.get(id) ?? 'LNA', gain, nf, oip3 })) });
+  }, [chain, liveNodes, linkReady, setLink]);
 
   // Phone layout: one column at full size. The geometry is known, so place the viewport
   // directly instead of fitting, which would run before React Flow sees the new canvas height.
@@ -481,7 +516,7 @@ function Builder() {
   }, [vertical, canvasWidth, minX, minY, setViewport]);
 
   const addBlock = (kind: BlockKind) => {
-    const id = `b${nextId.current++}`;
+    const id = `b${nextId.current++}`; // apart from the numeric ids of a restored chain
     const tailId = chain.at(-1)?.id;
     const tail = nodes.find((n) => n.id === tailId);
     setNodes((nds) => [...nds, makeBlock(id, kind, tail ? { x: tail.position.x + STAGE_PITCH, y: tail.position.y } : { x: 0, y: 0 })]);
@@ -507,31 +542,33 @@ function Builder() {
       <div className="@container flex flex-col gap-6">
         <div className="grid overflow-hidden rounded-xl border border-line @3xl:grid-cols-[248px_minmax(0,1fr)]">
           <PartsBin onAdd={addBlock} onReset={reset} onClear={clear} />
-          <div ref={canvasRef} className="relative h-[440px] bg-bg-raised sm:h-[480px]" style={vertical ? { height: Math.max(360, spanY + NODE_HEIGHT + 68) } : undefined}>
-            <ReactFlow
-              className={`cascade-flow ${vertical ? 'cascade-flow-static' : ''}`}
-              nodes={shownNodes}
-              edges={edges}
-              nodeTypes={nodeTypes}
-              onNodesChange={onNodesChange}
-              onEdgesChange={onEdgesChange}
-              onDelete={onDelete}
-              onConnect={onConnect}
-              fitView
-              fitViewOptions={{ padding: 0.2 }}
-              minZoom={0.3}
-              maxZoom={1.6}
-              zoomOnScroll={false}
-              preventScrolling={false}
-              nodesDraggable={!vertical}
-              panOnDrag={!vertical}
-              zoomOnPinch={!vertical}
-              zoomOnDoubleClick={!vertical}
-              deleteKeyCode={['Backspace', 'Delete']}
-            >
-              <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-              {!vertical && <Controls showInteractive={false} position="bottom-left" />}
-            </ReactFlow>
+          <div ref={canvasRef} className="relative h-[440px] bg-bg-raised sm:h-[480px] @3xl:h-auto @3xl:min-h-[480px]" style={vertical ? { height: Math.max(360, spanY + NODE_HEIGHT + 68) } : undefined}>
+            <div className="absolute inset-0">
+              <ReactFlow
+                className={`cascade-flow ${vertical ? 'cascade-flow-static' : ''}`}
+                nodes={shownNodes}
+                edges={edges}
+                nodeTypes={nodeTypes}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onDelete={onDelete}
+                onConnect={onConnect}
+                fitView
+                fitViewOptions={{ padding: 0.2 }}
+                minZoom={0.3}
+                maxZoom={1.6}
+                zoomOnScroll={false}
+                preventScrolling={false}
+                nodesDraggable={!vertical}
+                panOnDrag={!vertical}
+                zoomOnPinch={!vertical}
+                zoomOnDoubleClick={!vertical}
+                deleteKeyCode={['Backspace', 'Delete']}
+              >
+                <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+                {!vertical && <Controls showInteractive={false} position="bottom-left" />}
+              </ReactFlow>
+            </div>
             <p className="kicker pointer-events-none absolute right-4 top-3.5 text-[10.5px]">Signal flows {vertical ? 'top to bottom' : 'left to right'}</p>
             {!nodes.length && (
               <p className="pointer-events-none absolute inset-0 grid place-items-center px-8 text-center text-[14px] text-ink-3">The canvas is empty. Add a part to start a chain.</p>
@@ -542,16 +579,29 @@ function Builder() {
         {result && <Summary result={result} frequencyLabel={frequencyLabel} />}
 
         {warnings.length > 0 && (
-          <ul className="flex flex-col gap-1.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-700 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
+          <ul className="readout-panel flex flex-col gap-1.5 text-xs leading-relaxed text-marker-ink">
             {warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
           </ul>
         )}
 
+        {chain.some((block) => block.sParamData) && (
+          <p className="text-xs leading-relaxed text-ink-3">Loaded .s2p files stay on this computer: a shared link carries the typed values only.</p>
+        )}
+
         {result?.sweptResults && result.sweptResults.length > 0 && <SweptChart data={result.sweptResults} />}
 
-        {lineup && lineup.length > 0 && <CascadeLineup stages={lineup} frequencyLabel={frequencyLabel} />}
+        {lineup && lineup.length > 0 && (
+          <CascadeLineup
+            stages={lineup}
+            frequencyLabel={frequencyLabel}
+            inputDbm={link.pin}
+            bandwidth={link.bw}
+            onInputDbm={(pin) => setLink({ pin })}
+            onBandwidth={(bw) => setLink({ bw })}
+          />
+        )}
       </div>
     </CascadeContext>
   );

@@ -42,6 +42,7 @@
   --accent-ink: #0064a4;
   --trace: #0064a4;
   --trace-2: #528188;
+  --trace-2-ink: #3f6b72; /* the second trace as text: #528188 is under 4.5:1 on white */
   --marker: #ffd200;
   --marker-ink: #a16207;
   --on-marker: #00386d;
@@ -71,6 +72,7 @@
   --accent-ink: #7dd3fc;
   --trace: #38bdf8;
   --trace-2: #5eead4;
+  --trace-2-ink: #5eead4;
   --marker: #ffd200;
   --marker-ink: #fcd34d;
   --on-marker: #0f172a;
@@ -99,6 +101,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-trace: var(--trace);
   --color-trace-2: var(--trace-2);
+  --color-trace-2-ink: var(--trace-2-ink);
   --color-marker: var(--marker);
   --color-marker-ink: var(--marker-ink);
   --color-on-marker: var(--on-marker);
@@ -591,6 +594,22 @@ body {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
+}
+
+/* Text boxes and selects of the calculators. */
+@utility rf-input {
+  width: 100%;
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  &:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 1px;
+  }
 }
 
 /* Graph-paper grid behind the 3D stages, on the page grid's 40px pitch. */

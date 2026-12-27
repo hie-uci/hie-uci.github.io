@@ -141,7 +141,7 @@ export function Readout({
   tone?: 'ink' | 'good' | 'warn' | 'accent' | 'alert';
   large?: boolean;
 }) {
-  const toneClass = { ink: 'text-ink', good: 'text-trace-2', warn: 'text-marker-ink', accent: 'text-accent-ink', alert: 'text-alert' }[tone];
+  const toneClass = { ink: 'text-ink', good: 'text-trace-2-ink', warn: 'text-marker-ink', accent: 'text-accent-ink', alert: 'text-alert' }[tone];
   return (
     <div className="flex flex-col gap-1.5">
       <span className="kicker text-[11px]">{label}</span>

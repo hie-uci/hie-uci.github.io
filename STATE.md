@@ -104,6 +104,15 @@ Twelve routes, each a directory under `src/app/` with its own `layout.tsx` for m
 
 Plus `robots.ts` and `sitemap.ts` (generated at build).
 
+**RF Toolbox** (branch `feature/toolbox-routes`): `/rf-toolbox/` is a directory and each of
+26 tools has its own page at `/rf-toolbox/<slug>/`, listed in `src/app/rf-toolbox/tools.ts`
+(the directory, tool pages, navigation and sitemap read it). `ToolView.tsx` loads one chunk
+per tool, so three.js, recharts, XYFlow and KaTeX reach only the pages that use them. Old
+`?category=<id>` and `#<id>` links land on the matching group. Inputs travel in the query
+string (`src/lib/urlParams.ts` + `useUrlState.ts`); the S-parameter viewer writes nothing
+to the URL. To add a tool: a registry entry, a module in `src/components/rf/tools/`, and a
+line in `ToolView.tsx` (the type checker asks for it).
+
 **Content is data arrays inside the page files**, not a CMS. To edit:
 
 | Content | Where |
@@ -112,7 +121,7 @@ Plus `robots.ts` and `sitemap.ts` (generated at build).
 | Publications | `src/app/publications/page.tsx` → `publications` |
 | News timeline | `src/app/news/page.tsx` → `newsItems` |
 | Team | `src/app/team/page.tsx` → `phdStudents`, alumni, … |
-| RF Toolbox | `src/app/rf-toolbox/data.ts`, `src/components/Calculators.tsx` |
+| RF Toolbox | `src/app/rf-toolbox/tools.ts` and `data.ts`, `src/components/rf/tools/` |
 | Videos | `src/app/measurement-tutorial/page.tsx` |
 
 ## Code
@@ -135,7 +144,9 @@ Plus `robots.ts` and `sitemap.ts` (generated at build).
   `Vignette` (drawn on the client only, paused off screen, a still frame under reduced
   motion, captioned "Illustration, <chip>") and `Flanked`, which keeps the heading in a
   704 px column between the pair. Home's news and the News page share `NewsPanel`.
-- `src/components/rf/` — the RF Toolbox instruments: `controls.tsx`,
+- `src/components/rf/` — the RF Toolbox instruments: `controls.tsx` and `ui.tsx` (the shared
+  fields, result rows, tables and calculator frame), `tools/` (one module per calculator or
+  reference), `SubstrateSelector`,
   `PhasedArrayLab`, `CascadeLineup`, `fmcw/` (chirp scope) and `three/` (three.js stages
   for microstrip, stripline, CPW, patch, waveguide, via, skin depth and the array pattern;
   `StandingWavePlot` animates the VSWR standing wave; the stages are loaded lazily,
@@ -145,19 +156,20 @@ Plus `robots.ts` and `sitemap.ts` (generated at build).
   content column is narrower than the viewport.
 - `src/lib/` — the only tested code: `cascadeMath.ts`, `rfMath.ts`,
   `sParameterEngine.ts`, `arrayPattern.ts`, `fmcw.ts`, `patchAntenna.ts`, `rfCalculators.ts`
-  (the smaller calculators' formulas; each file with a `.test.ts`), plus the client hooks
+  (the smaller calculators' formulas), `urlParams.ts` (each file with a `.test.ts`), plus the
+  client hooks `useUrlState.ts`,
   `useElementWidth.ts`, `useMediaQuery.ts`,
   `useMotionMode.ts`, and `basePath.ts` and `metadata.ts`.
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
   15 individual die photos, 1 logo.
 
-## Quality gates — green as of 2026-10-21
+## Quality gates — green as of 2026-12-26 (`feature/toolbox-routes`)
 
 | | |
 |---|---|
 | `npm run lint` | clean |
 | `npm run typecheck` | clean — `tsc --noEmit`, no `ignoreBuildErrors` escape hatch any more |
-| `npm test` | **80 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
+| `npm test` | **91 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
 
 ## RF Toolbox models (every tool audited 2026-09-24)
 
@@ -192,6 +204,8 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 
 ## Known gotchas
 
+- **`position: sticky` does nothing under a subpage:** `PageWrapper`'s `<main>` is
+  `overflow-hidden`.
 - **Deploy is one push.** Any instruction to `git push pages main --force` is stale;
   both remotes are the same repo. Force-pushing a public repo is a way to lose history
   for nothing.
@@ -251,9 +265,6 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
       should point at the other rather than drifting separately.
 - [ ] Continued expansion of the RF Toolbox and the measurement video resources
       (the only feature work that was outstanding as of May 2026).
-- [ ] The S-parameter viewer's Smith Chart toggle is white on emerald-600: 3.65:1 in both
-      themes, below WCAG AA (4.5:1). emerald-700 would give about 5.4:1; it is a visual
-      change, so preview it first.
 - [ ] Decide on UCI's official colours, `#255799` / `#fecc07` (brand.uci.edu, verified
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
