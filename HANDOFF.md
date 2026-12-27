@@ -1,53 +1,36 @@
-# HANDOFF — 2026-10-21
+# HANDOFF — 2026-12-27
 
 ## Current state
 
-- The design pass is live on https://hie.eng.uci.edu. Branch `design/fewer-boxes` (six
-  commits) was fast-forwarded into `main` and deployed at `5e64327` on 2026-10-21; this
-  docs commit follows it. All four GitHub Pages edge IPs served the new build, every CSS,
-  JS and font file it references returned 200, and the live Home page loads Montserrat,
-  shows all ten drawings and logs no console errors.
-- What shipped: shared `.btn` button styles; section headers without the caps pill and
-  gradient bar; a plainer `.glass-ios`; news, publications, alumni, courses and contact
-  details as rows in one panel; Home videos in their real shapes; navbar, footer and
-  subpage backdrop without the template effects; ten chip-application line drawings
-  beside five Home headings; Montserrat headings over system-face text; and the font
-  wiring that never applied (see STATE "Known gotchas").
-- Gates green: lint, typecheck, 80 tests, build. The maintainer closed this round after
-  the deploy.
+- Everything is on branch `feature/site-upgrade` in this repo, committed, **not pushed and not deployed**. Live is `0500adb`.
+- New: a page per chip (14) with a die explorer and specs from its paper; four path-traced films (Home, three chip pages);
+  `/spectrum`; the ghost-target experiment on the 25/75 GHz radar's page; 26 RF tool pages with shareable parameters;
+  resized images; one page banner; uncropped captioned Research figures; a 404 page; three papers on Home.
+- Content now follows the published records: 18 papers corrected, seven links that led to other papers, one entry is a preprint.
+- Gates green on a clean build (see `STATE.md`).
 
 ## Important context
 
-- The maintainer called the site's boxes and buttons "AI"-looking but wants the existing
-  style kept: palette, glass panels, centred headings, chip backgrounds, hero.
-- They want more animation, not less: application animations go in the margins beside
-  headings (xl and up), never in the main content, each captioned "Illustration, <chip>".
-- Every visual change is previewed first (screenshots plus the dev server); deploy only
-  on the maintainer's word.
-- Push as the `hie-uci` GitHub account (STATE "Deployment"); another active account gets a
-  403.
+- The maintainer previews first and says when to deploy. Then: `git push` the branch into `main` as the `hie-uci` account.
+- Films are rendered offline, not live. Re-render with `films/README.md`; keep heavy encodes in the background.
+- No AI-for-Circuit demo content here.
 
 ## Next steps
 
-- [ ] UCI's official colours (`#255799` / `#fecc07`): previewed, no decision.
-- [ ] Pre-existing, found this round: Team and Publications heroes stay dark in light
-      mode (JSON-LD `<script>` is the first child); Allen Huang's bio starts "received the
-      B.S."; the tutorials subtitle mentions VNA calibration videos that do not exist;
-      three alumni photos may be swapped.
-- [ ] The Smith Chart toggle is white on emerald-600, 3.65:1 (preview a darker green).
-- [ ] `STATE.md` is about 17 KB, over the 15 KB soft limit: the RF Toolbox audit table
-      could move to its own doc (offered, not done).
+- [ ] Maintainer's look at the preview, then deploy and check every CDN node (gotcha in `STATE.md`).
+- [ ] Real phone and Safari.
+- [ ] Offered, not started: comparison with the state of the art, citations over time, all chips at one scale, page-specific
+      share cards, an alumni section on Positions, moving the RF Toolbox audit table out of `STATE.md`.
 
 ## Decisions made
 
-- Lists are lists: news, publications, alumni, courses and contact details are rows in
-  one panel, not a stack of cards. Category is a coloured dot with its name.
-- Media keep their real shape: phone-shot clips stand upright on Home and on the
-  tutorials page instead of being pillarboxed.
-- Headings use Montserrat, UCI's primary typeface; running text stays in the system UI
-  face, and long paper titles stay in the text face.
-- Vignettes render on the client only and stop when off screen; under reduced motion
-  they hold a representative still.
-- Physics in the vignettes uses named models where one exists (radar phase x = λφ/4π,
-  `elementPattern` cos^q, beam influence line, real water lines at 557 and 752 GHz);
-  everything else is marked as illustration.
+- Films over live 3D for the showpieces: ray tracing looks better, phones can play it, and no 3D library loads.
+- The coil film ends on a three-quarter view: from straight above, the field lines are flat rays.
+- The dithering step ΔΦ is the angle the 75 GHz pattern is turned by (TMTT 2026, Fig. 11b); no fitted constant.
+- Die photos were cropped to the die; the untrimmed ones are in `archive/images/chips-individual/`.
+
+## Tried and failed
+
+- Taking ΔΦ as an electrical phase times 12: the best step came out at 6.8° instead of the paper's 7.2°.
+- Camera aiming with Blender's `to_track_quat`: up to 3 px of jerk near vertical. `kit.py` builds the rotation itself.
+- The sea-level absorption ridge in front of the corridor hid all the others; it now stands at the back.

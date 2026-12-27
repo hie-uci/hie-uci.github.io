@@ -1,20 +1,18 @@
 # STATE — HIE Lab public website
 
-Last updated: 2026-10-21
+Last updated: 2026-12-27
 
-> **2026-10-21: a design pass was deployed** (branch `design/fewer-boxes`, fast-forwarded
-> into `main` at `5e64327`; every CDN node checked). It strips template chrome (caps pill
-> badges, gradient bars and text, glow buttons, card stacks, particles) but keeps the
-> palette, glass panels and centred headings; adds ten chip-application line drawings
-> beside Home's section headings; and sets headings in Montserrat, UCI's primary typeface,
-> with text in the system face. UCI's official colours (`#255799`, `#fecc07`) were
-> previewed and not adopted.
+> **Branch `feature/site-upgrade`, not deployed (2026-12-27).** Waiting for the maintainer's look and word. It adds
+> chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF tool, and
+> resized images; it brings titles, authors, years and links in line with the published papers. Live is still `0500adb`.
 
-> **2026-09-24:** a full visual redesign was deployed and reverted the same day; the
-> maintainer prefers the existing style. It is kept on branch `redesign/signal-and-silicon`
-> and in `main`'s history (`44473c3` to `8e00916`). Its RF Toolbox tools were then ported
-> into the current look, with two formula audits (see "RF Toolbox models"). **Preview any
-> visual change with the maintainer before deploying it.**
+> **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
+> panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
+> deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
+> 2026-10-21 and not adopted.
+
+> **Content follows the papers (maintainer, 2026-12-27).** Titles, authors, years, chip names and numbers are as
+> published; what a paper contradicts or leaves out is not printed.
 
 ## What this is
 
@@ -96,15 +94,13 @@ git -c credential.https://github.com.helper= \
 
 ## Site map
 
-Twelve routes, each a directory under `src/app/` with its own `layout.tsx` for metadata:
-
-`/` · `/research` · `/research-projects` · `/rf-toolbox` · `/measurement-tutorial` ·
-`/publications` · `/team` · `/chip-gallery` · `/news` · `/teaching` · `/contact` ·
-`/available-positions`
+`/` · `/research` · `/research-projects` (redirect) · `/rf-toolbox` and `/rf-toolbox/<tool>` · `/measurement-tutorial` ·
+`/publications` · `/spectrum` · `/team` · `/chip-gallery` and `/chip-gallery/<chip>` · `/news` · `/teaching` · `/contact` ·
+`/available-positions` · a 404 page (`not-found.tsx`)
 
 Plus `robots.ts` and `sitemap.ts` (generated at build).
 
-**RF Toolbox** (branch `feature/toolbox-routes`): `/rf-toolbox/` is a directory and each of
+**RF Toolbox**: `/rf-toolbox/` is a directory and each of
 26 tools has its own page at `/rf-toolbox/<slug>/`, listed in `src/app/rf-toolbox/tools.ts`
 (the directory, tool pages, navigation and sitemap read it). `ToolView.tsx` loads one chunk
 per tool, so three.js, recharts, XYFlow and KaTeX reach only the pages that use them. Old
@@ -113,18 +109,33 @@ string (`src/lib/urlParams.ts` + `useUrlState.ts`); the S-parameter viewer write
 to the URL. To add a tool: a registry entry, a module in `src/components/rf/tools/`, and a
 line in `ToolView.tsx` (the type checker asks for it).
 
-**Content is data arrays inside the page files**, not a CMS. To edit:
+**Content is typed data**, not a CMS. To edit:
 
 | Content | Where |
 |---|---|
-| Homepage news / research areas | `src/app/page.tsx` → `newsItems`, `researchAreas` |
-| Publications | `src/app/publications/page.tsx` → `publications` |
-| News timeline | `src/app/news/page.tsx` → `newsItems` |
-| Team | `src/app/team/page.tsx` → `phdStudents`, alumni, … |
+| Publications | `src/data/publications.ts`; an `id` on a paper that another page points at (`getPublication`) |
+| Chips: specs, block boxes, papers, uses, film | `src/data/chips.ts` (gallery, marquee, chip pages and sitemap read it) |
+| Films: captions, labels on the last frame | `src/data/films.ts`; files in `public/films/`, source in `films/` |
+| Work on the frequency axis | `src/data/spectrumWorks.ts` |
+| News | `src/data/news.ts` (Home shows the first seven) |
+| Research thrusts, figure captions | `src/app/research/page.tsx`; Home's cards and three papers in `src/app/page.tsx` |
+| Team | `src/app/team/page.tsx` |
 | RF Toolbox | `src/app/rf-toolbox/tools.ts` and `data.ts`, `src/components/rf/tools/` |
 | Videos | `src/app/measurement-tutorial/page.tsx` |
 
 ## Code
+
+- **Images**: put a photo in `public/images` and use `<Image src="/images/…">`. `scripts/build-images.mjs` (runs before `dev`
+  and `build`) makes 320, 800 and 1600 px WebP copies in `public/img` (not tracked); `src/lib/imageLoader.ts` picks one.
+  `imageVariant()` gives the address for an `<img>` or a texture. Remote images need `unoptimized`.
+- `PageHero` is every subpage's banner; `JustifiedRows` lays out galleries uncropped; `Lightbox` renders on `<body>`.
+- `src/components/chips/` — `DieExplorer` (blocks light up on the photo), `ChipInUse` (Home's line drawings),
+  `ghosts/` (the 25/75 GHz radar's angle finding, model in `src/lib/ditheredArray.ts`, tested against the numbers printed in
+  the paper; ΔΦ turns the 75 GHz pattern, Fig. 11b).
+- `src/components/spectrum/` — the corridor on `/spectrum`: `corridorScene.ts` (three.js), `SpectrumMap` (SVG). The
+  landscape is ITU-R P.676-13 absorption from sea level to 15 km, made by `scripts/atmosphere.py`.
+- `FilmBand` plays a film once when half of it is on screen and rests on its last frame with labels. Films are rendered
+  offline with Blender's Cycles from Python; see `films/README.md`.
 
 - `src/components/` — Navbar (two-tier, fixed), Footer, ThemeSwitcher
   (next-themes, dark/light), `CircuitBackground` (the subpage heroes' 2D canvas), and the
@@ -161,15 +172,16 @@ line in `ToolView.tsx` (the type checker asks for it).
   `useElementWidth.ts`, `useMediaQuery.ts`,
   `useMotionMode.ts`, and `basePath.ts` and `metadata.ts`.
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
-  15 individual die photos, 1 logo.
+  14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), 1 logo.
 
-## Quality gates — green as of 2026-12-26 (`feature/toolbox-routes`)
+## Quality gates — green on `feature/site-upgrade`, 2026-12-27
 
 | | |
 |---|---|
-| `npm run lint` | clean |
-| `npm run typecheck` | clean — `tsc --noEmit`, no `ignoreBuildErrors` escape hatch any more |
-| `npm test` | **91 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
+| `npm run lint`, `npm run typecheck` | clean |
+| `npm test` | **107 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
+| `npm run build` | 58 pages; every page at 1440 and 390 px without console errors, no dead internal link |
+| Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
 
 ## RF Toolbox models (every tool audited 2026-09-24)
 
@@ -212,9 +224,11 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - **Static export means no server.** `output: "export"` — API routes, server actions,
   middleware and dynamic rendering all fail the build or silently do nothing. If a
   feature needs a server, it is portal work and belongs in the other repository.
-- **`<Image>` needs the export rules.** `images.unoptimized` is global; GIFs still want
-  an explicit `unoptimized` prop, and the chip lightbox uses `unoptimized` +
-  `quality={100}` for full resolution.
+- **`position: fixed` inside a glass panel is fixed to the panel**: `backdrop-filter` makes it the containing block. Overlays go
+  on `<body>` with a portal, as `Lightbox` does.
+- **First-screen text must not wait for scripts.** Framer Motion's `initial={{ opacity: 0 }}` hides it until hydration; use the CSS
+  classes `rise` and `rise-in` above the fold.
+- **Round computed positions in server-rendered markup** (`toFixed`): Node and Chrome can differ in the last digit of a logarithm.
 - **The logo needs its real dimensions.** `width={922} height={137}` plus
   `object-contain` and `w-auto`; anything else squashes it.
 - **Changed a source image and nothing changed?** Delete the `.next/` cache directory,
@@ -268,14 +282,13 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - [ ] Decide on UCI's official colours, `#255799` / `#fecc07` (brand.uci.edu, verified
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
-- [ ] Team and Publications heroes stay dark in light mode: their JSON-LD `<script>` is the
-      first child, so the light-hero rule's `section:first-child` misses them.
+- [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.
+- [ ] Check on a real phone and in Safari: films, corridor, ghost experiment.
 - [ ] Content to confirm: Allen Huang's bio starts "received the B.S."; the tutorials
       subtitle promises VNA calibration videos that do not exist yet; three alumni photos
       may be swapped against the names.
-- [ ] More 3D / animated visuals. Deployed: the Home hero die field and the radar card's
-      live scene (2026-09-24), the chip-application drawings (2026-10-21). The 3D
-      candidates not yet picked are in `git show 20d8de0:HANDOFF.md`.
+- [ ] More visuals, not started: our results against the published state of the art (each point checked by hand), citations of
+      a paper over the years, all chips at one scale (three die sizes missing).
 
 Superseded history lives in `archive/PROGRESS.md` (design-change log, Feb–May 2026) and
 is not linked from anywhere active.

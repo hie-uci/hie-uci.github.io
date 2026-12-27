@@ -110,8 +110,11 @@ src/
 const nextConfig: NextConfig = {
   output: "export",        // Static HTML export (no server needed)
   trailingSlash: true,
-  images: {
-    unoptimized: true,     // Required for GitHub Pages (no image optimization API)
+  images: {               // no image server on GitHub Pages: scripts/build-images.mjs makes the sizes
+    loader: "custom",
+    loaderFile: "./src/lib/imageLoader.ts",
+    imageSizes: [320],
+    deviceSizes: [800, 1600],
   },
 };
 ```
@@ -129,15 +132,7 @@ the build, which is the point. Do not add it back to get a build through.
 
 ## Content Data Locations
 
-| Content | File | How to Update |
-|---------|------|---------------|
-| Homepage news | `src/app/page.tsx` → `newsItems` array | Add `{ date, text, tag }` objects |
-| Research areas | `src/app/page.tsx` → `researchAreas` array | Add objects with title, description, iconVariant, gradient |
-| Publications | `src/app/publications/page.tsx` → `publications` array | Add `{ authors, title, venue, year, type, link }` |
-| News timeline | `src/app/news/page.tsx` → `newsItems` array | Add `{ date, month, year, title, category }` |
-| Team members | `src/app/team/page.tsx` → `phdStudents`, etc. | Add Member/Alumnus objects |
-| RF Toolbox | `src/app/rf-toolbox/tools.ts`, `data.ts` & `src/components/rf/tools/` | Register a tool, modify calculator logic or data arrays |
-| Videos | `src/app/measurement-tutorial/page.tsx` | Add iframe / YouTube links |
+See the table in `STATE.md`, "Site map". Titles, authors, years, names and numbers follow the published papers.
 
 ---
 
@@ -182,7 +177,7 @@ remove it from history.
 
 ## Common Pitfalls
 
-1. **Next.js <Image> with Static Export:** Always use `unoptimized` prop or global config for `<Image>`, otherwise build will fail for GitHub Pages.
+1. **Images:** put sources in `public/images`; the build makes the sizes (`scripts/build-images.mjs`). Only remote images take `unoptimized`.
 2. **Build fails?** — Run `npm run lint` and `npm run build` locally first.
 3. **Changes not showing?** — GitHub Actions takes ~45 seconds. Check the Actions tab on `hie-uci.github.io`.
 4. **Dark Mode:** Use `dark:` variants in Tailwind for all new components. The project uses `next-themes`.
@@ -190,4 +185,4 @@ remove it from history.
 
 ---
 
-*Last updated: 2026-08-24 — see `STATE.md` for current state.*
+*Last updated: 2026-12-27 — see `STATE.md` for current state.*
