@@ -189,7 +189,7 @@ export const chips: Chip[] = [
       { label: 'Modulation', value: 'up to 1024-QAM', note: 'without pre-distortion' },
     ],
     blocks: [],
-    papers: ['jssc25-pa', 'rww25-pa'],
+    papers: ['jssc25-pa'],
     uses: ['subThzLink'],
   },
   {
