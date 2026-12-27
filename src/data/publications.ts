@@ -56,11 +56,11 @@ export const publications: Publication[] = [
   // #4
   { id: 'jssc15-tx', authors: 'R. Han, C. Jiang, A. Mostajeran, M. Emadi, H. R. Aghasi, H. Sherry, A. Cathelin, E. Afshari', title: 'A SiGe Terahertz Heterodyne Imaging Transmitter with 3.3 mW Radiated Power and Fully-Integrated Phase-Locked Loop', venue: 'IEEE JSSC', year: 2015, type: 'journal', status: 'Published', link: 'https://doi.org/10.1109/JSSC.2015.2471847' },
   // #3
-  { id: 'mwcl15-neg-l', authors: 'S. Saadat, H. R. Aghasi, E. Afshari, H. Mosallaei', title: 'Low-Power Negative Inductance Integrated Circuits for GHz Applications', venue: 'IEEE MWCL', year: 2015, type: 'journal', status: 'Published', link: 'http://ieeexplore.ieee.org/abstract/document/7004068' },
+  { id: 'mwcl15-neg-l', authors: 'S. Saadat, H. R. Aghasi, E. Afshari, H. Mosallaei', title: 'Low-Power Negative Inductance Integrated Circuits for GHz Applications', venue: 'IEEE MWCL', year: 2015, type: 'journal', status: 'Published', link: 'https://ieeexplore.ieee.org/abstract/document/7004068' },
   // #2
   { id: 'eurasip11-loc', authors: 'H. R. Aghasi, H. Amindavar, A. Aghasi', title: 'A Hybrid Global Minimization Scheme for Accurate Source Localization in Sensor Networks', venue: 'EURASIP JASP', year: 2011, type: 'journal', status: 'Published', link: 'https://link.springer.com/article/10.1186/1687-6180-2011-81' },
   // #1
-  { id: 'ijcee12-loc', authors: 'H. R. Aghasi, M. Hashemi, B. H. Khalaj', title: 'A Source Localization Based on Signal Attenuation and Time Delay Estimation in Sensor Networks', venue: 'IJCEE', year: 2012, type: 'journal', status: 'Published', link: 'http://www.ijcee.org/papers/498-E0736.pdf' },
+  { id: 'ijcee12-loc', authors: 'H. R. Aghasi, M. Hashemi, B. H. Khalaj', title: 'A Source Localization Based on Signal Attenuation and Time Delay Estimation in Sensor Networks', venue: 'IJCEE', year: 2012, type: 'journal', status: 'Published', link: 'https://doi.org/10.7763/IJCEE.2012.V4.498' },
 
   // ===== SELECTED CONFERENCE PUBLICATIONS (22) =====
   // #1
@@ -70,7 +70,7 @@ export const publications: Publication[] = [
   // #3
   { id: 'rww26-pa', authors: 'M. H. Maktoomi, X. Liu, H. R. Aghasi', title: 'A 19 dBm 110–142 GHz Power Amplifier Employing an Enhanced-Power Cascode and 4-Way Dual-Coupled Combiner in 65-nm CMOS', venue: 'IEEE RWW (PAWR)', year: 2026, type: 'conference', highlight: 'Best Student Paper Award nominee', link: 'https://doi.org/10.1109/PAWR69496.2026.11408619' },
   // #4
-  { id: 'radarconf25-beam', authors: 'A. Ding, Y. Huang, S. Jeong, X. Liu, H. R. Aghasi, M. Imani', title: 'Attention-Based Cognitive Beam Steering for 24 GHz FMCW Radar Systems', venue: 'IEEE RadarConf', year: 2025, type: 'conference', highlight: 'Best Student Paper Award nominee (Warsaw, Poland)', link: 'https://ieeexplore.ieee.org/abstract/document/11204903' },
+  { id: 'radarconf25-beam', authors: 'A. Ding, Y. Huang, S. Jeong, X. Liu, H. R. Aghasi, M. Imani', title: 'Attention-Based Cognitive Beam Steering for 24 GHz FMCW Radar Systems', venue: 'IEEE RadarConf', year: 2025, type: 'conference', highlight: 'Best Student Paper Award nominee (Krakow, Poland)', link: 'https://ieeexplore.ieee.org/abstract/document/11204903' },
   // #5
   { id: 'neurips25-falcon', authors: 'A. Mehradfar, X. Zhao, Y. Huang, E. Ceyani, Y. Yang, S. Han, H. R. Aghasi, S. Avestimehr', title: 'FALCON: An ML Framework for Fully Automated Layout-Constrained Analog Circuit Design', venue: 'NeurIPS', year: 2025, type: 'conference', link: 'https://openreview.net/forum?id=HUUQmnwUIx' },
   // #6
@@ -90,7 +90,7 @@ export const publications: Publication[] = [
   // #13
   { id: 'icml23-threshold', authors: 'D. Krylov, P. Khajeh, J. Ouyang, T. Reeves, T. Liu, H. Ajmal, H. R. Aghasi, R. Fox', title: 'Learning to Design Analog Circuits to Meet Threshold Specifications', venue: 'ICML', year: 2023, type: 'conference', link: 'https://openreview.net/forum?id=38W1BXgAqx' },
   // #14
-  { id: 'globecom22-adc', authors: 'F. Shirani, H. R. Aghasi', title: 'Quantifying the Capacity Gains in Coarsely Quantized SISO Systems with Nonlinear Analog Operators', venue: 'IEEE Globecom', year: 2022, type: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/10008530' },
+  { id: 'globecom22-adc', authors: 'F. Shirani, H. R. Aghasi', title: 'Quantifying the Capacity Gains in Coarsely Quantized SISO Systems with Nonlinear Analog Operators', venue: 'IEEE Globecom Workshops', year: 2022, type: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/10008530' },
   // #15
   { id: 'isit22-mimo', authors: 'F. Shirani, H. R. Aghasi', title: 'MIMO Systems with One-Bit ADCs: Capacity Gains Using Nonlinear Analog Operations', venue: 'IEEE ISIT', year: 2022, type: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/9834405' },
   // #16
@@ -102,7 +102,7 @@ export const publications: Publication[] = [
   // #19
   { id: 'nanocom17-thz', authors: 'H. R. Aghasi, E. Afshari', title: 'Power-Efficient Terahertz Communication Circuits', venue: 'ACM NANOCOM', year: 2017, type: 'conference', link: 'https://dl.acm.org/citation.cfm?id=3122844' },
   // #20
-  { id: 'esscirc16-doubler', authors: 'H. R. Aghasi, E. Afshari', title: 'Design of Broadband mm-Wave and THz Frequency Doublers', venue: 'ESSCIRC', year: 2016, type: 'conference', link: 'http://ieeexplore.ieee.org/abstract/document/7598318' },
+  { id: 'esscirc16-doubler', authors: 'H. R. Aghasi, E. Afshari', title: 'Design of Broadband mm-Wave and THz Frequency Doublers', venue: 'ESSCIRC', year: 2016, type: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/7598318' },
   // #21
   { id: 'isscc15-tx', authors: 'R. Han, C. Jiang, A. Mostajeran, M. Emadi, H. R. Aghasi, H. Sherry, A. Cathelin, E. Afshari', title: 'A 320 GHz Phase-Locked Transmitter with 3.3 mW Radiated Power and 22.5 dBm EIRP for Heterodyne THz Imaging Systems', venue: 'IEEE ISSCC', year: 2015, type: 'conference', link: 'https://doi.org/10.1109/ISSCC.2015.7063118' },
   // #22

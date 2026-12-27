@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PaperPageProps): Promise<Meta
 export default async function PaperPage({ params }: PaperPageProps) {
   const paper = findPaper((await params).slug);
   if (!paper) notFound();
-  const { publication, plain, keywords, authors, abstract, doi } = paper;
+  const { publication, plain, keywords, authors, abstract, doi, erratum } = paper;
   const topics = paper.topics.map(findTopic).filter((t) => t !== undefined);
   const shared = (p: Paper) => p.topics.filter((t) => paper.topics.includes(t)).length;
   const related = papers.filter((p) => p !== paper && shared(p) > 0).sort((a, b) => shared(b) - shared(a)).slice(0, 4);
@@ -85,6 +85,12 @@ export default async function PaperPage({ params }: PaperPageProps) {
               As published{publication.link?.includes('ieee') || doi.startsWith('10.1109') ? ', © IEEE' : ''}. DOI{' '}
               <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className="underline decoration-current/40 underline-offset-4 hover:decoration-current">{doi}</a>
             </p>
+            {erratum && (
+              <p className="mt-3 border-l-2 border-uci-gold pl-4 leading-relaxed text-gray-700">
+                {erratum.text}{' '}
+                <a href={`https://doi.org/${erratum.doi}`} target="_blank" rel="noopener noreferrer" className="underline decoration-current/40 underline-offset-4 hover:decoration-current">Errata, {erratum.doi}</a>
+              </p>
+            )}
           </section>
         )}
 

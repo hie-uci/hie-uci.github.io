@@ -1,6 +1,8 @@
 import { articleJsonLd, serializeJsonLd, SITE_URL } from '@/lib/metadata';
 import { paperPath, papers } from '@/data/papers';
 import { publications } from '@/data/publications';
+import { findTopic } from '@/data/topics';
+import { searchable } from '@/lib/searchText';
 import PublicationList, { type PaperIndex } from './PublicationList';
 
 const publicationJsonLd = {
@@ -20,7 +22,7 @@ const publicationJsonLd = {
     })),
 };
 
-const index: PaperIndex = Object.fromEntries(papers.map((p) => [p.id, { path: paperPath(p.slug), words: `${p.keywords.join(', ')}, ${p.plain}`.toLowerCase() }]));
+const index: PaperIndex = Object.fromEntries(papers.map((p) => [p.id, { path: paperPath(p.slug), words: searchable(`${p.keywords.join(', ')}, ${p.plain}, ${p.authors.join(', ')}, ${p.topics.map((t) => findTopic(t)?.name ?? '').join(', ')}`) }]));
 
 export default function PublicationsPage() {
   return (

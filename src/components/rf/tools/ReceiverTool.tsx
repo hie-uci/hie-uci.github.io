@@ -7,10 +7,10 @@ import { Invalid, Note, NumberField, Results, Row, Workbench } from '../ui';
 
 const SCHEMA = {
   bw: numberText('20', { above: 0 }), // MHz
-  nf: numberText('3.5'), // dB
+  nf: numberText('3.5', { min: 0 }), // dB
   iip3: numberText('-5.0'), // dBm
   snr: numberText('10.0'), // dB
-  loss: numberText('2.0'), // dB
+  loss: numberText('2.0', { min: 0 }), // dB
 };
 
 export default function ReceiverTool() {
@@ -18,7 +18,7 @@ export default function ReceiverTool() {
 
   const calcReceiver = () => {
     const [bandwidthMHz, noiseFigureDb, iip3Dbm, requiredSnrDb, implementationLossDb] = [v.bw, v.nf, v.iip3, v.snr, v.loss].map(parseFloat);
-    if (![bandwidthMHz, noiseFigureDb, iip3Dbm, requiredSnrDb, implementationLossDb].every(Number.isFinite) || bandwidthMHz <= 0) return null;
+    if (![bandwidthMHz, noiseFigureDb, iip3Dbm, requiredSnrDb, implementationLossDb].every(Number.isFinite) || bandwidthMHz <= 0 || noiseFigureDb < 0 || implementationLossDb < 0) return null; // no receiver is quieter than kT0B
     const r = receiverBudget({ bandwidthHz: bandwidthMHz * 1e6, noiseFigureDb, iip3Dbm, requiredSnrDb, implementationLossDb });
     return { noiseFloor: r.noiseFloorDbm, sfdr: r.sfdrDb, sensitivity: r.sensitivityDbm };
   };

@@ -18,6 +18,7 @@ export const newsCategoryLabels: Record<NewsCategory, string> = {
 };
 
 export const labNews: NewsItem[] = [
+  { date: 'Aug 2026', month: 8, year: 2026, title: 'Paper on AI-assisted layout of RF and mm-wave chips published in IEEE JSTEAP', category: 'publication', link: 'https://ieeexplore.ieee.org/document/11647306' },
   {
     date: 'Jun 2026',
     month: 6,
@@ -26,12 +27,17 @@ export const labNews: NewsItem[] = [
     category: 'publication',
     link: 'https://pubs.aip.org/aip/apl/article/128/25/253504/3396329',
   },
+  { date: 'Jun 2026', month: 6, year: 2026, title: 'IEEE RFIC 2026 paper: a radar chip that pairs 76 GHz PMCW with 2–3 GHz Doppler sensing for 50 µm range accuracy', category: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/11602168' },
+  { date: 'May 2026', month: 5, year: 2026, title: 'IEEE ISCAS 2026 paper: from RF circuit netlist to chip layout with a neural inductor model', category: 'conference', link: 'https://ieeexplore.ieee.org/abstract/document/11562320' },
+  { date: 'Apr 2026', month: 4, year: 2026, title: "Xuyang's IEEE TMTT paper on a 25/75 GHz radar with 5.1° angular resolution published", category: 'publication', link: 'https://ieeexplore.ieee.org/document/11483145' },
+  { date: 'Feb 2026', month: 2, year: 2026, title: "Hedayat's IEEE JSSC paper on a 19 dBm, 110–142 GHz CMOS power amplifier published", category: 'publication', link: 'https://ieeexplore.ieee.org/abstract/document/11389191' },
+  { date: 'Jan 2026', month: 1, year: 2026, title: "Hedayat's 110–142 GHz power amplifier paper at IEEE Radio and Wireless Week 2026", category: 'conference', link: 'https://doi.org/10.1109/PAWR69496.2026.11408619' },
   { date: 'Dec 2025', month: 12, year: 2025, title: 'Sub-THz communication paper published in Communications Engineering, a Nature Portfolio journal', category: 'publication', link: 'https://www.nature.com/articles/s44172-025-00545-9' },
   { date: 'Oct 2025', month: 10, year: 2025, title: "Hedayat's IEEE RWW paper among finalists for best student paper award", category: 'award' },
+  { date: 'Sep 2025', month: 9, year: 2025, title: 'FALCON accepted to NeurIPS 2025', category: 'milestone' },
   { date: 'Sep 2025', month: 9, year: 2025, title: 'Xuyang successfully defends his Ph.D. dissertation', category: 'defense' },
   { date: 'Sep 2025', month: 9, year: 2025, title: 'IEEE Radar Conference paper top 5 nominated for best student paper award (Allen and Xuyang)', category: 'award' },
   { date: 'Jul 2025', month: 7, year: 2025, title: 'Mahdi presented two articles at IEEE APS 2025', category: 'conference' },
-  { date: 'Apr 2025', month: 4, year: 2025, title: 'FALCON accepted to NeurIPS 2025', category: 'milestone' },
   { date: 'Feb 2025', month: 2, year: 2025, title: "Xuyang's JSSC paper on phase-locked radar transceiver published", category: 'publication' },
   { date: 'Dec 2024', month: 12, year: 2024, title: "Behnam's TCAS-I paper on low-noise mm-wave VCOs published", category: 'publication' },
   { date: 'Oct 2024', month: 10, year: 2024, title: "Xuyang's TCAS-II paper on ultra-low-power Class-D VCOs published", category: 'publication' },

@@ -7,6 +7,7 @@ import SectionHeader from '@/components/SectionHeader';
 import PageHero from '@/components/PageHero';
 import FigureGallery, { type Figure } from '@/components/FigureGallery';
 import WaveformDivider from '@/components/WaveformDivider';
+import { thrustPapers } from '@/data/thrustPapers';
 
 /* ──────────────────────────── project data ──────────────────────────── */
 
@@ -18,7 +19,6 @@ interface Project {
   tagline: string;
   description: string[];
   applications: string[];
-  publications: string[];
   figures: Figure[];
 }
 
@@ -41,7 +41,6 @@ const projects: Project[] = [
       'Infrastructure deformation',
       '3D defect detection',
     ],
-    publications: ['RFIC 2026', 'TMTT 2026', 'JSSC 2025', 'TCAS-I 2024', 'ESSCIRC 2023', 'RFIC 2022', 'IEEE Comm. Mag. 2020'],
     figures: [
       { src: '/images/research/visuals/research-radar-target-interaction-v3.webp', width: 1672, height: 941, caption: 'Concept: a radar chip illuminates a corner reflector and a moving target, and the echoes return to its receive channels.' },
       { src: '/images/research/radar-5.png', width: 917, height: 465, caption: 'Where chip-scale radars fit: traffic, indoor monitoring and human-robot interaction.' },
@@ -59,8 +58,8 @@ const projects: Project[] = [
     short: 'Sub-THz and THz power generation',
     tagline: 'Signal generation beyond transistor frequency limits',
     description: [
-      'There are growing applications in the mm-wave and sub-mm-wave frequency ranges due to smaller wavelengths compared to radio frequencies, plethora of water-absorption bands, and larger available bandwidth of data transmission. Integrated solutions have become the desired platforms to realize systems at these frequencies thanks to their high yield and low cost. Signal generation beyond the fmax of transistors, relies on the generation of high power harmonic signals. Due to the limited efficiency of harmonic signals, high power generation remains a challenge.',
-      'By finding the major nonlinear mechanisms of power generation in transistors, we propose a large-signal model and a design methodology based on the Volterra-Weiner theory to optimize the desired nonlinear behavior of a transistor or of any nonlinear element. The combination of arbitrary passive networks and the nonlinear element are formulated to find the optimum circuit configuration to achieve desired performance. The proposed systematic model extraction, which is not limited to any particular transistor type, can be exploited to capture the nonlinear behavior of MOSFET, BJT, HBT, HEMT, MESFET, HFET, or other transistor types.',
+      'There are growing applications in the mm-wave and sub-mm-wave frequency ranges due to smaller wavelengths compared to radio frequencies, plethora of water-absorption bands, and larger available bandwidth of data transmission. Integrated solutions have become the desired platforms to realize systems at these frequencies thanks to their high yield and low cost. Signal generation beyond the fmax of transistors relies on the generation of high power harmonic signals. Due to the limited efficiency of harmonic signals, high power generation remains a challenge.',
+      'By finding the major nonlinear mechanisms of power generation in transistors, we propose a large-signal model and a design methodology based on the Volterra-Wiener theory to optimize the desired nonlinear behavior of a transistor or of any nonlinear element. The combination of arbitrary passive networks and the nonlinear element are formulated to find the optimum circuit configuration to achieve desired performance. The proposed systematic model extraction, which is not limited to any particular transistor type, can be exploited to capture the nonlinear behavior of MOSFET, BJT, HBT, HEMT, MESFET, HFET, or other transistor types.',
     ],
     applications: [
       'THz imaging systems',
@@ -68,7 +67,6 @@ const projects: Project[] = [
       'High-frequency communications',
       'Security screening',
     ],
-    publications: ['JSSC 2026', 'RWW 2026', 'APR 2020', 'TAP 2022', 'APS 2021', 'JSSC 2017', 'ESSCIRC 2016', 'ISSCC 2015'],
     figures: [
       { src: '/images/research/thz-1.jpg', width: 1128, height: 903, caption: 'Output power against frequency for common sources, and the THz gap between electronics and lasers.' },
       { src: '/images/research/thz-2.jpg', width: 1151, height: 985, caption: 'Our THz sources beside published silicon and III-V designs; harmonics carry power beyond the transistor’s fmax.' },
@@ -84,7 +82,7 @@ const projects: Project[] = [
     short: 'Wideband signal generation',
     tagline: 'Novel oscillator structures for mm-wave and THz applications',
     description: [
-      'One of the challenges of signal generation at high frequency is the degradation of oscillatory waveform in terms of purity and tuning capability. The loss associated with passive components increase by going to mm-wave and terahertz frequencies which directly impacts the phase-noise of the oscillators. On the other hand, the tuning components such as varactors need to exhibit both a high quality factor and a large variation of the capacitance which is not feasible as they become comparable with the device parasitic capacitors.',
+      'One of the challenges of signal generation at high frequency is the degradation of oscillatory waveform in terms of purity and tuning capability. The loss associated with passive components increases by going to mm-wave and terahertz frequencies which directly impacts the phase-noise of the oscillators. On the other hand, the tuning components such as varactors need to exhibit both a high quality factor and a large variation of the capacitance which is not feasible as they become comparable with the device parasitic capacitors.',
       'By implementing novel oscillator structures which resolve the phase-noise and tuning-range limitation of mm-wave and terahertz oscillators, emerging applications such as high frequency communication circuits, sensing, and imaging are enabled.',
     ],
     applications: [
@@ -92,7 +90,6 @@ const projects: Project[] = [
       'Sensing',
       'Imaging',
     ],
-    publications: ['JSSC 2025', 'TCAS-II 2024', 'TCAS-I 2024', 'SSCL 2018', 'RFIC 2022', 'MWTL 2025'],
     figures: [
       { src: '/images/research/siggen-1.png', width: 695, height: 728, caption: 'Phase noise of the 76–82 GHz VCO, with its 1/f³ and 1/f² regions marked.' },
       { src: '/images/research/siggen-2.png', width: 515, height: 512, caption: '76–82 GHz VCO, 500 µm × 500 µm with pads.' },
@@ -124,7 +121,6 @@ const projects: Project[] = [
       'Attention-guided beam control',
       'Design-space exploration',
     ],
-    publications: ['NeurIPS 2025', 'RadarConf 2025', 'NeurIPS Workshop 2024', 'ICML 2023'],
     figures: [
       { src: '/images/research/ai-beam-control-poster.jpg', width: 960, height: 540, videoSrc: '/images/research/ai-beam-control.mp4', caption: 'Concept animation: a legged robot steers the beam of the array on its front.' },
       { src: '/images/research/ai-combined-figs.jpg', width: 1920, height: 1532, caption: 'Layout-aware design flow: from a specification to a topology, its sizes and its layout.' },
@@ -137,7 +133,7 @@ const projects: Project[] = [
     short: 'Emerging devices',
     tagline: 'All-spin-logic and Janus 2D material devices',
     description: [
-      'Our research targets viable alternatives to CMOS for next-generation computing and ultra-low-power operation by advancing two complementary device frontiers: (i) all-spin-logic \u201csmart detector cells\u201d that tightly merge memory and computation to enable non-Boolean pattern recognition with instant-on behavior and microwatt-class power, and (ii) steep-slope tunneling FETs built on Janus 2D materials (PtSSe) that demonstrate sub-60 mV/dec switching, Ion/Ioff >10\u2078, and THz-scale operating speed\u2014together pointing to energy-aware, compact architectures that leverage spin transport, quantum tunneling, and atomically engineered channels to move beyond CMOS.',
+      'Our research targets viable alternatives to CMOS for next-generation computing and ultra-low-power operation by advancing two complementary device frontiers: (i) all-spin-logic \u201csmart detector cells\u201d that tightly merge memory and computation to enable non-Boolean pattern recognition with instant-on behavior and microwatt-class power, and (ii) steep-slope tunneling FETs built on Janus 2D materials (PtSSe) that, in first-principles simulations, reach sub-60 mV/dec switching, Ion/Ioff >10\u2078, and THz-scale operating speed\u2014together pointing to energy-aware, compact architectures that leverage spin transport, quantum tunneling, and atomically engineered channels to move beyond CMOS.',
     ],
     applications: [
       'All-spin-logic smart detectors',
@@ -145,7 +141,6 @@ const projects: Project[] = [
       'Sub-60 mV/dec switching',
       'Non-Boolean pattern recognition',
     ],
-    publications: ['TNANO 2016', 'TNANO 2025'],
     figures: [
       { src: '/images/research/device-1.jpg', width: 1067, height: 895, caption: 'All-spin logic: magnets switched through a metallic interconnect, and a detector that compares an input image with a trained one.' },
       { src: '/images/research/device-2.jpg', width: 1040, height: 857, caption: 'From neurons to spin-based majority gates, the idea behind the smart detector cell.' },
@@ -191,10 +186,10 @@ function ProjectCard({ project }: { project: Project }) {
         <div>
           <h4 className="text-sm font-semibold text-eng-blue mb-2">Related publications</h4>
           <p className="text-sm leading-relaxed">
-            {project.publications.map((pub, i) => (
-              <span key={pub}>
+            {(thrustPapers[project.id] ?? []).map(({ label, slug }, i) => (
+              <span key={slug}>
                 {i > 0 && <span className="text-gray-400">, </span>}
-                <Link href="/publications" className="text-uci-blue hover:underline underline-offset-4">{pub}</Link>
+                <Link href={`/publications/${slug}/`} className="text-uci-blue hover:underline underline-offset-4">{label}</Link>
               </span>
             ))}
           </p>

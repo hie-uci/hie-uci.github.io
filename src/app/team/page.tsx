@@ -153,7 +153,7 @@ function ScholarLink({ href, name }: { href: string; name: string }) {
       rel="noopener noreferrer"
       aria-label={`${name} on Google Scholar`}
       onClick={(e) => e.stopPropagation()}
-      className="inline-flex items-center gap-1 text-[11px] font-medium text-uci-blue/80 hover:text-uci-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uci-gold transition-colors"
+      className="inline-flex items-center gap-1 text-xs font-medium text-uci-blue underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uci-gold transition-colors"
     >
       <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       Google Scholar

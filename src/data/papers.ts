@@ -9,6 +9,8 @@ interface PaperNote {
   /** The short terms people type into a search engine. */
   keywords: string[];
   topics: TopicSlug[];
+  /** A correction the authors published later; shown under the abstract, which stays as printed. */
+  erratum?: { doi: string; text: string };
 }
 
 /** One page per paper, by the paper's id in publications.ts. */
@@ -33,9 +35,10 @@ const NOTES: Record<string, PaperNote> = {
   },
   'jssc26-pa': {
     slug: 'd-band-power-amplifier-110-142-ghz',
-    plain: 'A CMOS power amplifier for the D band that delivers 19 dBm between 110 and 142 GHz. An extra transistor in each stage puts wasted current to use, and a slotline combiner adds four outputs.',
+    plain: 'A CMOS power amplifier for the D band, 110 to 142 GHz, that delivers up to 19 dBm. An extra transistor in each stage puts wasted current to use, and a slotline combiner adds four outputs.',
     keywords: ['D-band power amplifier', 'mm-wave power amplifier', 'CMOS power amplifier', '140 GHz', 'power combiner', 'cascode'],
     topics: ['power-amplifier', '6g'],
+    erratum: { doi: '10.1109/JSSC.2026.3686325', text: 'The authors’ errata revise the small-signal gain to 14.9 dB and the 3 dB bandwidth to 26.5 GHz (116.3–142.8 GHz).' },
   },
   'arxiv25-supervised': {
     slug: 'machine-learning-analog-rf-circuit-design',
@@ -261,7 +264,7 @@ const NOTES: Record<string, PaperNote> = {
   },
   'esscirc16-doubler': {
     slug: 'terahertz-frequency-doubler',
-    plain: 'Chips that double a frequency to reach the terahertz band. One of them covers 430 to 510 GHz, another 220 to 275 GHz.',
+    plain: 'Chips that double a frequency to reach the terahertz band. One of them is designed for 430 to 510 GHz, another works around 220 to 275 GHz.',
     keywords: ['frequency doubler', 'terahertz source', 'frequency multiplier', '480 GHz', 'SiGe', 'CMOS'],
     topics: ['frequency-multiplier', 'terahertz'],
   },
@@ -309,6 +312,7 @@ export const papersOn = (topic: TopicSlug) => papers.filter((p) => p.topics.incl
 export function bibtex({ id, authors, doi, publication: { title, venue, year, type } }: Paper): string {
   const kind = type === 'journal' ? 'article' : type === 'conference' ? 'inproceedings' : 'misc';
   const where = type === 'journal' ? 'journal' : type === 'conference' ? 'booktitle' : 'howpublished';
-  const fields = [`title = {{${title}}}`, `author = {${authors.join(' and ')}}`, `${where} = {${venue}}`, `year = {${year}}`, `doi = {${doi}}`];
+  const plainTitle = title.replace(/[\u03bc\u00b5]/g, '{\\textmu}');   // pdfLaTeX has no Greek letters in text
+  const fields = [`title = {{${plainTitle}}}`, `author = {${authors.join(' and ')}}`, `${where} = {${venue}}`, `year = {${year}}`, `doi = {${doi}}`];
   return `@${kind}{${id},\n  ${fields.join(',\n  ')}\n}`;
 }

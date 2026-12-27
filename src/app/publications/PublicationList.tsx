@@ -6,6 +6,7 @@ import { TOPICS, topicPath } from '@/data/topics';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import { publications, type Publication, type PubType } from '@/data/publications';
+import { matches, searchable } from '@/lib/searchText';
 
 
 const publicationCounts: Record<PubType, number> = { journal: 0, conference: 0, preprint: 0, patent: 0, talk: 0 };
@@ -97,13 +98,8 @@ export default function PublicationList({ index }: { index: PaperIndex }) {
     let list = publications;
     if (filter !== 'all') list = list.filter((p) => p.type === filter);
     if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.authors.toLowerCase().includes(q) ||
-          p.venue.toLowerCase().includes(q) ||
-          (p.id !== undefined && index[p.id]?.words.includes(q)),
+      list = list.filter((p) =>
+        matches(search, `${searchable(`${p.title} ${p.authors} ${p.venue} ${p.year} ${p.highlight ?? ''}`)} ${p.id === undefined ? '' : (index[p.id]?.words ?? '')}`),
       );
     }
     return list;
