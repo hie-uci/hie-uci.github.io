@@ -1,6 +1,3 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 
 interface PageWrapperProps {
@@ -10,33 +7,30 @@ interface PageWrapperProps {
 
 const chipBackdrops = [
   {
-    src: '/images/chips/individual/sheet1-01-pmcw-radar.png',
+    src: '/images/chips/die/doppler-pmcw-radar.png',
     className: 'left-[3%] top-[10%] w-44 -rotate-6 opacity-[0.12] dark:opacity-[0.16]',
   },
   {
-    src: '/images/chips/individual/sheet1-06-174-232-ghz-sige-vco.png',
+    src: '/images/chips/die/174-232-ghz-vco.png',
     className: 'right-[5%] top-[14%] w-40 rotate-12 opacity-[0.10] dark:opacity-[0.14]',
   },
   {
-    src: '/images/chips/individual/sheet2-0.32-thz-sige-transmitter.png',
+    src: '/images/chips/die/320-ghz-transmitter.png',
     className: 'left-[9%] top-[56%] w-48 rotate-6 opacity-[0.10] dark:opacity-[0.13]',
   },
   {
-    src: '/images/chips/individual/sheet2-0.92-thz-sige-quadrupler.png',
+    src: '/images/chips/die/920-ghz-quadrupler.png',
     className: 'right-[9%] top-[58%] w-44 -rotate-10 opacity-[0.09] dark:opacity-[0.12]',
   },
   {
-    src: '/images/chips/individual/sheet3-02-90-ghz-efficient-oscillator.png',
+    src: '/images/chips/die/88-ghz-oscillator.png',
     className: 'left-[42%] top-[34%] w-36 rotate-3 opacity-[0.08] dark:opacity-[0.11]',
   },
 ];
 
 export default function PageWrapper({ children, className = '' }: PageWrapperProps) {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
+    <main
       className={`subpage-shell relative isolate min-h-screen overflow-hidden bg-slate-warm pt-20 text-foreground lg:pt-28 dark:bg-[#090e17] ${className}`}
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -53,7 +47,6 @@ export default function PageWrapper({ children, className = '' }: PageWrapperPro
                 height={180}
                 className="h-auto w-full rounded-sm saturate-[0.9] dark:saturate-100"
                 loading="lazy"
-                unoptimized
               />
             </div>
           ))}
@@ -62,6 +55,6 @@ export default function PageWrapper({ children, className = '' }: PageWrapperPro
       <div className="relative z-10">
         {children}
       </div>
-    </motion.main>
+    </main>
   );
 }

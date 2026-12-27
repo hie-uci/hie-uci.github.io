@@ -108,8 +108,8 @@ export default function Navbar() {
               <Image
                 src="/images/logo/hie-logo.png"
                 alt="HIE Lab logo"
-                width={1112}
-                height={1020}
+                width={52}
+                height={48}
                 className="h-10 w-auto object-contain transition-all duration-500 group-hover:opacity-90 lg:h-12 dark:saturate-150 dark:brightness-110"
                 priority
               />

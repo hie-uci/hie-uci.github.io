@@ -2,6 +2,7 @@
 
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
+import YouTubePlayer from '@/components/YouTubePlayer';
 import { MonitorPlay } from 'lucide-react';
 
 interface Entry {
@@ -124,7 +125,7 @@ function Module({ tutorial: m, videoLeft }: { tutorial: TutorialModule; videoLef
         </div>
         <div className={`${videoLeft ? 'lg:order-1' : ''} ${m.video.portrait ? 'mx-auto w-full max-w-[300px]' : 'w-full'}`}>
           <div className={`relative overflow-hidden rounded-xl border border-slate-200 bg-black dark:border-slate-800 ${m.video.portrait ? 'aspect-[9/16]' : 'aspect-video'}`}>
-            <iframe className="absolute inset-0 w-full h-full" src={`https://www.youtube.com/embed/${m.video.id}`} title={m.title} allowFullScreen></iframe>
+            <YouTubePlayer id={m.video.id} title={m.title} />
           </div>
         </div>
       </div>

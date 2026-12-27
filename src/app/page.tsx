@@ -8,9 +8,11 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import WaveformDivider from '@/components/WaveformDivider';
 import SectionHeader from "@/components/SectionHeader";
 import ChipMarquee from '@/components/ChipMarquee';
+import FilmBand from '@/components/FilmBand';
 import ResearchVisual from '@/components/ResearchVisual';
 import { labNews } from '@/data/news';
 import NewsPanel from '@/components/NewsPanel';
+import { getPublication } from '@/data/publications';
 import { HERO_DIE_DIR, HERO_DIES } from '@/components/home/heroDies';
 import RadarLiveLayer from '@/components/home/RadarLiveLayer';
 import { Flanked } from '@/components/home/vignettes/frame';
@@ -106,6 +108,12 @@ const researchAreas: ResearchArea[] = [
 ];
 
 const latestNewsItems = labNews.slice(0, 7);
+
+const selectedPapers = [
+  { paper: getPublication('tmtt26-mimo'), image: '/images/chips/die/dual-band-mimo-radar.png', width: 2130, height: 1570, alt: 'Die photograph of the 25/75 GHz radar transceiver' },
+  { paper: getPublication('jssc25-pa'), image: '/images/chips/die/110-143-ghz-power-amplifier.png', width: 620, height: 507, alt: 'Die photograph of the 110–142 GHz power amplifier' },
+  { paper: getPublication('neurips25-falcon'), image: '/images/research/visuals/research-ai-falcon.webp', width: 1440, height: 810, alt: 'Illustration: a graph neural network beside a circuit layout' },
+];
 
 const venues = ['JSSC', 'ISSCC', 'NeurIPS', 'Nature Comm.', 'RFIC', 'ESSCIRC', 'TCAS'];
 
@@ -203,6 +211,7 @@ export default function HomePage() {
               alt=""
               width={die.width}
               height={die.width}
+              loading="eager"
               className="absolute"
               style={{ top: pct(die.top), bottom: pct(die.bottom), left: pct(die.left), right: pct(die.right), height: 'auto', opacity: die.opacity, filter: `blur(${die.blurPx}px)`, transform: `rotate(${die.rotateDeg}deg)` }}
             />
@@ -219,11 +228,9 @@ export default function HomePage() {
           className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-20 pointer-events-none"
         >
           {/* HIE Prominent Logo */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="flex justify-center mb-6 pointer-events-auto"
+          <div
+            className="rise-in flex justify-center mb-6 pointer-events-auto"
+            style={{ animationDelay: '0.06s' }}
           >
             <Image
               src="/images/logo/hie-logo.png"
@@ -233,49 +240,41 @@ export default function HomePage() {
               className="object-contain"
               priority
             />
-          </motion.div>
+          </div>
 
           {/* Affiliation, as a line of text rather than a pill */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-6 text-sm font-medium text-slate-700 dark:text-slate-300 pointer-events-auto"
+          <p
+            className="rise-in mb-6 text-sm font-medium text-slate-700 dark:text-slate-300 pointer-events-auto"
+            style={{ animationDelay: '0.12s' }}
           >
             <a href="https://engineering.uci.edu/dept/eecs" target="_blank" rel="noopener noreferrer" className="hover:text-uci-blue dark:hover:text-sky-300 transition-colors">Department of EECS</a>
             {', '}
             <a href="https://engineering.uci.edu" target="_blank" rel="noopener noreferrer" className="hover:text-uci-blue dark:hover:text-sky-300 transition-colors">UC Irvine Samueli School of Engineering</a>
-          </motion.p>
+          </p>
 
           {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-semibold leading-[1.08] mb-6 text-eng-blue dark:text-white"
+          <h1
+            className="rise-in text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-semibold leading-[1.08] mb-6 text-eng-blue dark:text-white"
+            style={{ animationDelay: '0.24s' }}
           >
             High-speed Integrated
             <br />
             Electronics Laboratory
-          </motion.h1>
+          </h1>
 
           {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-            className="text-lg sm:text-xl text-slate-900 dark:text-slate-200 max-w-2xl mx-auto mb-10 leading-relaxed"
+          <p
+            className="rise-in text-lg sm:text-xl text-slate-900 dark:text-slate-200 max-w-2xl mx-auto mb-10 leading-relaxed"
+            style={{ animationDelay: '0.36s' }}
           >
             Pioneering mm-wave and terahertz electronic circuits and systems
             for next-generation sensing, imaging, and communications.
-          </motion.p>
+          </p>
 
           {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
-            className="flex flex-wrap items-center justify-center gap-4 pointer-events-auto"
+          <div
+            className="rise-in flex flex-wrap items-center justify-center gap-4 pointer-events-auto"
+            style={{ animationDelay: '0.48s' }}
           >
             <Link href="/research" className="btn btn-lg btn-primary">
               Explore Research
@@ -283,7 +282,7 @@ export default function HomePage() {
             <Link href="/available-positions" className="btn btn-lg btn-outline backdrop-blur-md">
               Join Our Team
             </Link>
-          </motion.div>
+          </div>
         </motion.div>
 
       </section>
@@ -296,113 +295,32 @@ export default function HomePage() {
             subtitle="We design, implement, and test mm-wave and terahertz electronic circuits and systems, pushing the boundaries of what silicon can achieve."
           />
 
-          <div className="mt-16 grid lg:grid-cols-5 gap-10 items-start">
-            {/* PI Spotlight */}
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7 }}
-              className="lg:col-span-2"
-            >
-              <div className="relative p-6 rounded-2xl bg-gradient-to-br from-eng-blue to-navy dark:from-slate-800 dark:to-slate-900 text-white overflow-hidden border border-white/10">
-                <div className="relative z-10">
-                  <div className="flex items-center gap-4 mb-5">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg flex-shrink-0">
-                      <Image
-                        src="/images/members/pi-aghasi.jpeg"
-                        alt="Prof. Hamidreza Aghasi"
-                        width={64}
-                        height={64}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold">Prof. Hamidreza Aghasi</h3>
-                      <p className="text-sm text-white/70">Associate Professor, EECS</p>
-                    </div>
-                  </div>
-                  <div className="space-y-3 text-sm text-white/80 leading-relaxed">
-                    <p className="leading-relaxed">Building next-generation mm-wave and terahertz circuits that push silicon beyond its limits.</p>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {['Cornell PhD', 'NSF CAREER Award', 'IEEE Senior Member', '40+ Publications'].map((tag) => (
-                        <span key={tag} className="px-2.5 py-1 rounded-md text-xs border border-white/20 font-medium">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Research themes */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-80px' }}
-              variants={stagger}
-              className="lg:col-span-3 grid sm:grid-cols-2 rounded-2xl glass-ios"
-            >
-              {[
-                {
-                  icon: (
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M2 12h4l3-9 4 18 3-9h4" />
-                    </svg>
-                  ),
-                  label: 'mm-Wave & THz Circuits',
-                  desc: 'Signal generation beyond transistor limits',
-                },
-                {
-                  icon: (
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M12 5V3M12 21v-2M5 12H3M21 12h-2" />
-                      <path d="M7.05 7.05 5.64 5.64M18.36 18.36l-1.41-1.41M7.05 16.95l-1.41 1.41M18.36 5.64l-1.41 1.41" />
-                    </svg>
-                  ),
-                  label: 'Radar & Sensing',
-                  desc: 'Vital signs, imaging, chemical detection',
-                },
-                {
-                  icon: (
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.5V11h3a3 3 0 0 1 3 3v1.5a2.5 2.5 0 0 1-5 0V14H9v1.5a2.5 2.5 0 0 1-5 0V14a3 3 0 0 1 3-3h3V9.5A4 4 0 0 1 12 2z" />
-                      <circle cx="12" cy="19.5" r="2.5" />
-                      <path d="M12 17v-3" />
-                    </svg>
-                  ),
-                  label: 'AI + Circuit Design',
-                  desc: 'ML-driven layout-aware synthesis',
-                },
-                {
-                  icon: (
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="4" y="4" width="16" height="16" rx="2" />
-                      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  ),
-                  label: 'Emerging Devices',
-                  desc: 'Spin-logic, 2D materials, tunneling FETs',
-                },
-              ].map((theme, i) => (
-                <motion.div
-                  key={theme.label}
-                  variants={fadeUp}
-                  custom={i}
-                  className={`p-6 border-panel-line ${i > 0 ? 'border-t' : ''} ${i === 1 ? 'sm:border-t-0' : ''} ${i % 2 === 1 ? 'sm:border-l' : ''}`}
-                >
-                  <div className="text-uci-blue dark:text-blue-400 mb-3">
-                    {theme.icon}
-                  </div>
-                  <h3 className="font-semibold text-eng-blue dark:text-gray-100 mb-1">{theme.label}</h3>
-                  <p className="text-sm text-slate-900 dark:text-slate-200">{theme.desc}</p>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6 }}
+            className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-2xl border border-white/10 bg-gradient-to-br from-eng-blue to-navy p-6 text-center text-white sm:flex-row sm:gap-8 sm:p-8 sm:text-left dark:from-slate-800 dark:to-slate-900"
+          >
+            <Image
+              src="/images/members/pi-aghasi.jpeg"
+              alt="Prof. Hamidreza Aghasi"
+              width={144}
+              height={144}
+              className="h-36 w-36 shrink-0 rounded-2xl object-cover object-[center_15%]"
+            />
+            <div>
+              <h3 className="text-2xl font-semibold">Prof. Hamidreza Aghasi</h3>
+              <p className="mt-1 text-white/75">Associate Professor, EECS</p>
+              <p className="mt-4 leading-relaxed text-white/90">
+                Building next-generation mm-wave and terahertz circuits that push silicon beyond its limits.
+              </p>
+              <p className="mt-3 text-sm text-white/75">Cornell PhD, NSF CAREER Award, IEEE Senior Member, 40+ publications</p>
+              <Link href="/team" className="mt-4 inline-block text-sm font-semibold text-uci-gold underline decoration-uci-gold/40 underline-offset-[5px] hover:decoration-current">
+                Meet the team
+              </Link>
+            </div>
+          </motion.div>
         </div>
       </section>
 
@@ -420,6 +338,7 @@ export default function HomePage() {
               subtitle="A selection of integrated circuits designed and fabricated by the HIE Lab, from mm-wave radars to THz transmitters."
             />
           </Flanked>
+          <FilmBand id="module" className="mt-10 mb-14" />
           <div className="mt-10 glass-ios rounded-2xl p-2 sm:p-3">
             <ChipMarquee />
           </div>
@@ -471,6 +390,7 @@ export default function HomePage() {
                   src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
                   alt=""
                   fill
+                  unoptimized
                   sizes={video.portrait ? '(min-width: 1024px) 28vw, 50vw' : '(min-width: 1024px) 42vw, 100vw'}
                   className="object-cover transition-[filter] duration-300 group-hover:brightness-110"
                 />
@@ -618,6 +538,30 @@ export default function HomePage() {
             />
           </Flanked>
 
+          {/* Three papers with their silicon: pictures share one height, widths follow their shapes. */}
+          <motion.ul
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6 }}
+            className="mt-12 flex flex-col gap-10 text-left md:flex-row md:gap-6"
+          >
+            {selectedPapers.map(({ paper, image, width, height, alt }) => (
+              <li key={paper.id} style={{ flex: `${width / height} 1 0%` }} className="min-w-0">
+                <a href={paper.link} target="_blank" rel="noopener noreferrer" className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-uci-blue-light">
+                  <div className="overflow-hidden rounded-xl border border-panel-line">
+                    <Image src={image} alt={alt} width={width} height={height} sizes="(min-width: 768px) 480px, 100vw" className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  </div>
+                  <p className="mt-4 text-sm font-semibold text-uci-blue dark:text-sky-300">{paper.venue}, {paper.year}</p>
+                  <h3 className="mt-1 font-sans text-base font-semibold leading-snug text-eng-blue underline-offset-4 group-hover:underline dark:text-gray-100">
+                    {paper.title}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </h3>
+                </a>
+              </li>
+            ))}
+          </motion.ul>
+
           {/* Venue names as type, in their own casing (NeurIPS, not NEURIPS). */}
           <motion.ul
             initial={{ opacity: 0 }}
@@ -665,19 +609,17 @@ export default function HomePage() {
         {/* Floating chip die photos — decorative CTA background */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <Image
-            src="/images/chips/individual/sheet1-04-49-63-ghz-fmcw-radar.png"
+            src="/images/chips/die/49-63-ghz-fmcw-radar.png"
             alt=""
             width={240}
             height={240}
-            unoptimized
             className="absolute top-[8%] left-[3%] opacity-[0.07] blur-sm rotate-[-10deg]"
           />
           <Image
-            src="/images/chips/individual/sheet2-0.92-thz-sige-quadrupler.png"
+            src="/images/chips/die/920-ghz-quadrupler.png"
             alt=""
             width={220}
             height={220}
-            unoptimized
             className="absolute bottom-[6%] right-[4%] opacity-[0.06] blur-sm rotate-[8deg]"
           />
         </div>

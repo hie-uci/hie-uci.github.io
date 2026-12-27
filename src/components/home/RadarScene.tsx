@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import ThreeCanvas from '@/components/rf/three/ThreeCanvas';
 import { disposeObject, type StageRuntime } from '@/components/rf/three/stageRuntime';
-import { imgSrc } from '@/lib/basePath';
+import { imageVariant } from '@/lib/imageLoader';
 import { C0, beatFrequency, chirpDerived, rangeProfileDb } from '@/lib/fmcw';
 
 interface RadarSceneProps {
@@ -572,7 +572,7 @@ export default function RadarScene({ playing }: RadarSceneProps) {
     const undoLook = setUpLook(runtime);
 
     new THREE.TextureLoader()
-      .loadAsync(imgSrc(DIE_SRC))
+      .loadAsync(imageVariant(DIE_SRC, 1600))
       .then((die) => {
         textures.push(die);
         if (cancelled) return;
