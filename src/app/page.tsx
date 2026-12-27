@@ -115,7 +115,7 @@ const selectedPapers = [
   { paper: getPublication('neurips25-falcon'), image: '/images/research/visuals/research-ai-falcon.webp', width: 1440, height: 810, alt: 'Illustration: a graph neural network beside a circuit layout' },
 ];
 
-const venues = ['JSSC', 'ISSCC', 'NeurIPS', 'Nature Comm.', 'RFIC', 'ESSCIRC', 'TCAS'];
+const venues = ['JSSC', 'ISSCC', 'NeurIPS', 'Communications Engineering', 'RFIC', 'ESSCIRC', 'TCAS'];
 
 interface Tutorial {
   id: string;

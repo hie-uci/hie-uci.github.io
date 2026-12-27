@@ -1,4 +1,4 @@
-export type PubType = 'journal' | 'conference' | 'patent' | 'talk';
+export type PubType = 'journal' | 'conference' | 'preprint' | 'patent' | 'talk';
 
 export interface Publication {
   /** Set on papers that another page points at; see getPublication. */
@@ -24,7 +24,7 @@ export const publications: Publication[] = [
   // #22
   { id: 'jssc26-pa', authors: 'M. H. Maktoomi, X. Liu, H. R. Aghasi', title: 'A 19-dBm 110–142-GHz CMOS Power Amplifier With Device-Centric Power Boosting and Dual-Coupled Slotline Combiner', venue: 'IEEE JSSC', year: 2026, type: 'journal', status: 'Published', link: 'https://ieeexplore.ieee.org/abstract/document/11389191' },
   // #20
-  { authors: 'A. Mehradfar, X. Zhao, Y. Niu, S. Babakniya, M. Alesheikh, H. R. Aghasi, S. Avestimehr', title: 'Supervised Learning for Analog and RF Circuit Design: Benchmarks and Comparative Insights', venue: 'IEEE TCAD', year: 2025, type: 'journal', status: 'Published', link: 'https://ieeexplore.ieee.org/document/10844444' },
+  { authors: 'A. Mehradfar, X. Zhao, Y. Niu, S. Babakniya, M. Alesheikh, H. R. Aghasi, S. Avestimehr', title: 'Supervised Learning for Analog and RF Circuit Design: Benchmarks and Comparative Insights', venue: 'arXiv:2501.11839', year: 2025, type: 'preprint', link: 'https://arxiv.org/abs/2501.11839' },
   // #18
   { authors: 'J. Gruber, H. Alotaibi, A. Tabatabavakili, L. Chen, H. R. Aghasi, S. M. H. Naghavi, E. Afshari', title: 'Sub-THz Communication Systems: Pushing the Capabilities of Silicon', venue: 'Communications Engineering', year: 2025, type: 'journal', status: 'Published', link: 'https://www.nature.com/articles/s44172-025-00545-9' },
   // #17

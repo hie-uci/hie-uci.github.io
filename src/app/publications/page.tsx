@@ -37,7 +37,7 @@ const publicationJsonLd = {
     })),
 };
 
-const publicationCounts: Record<PubType, number> = { journal: 0, conference: 0, patent: 0, talk: 0 };
+const publicationCounts: Record<PubType, number> = { journal: 0, conference: 0, preprint: 0, patent: 0, talk: 0 };
 for (const publication of publications) publicationCounts[publication.type] += 1;
 
 // --------------- helpers ---------------
@@ -46,6 +46,7 @@ const filterTabs: { label: string; value: PubType | 'all' }[] = [
   { label: 'All', value: 'all' },
   { label: 'Journal', value: 'journal' },
   { label: 'Conference', value: 'conference' },
+  { label: 'Preprint', value: 'preprint' },
   { label: 'Patent', value: 'patent' },
   { label: 'Talks', value: 'talk' },
 ];
@@ -56,6 +57,7 @@ const countOf = (value: PubType | 'all') =>
 const typeLabel: Record<PubType, string> = {
   journal: 'Journal',
   conference: 'Conference',
+  preprint: 'Preprint',
   patent: 'Patent',
   talk: 'Invited talk',
 };
@@ -63,6 +65,7 @@ const typeLabel: Record<PubType, string> = {
 const typeTone: Record<PubType, string> = {
   journal: 'text-uci-blue dark:text-sky-300',
   conference: 'text-teal-700 dark:text-teal-300',
+  preprint: 'text-slate-600 dark:text-slate-300',
   patent: 'text-amber-700 dark:text-uci-gold',
   talk: 'text-violet-700 dark:text-violet-300',
 };
@@ -125,9 +128,9 @@ export default function PublicationsPage() {
     return list;
   }, [filter, search]);
 
-  // Group by year, newest first; within each year: journals → conferences → patents → talks
+  // Group by year, newest first; within each year: journals → conferences → preprints → patents → talks
   const grouped = useMemo(() => {
-    const typeOrder: Record<PubType, number> = { journal: 0, conference: 1, patent: 2, talk: 3 };
+    const typeOrder: Record<PubType, number> = { journal: 0, conference: 1, preprint: 2, patent: 3, talk: 4 };
     const map = new Map<number, Publication[]>();
     for (const p of filtered) {
       const arr = map.get(p.year) ?? [];
