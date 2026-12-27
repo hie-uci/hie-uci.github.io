@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import { serializeJsonLd, SITE_URL } from '@/lib/metadata';
@@ -147,7 +148,13 @@ export default function PublicationsPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(publicationJsonLd) }}
       />
       {/* Hero */}
-      <PageHero title="Publications" subtitle="Peer-reviewed research in mm-wave, THz electronics, and machine-learning-driven IC design." />
+      <PageHero title="Publications" subtitle="Peer-reviewed research in mm-wave, THz electronics, and machine-learning-driven IC design.">
+        <p className="pb-6 text-center">
+          <Link href="/spectrum" className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 transition-colors hover:text-white hover:decoration-current">
+            See the work along the frequency axis, from 1 GHz to 1 THz
+          </Link>
+        </p>
+      </PageHero>
 
       {/* Controls: search, and tabs that carry each type's count */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">

@@ -133,7 +133,8 @@ export class StageRuntime {
   }
 
   private tick = (now: number) => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    // The first frame's timestamp can lie before the performance.now() taken in ensureLoop.
+    const dt = Math.min(0.05, Math.max(0, now - this.last) / 1000);
     this.last = now;
     const animating = !this.reduced && this.handlers.size > 0;
     if (animating) {

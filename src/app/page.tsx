@@ -583,9 +583,14 @@ export default function HomePage() {
             viewport={{ once: true }}
             transition={{ delay: 0.4 }}
           >
-            <Link href="/publications" className="btn btn-outline">
-              Browse All Publications
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+              <Link href="/publications" className="btn btn-outline">
+                Browse All Publications
+              </Link>
+              <Link href="/spectrum" className="link-more">
+                See the work from 1 GHz to 1 THz
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>

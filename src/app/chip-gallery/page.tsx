@@ -38,7 +38,13 @@ export default function ChipGalleryPage() {
 
   return (
     <PageWrapper>
-      <PageHero title="Chip Gallery" subtitle="Die photographs of integrated circuits designed and fabricated by the HIE Lab" pattern="ic-layout" />
+      <PageHero title="Chip Gallery" subtitle="Die photographs of integrated circuits designed and fabricated by the HIE Lab" pattern="ic-layout">
+        <p className="text-center">
+          <Link href="/spectrum" className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 transition-colors hover:text-white hover:decoration-current">
+            See them along the frequency axis, from 1 GHz to 1 THz
+          </Link>
+        </p>
+      </PageHero>
 
       <section className="sticky top-16 lg:top-20 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
