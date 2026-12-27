@@ -21,7 +21,7 @@ export const TOPICS = [
     answer: 'A radar sends out a radio wave and listens for the echo. The delay gives the distance, and the change in frequency gives the speed. At millimeter waves, from 30 to 300 GHz, a complete radar fits on a chip a few millimeters wide, and a wide frequency sweep separates objects that are centimeters apart.',
     ours: 'Our CMOS radar chips work at 25 and 75 GHz, from 49 to 63 GHz, and at 76 GHz. They tell directions 5.1° apart, separate objects 1.4 cm apart, and follow distance to 50 µm.',
     chips: ['dual-band-mimo-radar', '49-63-ghz-fmcw-radar', 'doppler-pmcw-radar', 'monostatic-50-60-ghz-radar'],
-    tools: ['laptop-radar', 'fmcw-radar', 'radar-range', 'doppler-shift', 'receiver-sensitivity'],
+    tools: ['fmcw-radar', 'radar-range', 'doppler-shift', 'receiver-sensitivity'],
   },
   {
     slug: 'terahertz',

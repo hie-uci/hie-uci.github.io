@@ -82,14 +82,6 @@ export const TOOLS = [
     model: { level: 'closed-form', detail: 'Monostatic narrowband radial-motion approximation.' },
   },
   {
-    slug: 'laptop-radar',
-    name: 'Laptop Radar',
-    searchName: 'Laptop Radar: FMCW Ranging with Your Speaker and Microphone',
-    short: 'Laptop radar',
-    description: 'Turn your laptop into a ranging radar that works with sound: wave a hand and read its distance.',
-    category: 'radar_sensing',
-  },
-  {
     slug: 'l-match',
     name: 'L-Network Impedance Matching Synthesizer',
     searchName: 'L-Network Impedance Matching Calculator',

@@ -64,12 +64,13 @@ test('BibTeX of a title with a micro sign compiles in pdfLaTeX', () => {
   for (const p of papers) assert.doesNotMatch(bibtex(p), /[\u03bc\u00b5]/, p.id);
 });
 
-test('every topic has its playable figure, a file that asks nothing of other hosts', () => {
+test('every topic has its playable figure, a silent file that asks nothing of other hosts', () => {
   for (const { slug } of TOPICS) {
     const file = `public/figures/${slug}.html`;
     assert.ok(existsSync(file), file);
     const code = readFileSync(file, 'utf8');
     assert.match(code, /name="robots" content="noindex"/, slug);
+    assert.doesNotMatch(code, /AudioContext|<audio|new Audio\(|getUserMedia|speechSynthesis/, slug);
     assert.doesNotMatch(code, /(src|href)\s*=\s*["']https?:|url\(\s*["']?https?:|fetch\(|\/Users\//, slug);
   }
 });
