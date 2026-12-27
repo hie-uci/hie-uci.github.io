@@ -331,6 +331,27 @@ body {
   text-decoration-color: currentColor;
 }
 
+/* First-screen entrance in CSS, so the text is painted before any script has loaded. `rise` only moves
+   (the text is readable at once); `rise-in` also fades, for the Home hero's staggered lines. */
+@keyframes rise {
+  from {
+    transform: translateY(20px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.rise-in {
+  animation:
+    rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    fade 0.5s ease-out backwards;
+}
+
 /* Stagger animation helper */
 .stagger-item {
   opacity: 0;

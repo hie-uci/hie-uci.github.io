@@ -211,6 +211,7 @@ export default function HomePage() {
               alt=""
               width={die.width}
               height={die.width}
+              loading="eager"
               className="absolute"
               style={{ top: pct(die.top), bottom: pct(die.bottom), left: pct(die.left), right: pct(die.right), height: 'auto', opacity: die.opacity, filter: `blur(${die.blurPx}px)`, transform: `rotate(${die.rotateDeg}deg)` }}
             />
@@ -227,11 +228,9 @@ export default function HomePage() {
           className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-20 pointer-events-none"
         >
           {/* HIE Prominent Logo */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="flex justify-center mb-6 pointer-events-auto"
+          <div
+            className="rise-in flex justify-center mb-6 pointer-events-auto"
+            style={{ animationDelay: '0.06s' }}
           >
             <Image
               src="/images/logo/hie-logo.png"
@@ -241,49 +240,41 @@ export default function HomePage() {
               className="object-contain"
               priority
             />
-          </motion.div>
+          </div>
 
           {/* Affiliation, as a line of text rather than a pill */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-6 text-sm font-medium text-slate-700 dark:text-slate-300 pointer-events-auto"
+          <p
+            className="rise-in mb-6 text-sm font-medium text-slate-700 dark:text-slate-300 pointer-events-auto"
+            style={{ animationDelay: '0.12s' }}
           >
             <a href="https://engineering.uci.edu/dept/eecs" target="_blank" rel="noopener noreferrer" className="hover:text-uci-blue dark:hover:text-sky-300 transition-colors">Department of EECS</a>
             {', '}
             <a href="https://engineering.uci.edu" target="_blank" rel="noopener noreferrer" className="hover:text-uci-blue dark:hover:text-sky-300 transition-colors">UC Irvine Samueli School of Engineering</a>
-          </motion.p>
+          </p>
 
           {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-semibold leading-[1.08] mb-6 text-eng-blue dark:text-white"
+          <h1
+            className="rise-in text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-semibold leading-[1.08] mb-6 text-eng-blue dark:text-white"
+            style={{ animationDelay: '0.24s' }}
           >
             High-speed Integrated
             <br />
             Electronics Laboratory
-          </motion.h1>
+          </h1>
 
           {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-            className="text-lg sm:text-xl text-slate-900 dark:text-slate-200 max-w-2xl mx-auto mb-10 leading-relaxed"
+          <p
+            className="rise-in text-lg sm:text-xl text-slate-900 dark:text-slate-200 max-w-2xl mx-auto mb-10 leading-relaxed"
+            style={{ animationDelay: '0.36s' }}
           >
             Pioneering mm-wave and terahertz electronic circuits and systems
             for next-generation sensing, imaging, and communications.
-          </motion.p>
+          </p>
 
           {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
-            className="flex flex-wrap items-center justify-center gap-4 pointer-events-auto"
+          <div
+            className="rise-in flex flex-wrap items-center justify-center gap-4 pointer-events-auto"
+            style={{ animationDelay: '0.48s' }}
           >
             <Link href="/research" className="btn btn-lg btn-primary">
               Explore Research
@@ -291,7 +282,7 @@ export default function HomePage() {
             <Link href="/available-positions" className="btn btn-lg btn-outline backdrop-blur-md">
               Join Our Team
             </Link>
-          </motion.div>
+          </div>
         </motion.div>
 
       </section>

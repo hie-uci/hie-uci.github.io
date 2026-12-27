@@ -1,6 +1,3 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 
 interface PageWrapperProps {
@@ -33,10 +30,7 @@ const chipBackdrops = [
 
 export default function PageWrapper({ children, className = '' }: PageWrapperProps) {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
+    <main
       className={`subpage-shell relative isolate min-h-screen overflow-hidden bg-slate-warm pt-20 text-foreground lg:pt-28 dark:bg-[#090e17] ${className}`}
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -61,6 +55,6 @@ export default function PageWrapper({ children, className = '' }: PageWrapperPro
       <div className="relative z-10">
         {children}
       </div>
-    </motion.main>
+    </main>
   );
 }
