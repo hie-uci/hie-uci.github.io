@@ -226,6 +226,11 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
   feature needs a server, it is portal work and belongs in the other repository.
 - **`position: fixed` inside a glass panel is fixed to the panel**: `backdrop-filter` makes it the containing block. Overlays go
   on `<body>` with a portal, as `Lightbox` does.
+- **Import `Link` from `@/components/Link`, not `next/link`.** Next's own link prefetches every page whose link scrolls into view:
+  up to 217 requests for one visit. Ours prefetches on hover or focus (22 to 58). GitHub Pages answers 429 to an address that
+  sends too many requests, and a campus network can share one address.
+- **Do not crawl the live site with the full page scan.** It got our own address blocked with 429 on 2026-12-27. Scan a local
+  build; on the live site check a few pages, one at a time.
 - **First-screen text must not wait for scripts.** Framer Motion's `initial={{ opacity: 0 }}` hides it until hydration; use the CSS
   classes `rise` and `rise-in` above the fold.
 - **Round computed positions in server-rendered markup** (`toFixed`): Node and Chrome can differ in the last digit of a logarithm.
