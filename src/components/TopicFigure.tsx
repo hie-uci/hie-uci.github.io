@@ -21,7 +21,7 @@ export default function TopicFigure({ slug, title }: { slug: string; title: stri
       const page = frame.contentDocument?.body;
       if (!page) return;
       watch?.disconnect();
-      watch = new ResizeObserver(() => setHeight(Math.ceil(page.scrollHeight)));
+      watch = new ResizeObserver(() => setHeight(Math.ceil(page.scrollHeight) + frame.offsetHeight - frame.clientHeight)); // plus the border
       watch.observe(page);
     };
     frame.addEventListener('load', measure);

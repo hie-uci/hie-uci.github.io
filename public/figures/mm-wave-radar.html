@@ -1,197 +1,293 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What is a mm-wave radar?</title>
+<title>An eye test for a radar</title>
 <style>
+/* Montserrat Bold, a subset; SIL Open Font License 1.1 */
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--ground:#090e17;--ink:#f1f5f9;--soft:#b6c2d3;--dim:#7f8da3;--gold:#ffd200}
 *{box-sizing:border-box}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1160px;margin:0 auto;padding:22px 20px 18px}
-h1{font:700 28px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 4px}
-p{margin:0;color:#b6c2d3}
-.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:0 36px;margin-top:14px}
-#stage{position:relative;grid-row:1/4;height:500px}
-canvas{display:block;width:100%;height:100%}
-#chirpbox{height:240px}
-.h{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;cursor:ew-resize;touch-action:none;display:grid;place-items:center;outline:0}
-.h i{width:26px;height:26px;border-radius:50%;background:#ffd200;color:#090e17;font:700 14px/26px system-ui;text-align:center}
-.h:focus-visible i{outline:2px solid #f1f5f9;outline-offset:4px}
-.ctl{padding-top:20px}
-label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
-output{color:#ffd200;font:700 24px/1.2 Montserrat,system-ui;font-variant-numeric:tabular-nums}
-input{width:100%;height:32px;margin:4px 0 0;accent-color:#ffd200;cursor:pointer}
-.ends{display:flex;justify-content:space-between;font-size:14px;color:#b6c2d3}
-button{font:inherit;color:#ffd200;background:none;border:0;padding:12px 0 0;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
-.lab{font-size:14px}
-.note{font-size:14px;margin-top:12px}
-@media(max-width:760px){
- main{padding:14px 14px}
- h1{font-size:22px}
- p{font-size:15px;line-height:1.4}
- .grid{display:flex;flex-direction:column;margin-top:8px}
- #stage{height:336px}
- .ends{margin-top:-4px}
- .note{margin-top:8px}
- .ctl{order:2;padding-top:8px}
- #chirpbox{order:3;height:148px;margin-top:8px}
- button{padding-top:6px}
- .note,.lab{font-size:13px}
+[hidden]{display:none!important}
+html{background:var(--ground);color-scheme:dark}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{display:flex;flex-direction:column;max-width:1160px;height:100vh;height:100svh;min-height:640px;max-height:860px;margin:0 auto;padding:24px 40px 18px}
+h1{margin:0 0 6px;font:700 30px/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.015em}
+p{margin:0;color:var(--soft);text-wrap:pretty}
+#stage{position:relative;flex:1;min-height:0;margin-top:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:ns-resize}
+#stage>*{position:absolute;left:0;top:0}
+canvas{width:100%;height:100%;display:block}
+.hair{height:1px;background:#223047}
+.axis{height:1px;background:#475569}
+.mark{width:1px;height:5px;background:#475569}
+#line{height:2px;background:var(--gold)}
+.gap,.say,.head,.tick{white-space:nowrap;pointer-events:none;line-height:1}
+.gap,.say{font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim);transition:color .2s}
+.say{background:var(--ground);padding:5px 7px}
+.two{color:var(--ink)}
+.gap.lab{color:var(--gold)}
+.head,.tick{font-size:14px;color:var(--soft)}
+#knob{width:56px;height:56px;margin:-28px 0 0 -28px;display:grid;place-items:center;border-radius:50%;touch-action:none;cursor:grab;outline:0}
+#knob:active{cursor:grabbing}
+#knob svg{display:block;width:30px;height:30px;transition:transform .15s}
+#knob:hover svg{transform:scale(1.12)}
+#knob:focus-visible circle{stroke:var(--ink);stroke-width:2}
+#num{z-index:1;pointer-events:none;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;text-align:center}
+#num b,#num i{display:block;font-style:normal}
+#num b{font-size:24px;letter-spacing:-.02em}
+#num i{margin-top:2px;font-size:14px}
+#num span{display:none}
+.wide #num{text-align:left}
+.wide #num b,.wide #num i{display:inline}
+.wide #num b{font-size:36px}
+.wide #num i{margin-left:6px;font-size:19px}
+.wide #num span{display:block;width:146px;margin-top:6px;font-size:14px;font-weight:400;line-height:1.3;white-space:normal;color:var(--soft)}
+#lab{margin-top:10px;color:var(--ink)}
+button{font:inherit;font-weight:600;color:var(--gold);background:none;border:0;padding:6px 0;margin:-6px 0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+.note{margin-top:8px;font-size:14px;line-height:1.4}
+@media(max-width:939px){
+ main{padding:18px 20px 14px}
+ body{font-size:16px}
+}
+@media(max-width:520px){
+ main{padding:14px 14px 12px;min-height:700px}
+ body{font-size:15px;line-height:1.4}
+ h1{font-size:23px;margin-bottom:4px}
+ #stage{margin-top:6px}
+ .note{font-size:12.5px;margin-top:6px}
+ .head,.tick{font-size:13px}
 }
 </style>
 </head>
 <body>
 <main>
-<h1>See two objects with one radar</h1>
-<p>Drag A and B, then widen the sweep until one peak becomes two.</p>
-<div class="grid">
- <div id="stage"><canvas id="c" aria-hidden="true"></canvas>
-  <div class="h" id="hA" role="slider" tabindex="0" aria-label="Distance of object A" aria-valuemin="6" aria-valuemax="28"><i>A</i></div>
-  <div class="h" id="hB" role="slider" tabindex="0" aria-label="Distance of object B" aria-valuemin="6" aria-valuemax="28"><i>B</i></div>
- </div>
- <div id="chirpbox"><canvas id="k" aria-hidden="true"></canvas></div>
- <div class="ctl">
-  <label for="bw">Sweep width <output id="bo" for="bw"></output></label>
-  <input id="bw" type="range" min="1" max="14" step="0.1" value="1">
-  <div class="ends"><span>1 GHz</span><span>14 GHz</span></div>
-  <button id="lab" type="button">Try our chip: 14 GHz, 1.4 cm</button>
-  <p class="lab">Our 49 to 63 GHz chip measured a resolution of 1.4 cm. The ideal limit c / 2B is 1.1 cm.</p>
+<h1>An eye test for a radar</h1>
+<p>Every row is two objects, one behind the other. Pull the gold line down to widen the radar’s frequency sweep until it sees both.</p>
+<div id="stage">
+ <div id="line"></div>
+ <canvas aria-hidden="true"></canvas>
+ <div id="num" aria-hidden="true"><b></b><i>GHz</i><span></span></div>
+ <div id="knob" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Width of the radar’s sweep" aria-valuemin="2.3" aria-valuemax="14">
+  <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffd200"/><path d="M10.5 12.2 15 7.7l4.5 4.5M10.5 17.8l4.5 4.5 4.5-4.5" fill="none" stroke="#090e17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
  </div>
 </div>
-<p class="note">Computed: range profile and limit c / 2B, for equal echoes with random phase. Illustrated: the waves and delays, slowed down.</p>
+<p id="lab">Our 49 to 63 GHz chip resolves <button type="button" aria-label="1.4 cm, move the gold line there">1.4 cm</button>, measured at 50 cm with both bands combined.</p>
+<p class="note">Computed: two equal echoes, averaged over phase, each row to its own scale. One becomes two at a gap of c&nbsp;/&nbsp;2B, with B the sweep. Not computed: the blink.</p>
 </main>
 <script>
-/* FMCW radar. Sources: M. A. Richards, "Fundamentals of Radar Signal Processing", 2nd ed.
-   (range resolution, linear FM); M. I. Skolnik, "Introduction to Radar Systems", 3rd ed. (FM-CW radar).
-   Chirp slope S = B/T, echo delay tau = 2d/c, beat frequency fb = S*tau = 2Bd/(cT).
-   Spectrum of a beat tone seen for T (tau << T, no window): |sinc((r-d)*2B/c)|^2, sinc(x)=sin(pi x)/(pi x).
-   First null, and Rayleigh resolution: dR = c/(2B).
-   Two equal targets: P(r) = sinc^2(r-d1) + sinc^2(r-d2), the mean over a random relative carrier phase
-   (the cross term averages to zero). At a gap of exactly dR the dip between the peaks is 8/pi^2 = 0.81.
-   Lab result (src/data/papers.ts): 49-63 GHz FMCW radar, objects 1.4 cm apart; c/2B at 14 GHz = 1.07 cm.
-   Illustrated only: ring spacing, and one sweep lasting 8 s with waves at 30 cm/s. Scene and chirp chart
-   share that slowed clock, so the delays in both agree with each other. */
-const C=29.979, MAX=30, T=8, V=30; // c in cm*GHz, axis in cm, slowed sweep in s, slowed wave in cm/s
-const INK='#f1f5f9',SEC='#b6c2d3',BLUE='#38bdf8',GOLD='#ffd200',LINE='#334155';
-const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion: reduce)');
-const s={B:1,d:[17,21],touched:false}, handles=[$('hA'),$('hB')];
-let g={},t0=performance.now(),clock=2.9;
-const res=()=>C/(2*s.B), gap=()=>Math.abs(s.d[0]-s.d[1]);
-const sinc2=x=>{x*=Math.PI;return Math.abs(x)<1e-6?1:(Math.sin(x)/x)**2};
-const power=r=>sinc2((r-s.d[0])/res())+sinc2((r-s.d[1])/res());
+/* An FMCW radar and six pairs of objects 50 cm away.
+   A sweep of width B turns an object at distance r into a tone of 2Br/(cT), heard for the sweep time T. Its spectrum
+   drawn against distance is sinc^2((r-r0)/D) with D = c/2B [1, Sec. II-A]. For two equal objects the two spectra add,
+   once averaged over the relative phase of the echoes; in a single sweep that phase makes the dip deeper or shallower.
+   "Two" means a gap of at least D = c/2B, the range resolution as the chip's paper defines it [2, Sec. II]. The valley
+   is then 8/pi^2 = 0.81 of the peaks; a first dip shows at 0.83 D.
+   Checked: the drawn thickness follows a time-domain simulation (49 GHz start, 600 phases) within 0.2 % of the peak
+   at 5.4, 10.7 and 14 GHz.
+   Lab number, from src/data/chips.ts: range resolution 14 mm, both bands combined, target at 50 cm. The chip covers
+   49-63 GHz, 14 GHz in all, and sweeps 10 GHz of it when phase-locked.
+   [1] S. Neemat et al., IEEE Sensors J., 2019, doi:10.1109/JSEN.2019.2923053
+   [2] X. Liu et al., IEEE J. Solid-State Circuits, 2025, doi:10.1109/JSSC.2025.3556649 */
+const K=14.98962;                       // c/2 in cm*GHz: a sweep of B GHz tells K/B cm apart
+const GAPS=[5.6,4,2.8,2,1.4,1];         // cm, each row about 1/sqrt(2) of the one above
+const LAB=1.4;                          // cm, measured with our chip: both bands combined, target at 50 cm
+const B_MAX=14,D_MIN=K/B_MAX,D_MAX=6.6; // the chip covers 49-63 GHz; D is the gap in cm at the gold line
+const $=s=>document.querySelector(s),stage=$('#stage'),line=$('#line'),knob=$('#knob'),num=$('#num');let canvas=$('canvas');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*t*(t*(6*t-15)+10);
+const add=(cls,text='')=>{const e=document.createElement('div');e.className=cls;e.textContent=text;stage.insertBefore(e,text?knob:line);return e};
+const rows=GAPS.map(gap=>({gap,two:null,lit:0,flash:0,hair:add('hair'),label:add(gap===LAB?'gap lab':'gap',gap.toFixed(1)+' cm'),say:add('say','one')}));
+const heads=['gap','echo of the two objects','the radar says'].map(t=>add('head',t)),axis=add('axis');
+const ticks=[-6,-4,-2,0,2,4,6].map(u=>({u,mark:add('mark'),el:add('tick',u?''+(50+u):'50 cm from the radar')}));
+let L={},q=0,v=0,goal=0,mode='auto',clock=.1,last=0,raf=0,seen=true,off=0,lid=0,idle=0,sharp=1,late=0,tap=false;
+const gapAt=p=>D_MAX-clamp(p)*(D_MAX-D_MIN),posOf=d=>(D_MAX-d)/(D_MAX-D_MIN);
 
-function fit(cv){
-  const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');
-  const w=Math.round(r.width*q),h=Math.round(r.height*q);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,r.width,r.height);
-  return [x,r.width,r.height];
-}
-function text(x,str,px,py,col=SEC,al='left',size=14,wt=400){
-  x.fillStyle=col;x.textAlign=al;x.font=`${wt} ${size}px system-ui`;x.fillText(str,px,py);
-}
-function seg(x,a,b,c,d,col,w=1,dash=[]){
-  x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);
-}
-function span(x,a,b,y,col){seg(x,a,y,b,y,col,2);seg(x,a,y-5,a,y+5,col,2);seg(x,b,y-5,b,y+5,col,2)}
+/* ---- the echo: |FFT|^2 of the beat signal of two equal objects, averaged over their relative phase ---- */
+const sinc2=x=>{x*=Math.PI;return Math.abs(x)<1e-5?1:(Math.sin(x)/x)**2};
+const echo=(u,gap,d)=>sinc2((u-gap/2)/d)+sinc2((u+gap/2)/d);
+function strongest(gap,d){let m=0;for(let i=0;i<=60;i++)m=Math.max(m,echo(gap*i/110,gap,d));return m}
 
-/* Wavefronts leave when the phase a*u + b*u^2/2 passes an integer: they crowd as the sweep rises. */
-function waves(x,now){
-  const a=4.5-1.5*s.B/14,b=(1+4*s.B/14)/T,k=Math.floor(now/T);
-  for(const sw of [k-1,k])for(let n=0;n<80;n++){
-    const u=(-a+Math.sqrt(a*a+2*b*n))/b;if(u>T)break;
-    const go=(now-sw*T-u)*V;if(go<0)break;if(go>2*MAX)continue;
-    if(go<MAX+3)arc(x,g.x0,g.yr,go*g.s,-.42,.42,BLUE,.75*(1-go/(MAX+8)));
-    s.d.forEach((d,i)=>{const e=go-d;if(e>0&&e<d-1)arc(x,g.x0+d*g.s,g.y[i],e*g.s,Math.PI-.3,Math.PI+.3,INK,.6*(1-e/(d+4)))});
+const FRAG=`precision highp float;
+uniform vec2 size,ends;uniform float dpr,xc,cm,d,pupil,fade;
+uniform vec4 row[6];             // gap in cm, centre y, half thickness, 1 / strongest echo
+uniform vec2 mood[6];            // lit, flash
+vec2 sinc2(float x){             // sinc^2 and its slope
+  float z=3.14159265*x;if(abs(z)<.02)return vec2(1.-z*z/3.,-2.0943951*z);
+  float s=sin(z)/z;return vec2(s*s,2.*s*(cos(z)-s)/x);}
+vec3 ramp(vec3 a,vec3 b,vec3 c,vec3 e,float t){
+  return mix(mix(mix(a,b,min(t/.35,1.)),c,clamp((t-.35)/.35,0.,1.)),e,clamp((t-.7)/.3,0.,1.));}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/dpr;float u=(p.x-xc)/cm;vec4 o=vec4(0);
+  float f=smoothstep(ends.x,ends.x+fade,p.x)*(1.-smoothstep(ends.y-fade,ends.y,p.x)); // the blur runs on past the picture: let its ends fade
+  for(int i=0;i<6;i++){
+    vec4 r=row[i];float y=abs(p.y-r.y),lit=mood[i].x,fl=mood[i].y;if(y>r.z+70.)continue;
+    vec2 e=(sinc2((u-r.x*.5)/d)+sinc2((u+r.x*.5)/d))*r.z*r.w;
+    float R=e.x,k=sqrt(1.+pow(e.y/(d*cm),2.)),w=.5*k/dpr;        // half thickness, slope, half a pixel across the edge
+    float in_=clamp((min(y+w,R)-max(y-w,-R))/(2.*w),0.,1.),t=f*clamp(1.-y/max(R,.01),0.,1.);
+    vec3 dim=ramp(vec3(.035,.165,.28),vec3(.04,.255,.42),vec3(.055,.345,.55),vec3(.12,.47,.70),t);
+    vec3 on=ramp(vec3(.03,.33,.55),vec3(.12,.62,.88),vec3(.50,.83,.985),vec3(.96,.99,1.),t);
+    vec3 c=mix(dim,on,lit)+fl*.10;
+    float eye=length(vec2((abs(u)-r.x*.5)*cm,y));                // the objects themselves
+    c=mix(c,vec3(.035,.055,.09),clamp((pupil*r.x-eye)*dpr+.5,0.,1.)*smoothstep(3.,9.,R));
+    float glow=0.,s=5.+.11*r.z;                                  // a Gaussian blur of the shape, sampled at five places
+    if(in_<1.&&y<r.z+3.*s&&lit+fl>.01)for(int j=-2;j<3;j++){
+      float x=float(j)*.9,v=u+x*s/cm,Rj=(sinc2((v-r.x*.5)/d).x+sinc2((v+r.x*.5)/d).x)*r.z*r.w;
+      glow+=exp(-.5*x*x)/(1.+exp((y-Rj)*1.7/s));}
+    glow*=(.26*lit+.28*fl);
+    o=max(o,mix(vec4(vec3(.13,.58,.93)*glow,glow),vec4(c,1.),in_));
   }
-}
-function arc(x,cx,cy,r,a,b,col,al){
-  x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,a,b);x.stroke();x.globalAlpha=1;
-}
-function stage(now){
-  const [x,w,h]=fit($('c')),ph=w<500;
-  const sc=h*.42,base=h-42,top=sc+(ph?34:44);
-  g={x0:ph?26:44,yr:sc*.52,y:[sc*.3,sc*.74]};g.s=(w-g.x0-10)/MAX;
-  const X=r=>g.x0+r*g.s;
-  x.save();x.beginPath();x.rect(0,0,w,sc);x.clip();waves(x,now);x.restore();
-  // radar chip
-  x.fillStyle='#0064a4';x.fillRect(g.x0-(ph?20:30),g.yr-18,ph?20:30,36);
-  text(x,'Radar',g.x0-(ph?22:32),g.yr+38,INK);
-  // objects down to their peaks
-  s.d.forEach((d,i)=>{const q=Math.round(X(d))+.5;seg(x,q,g.y[i]+14,q,base,GOLD,1,[3,5]);handles[i].style.left=X(d)+'px';handles[i].style.top=g.y[i]+'px'});
-  // gap between the objects, and what the radar can separate: same scale, one above the other
-  const lo=Math.min(...s.d),hi=Math.max(...s.d),mid=(lo+hi)/2,two=gap()>=res();
-  const left=X(mid)>w*.5;
-  span(x,X(lo),X(hi),sc+6,GOLD);
-  text(x,`Gap ${gap().toFixed(1)} cm`,left?X(lo)-12:X(hi)+12,sc+11,GOLD,left?'right':'left',ph?14:16,600);
-  // profile
-  let max=0;for(let r=0;r<=MAX;r+=.05)max=Math.max(max,power(r)); // strongest point fills the height
-  const P=r=>base-(base-top)*power(r)/max;
-  x.beginPath();x.moveTo(X(0),base);for(let p=X(0);p<=X(MAX);p+=.5)x.lineTo(p,P((p-g.x0)/g.s));
-  x.lineTo(X(MAX),base);x.closePath();x.fillStyle='rgba(56,189,248,.16)';x.fill();
-  x.beginPath();for(let p=X(0);p<=X(MAX);p+=.5)x.lineTo(p,P((p-g.x0)/g.s));
-  x.strokeStyle=BLUE;x.lineWidth=2.5;x.lineJoin='round';x.stroke();
-  seg(x,X(0),base,X(MAX),base,SEC);
-  for(let r=0;r<=MAX;r+=5){seg(x,X(r),base,X(r),base+5,SEC);text(x,r===MAX?'30 cm':r,r===MAX?X(r)+6:X(r),base+21,SEC,r===MAX?'right':'center')}
-  text(x,'Distance from the radar',X(0),h-3);
-  // verdict in the widest free place beside the peaks
-  const free=[[0,lo],[lo,hi],[hi,MAX]].sort((a,b)=>b[1]-b[0]-a[1]+a[0])[0];
-  const al=free[0]===0?'left':free[1]===MAX?'right':'center',tx=al==='left'?X(0):al==='right'?X(MAX):X(mid);
-  const vy=sc+(ph?42:58);
-  x.fillStyle=INK;x.textAlign=al;x.font=`700 ${ph?18:26}px Montserrat,system-ui`;
-  x.fillText(two?'Two peaks':'One peak',tx,vy);
-  text(x,`Smallest gap seen: ${res().toFixed(1)} cm`,tx,vy+(ph?19:25),SEC,al,ph?13:16);
-}
-function chirp(now){
-  const [x,w,h]=fit($('k')),L=34,R=w-4,top=30,bot=h-28;
-  const Y=f=>bot-(f-48)/16*(bot-top),X=u=>L+u/T*(R-L);
-  text(x,'Frequency (GHz)',0,14);
-  for(const f of [49,56,63]){seg(x,L,Y(f),R,Y(f),LINE);text(x,f,0,Y(f)+5)}
-  text(x,'Time',R,h-6,SEC,'right');
-  const u=now%T,f0=56-s.B/2;
-  const line=(del,col,wd)=>{
-    seg(x,X(del),Y(f0),X(T),Y(f0+s.B*(T-del)/T),col+'55',wd);
-    if(u>del){const f=f0+s.B*(u-del)/T;seg(x,X(del),Y(f0),X(u),Y(f),col,wd);
-      x.fillStyle=col;x.beginPath();x.arc(X(u),Y(f),4,0,7);x.fill()}
+  o*=f;
+  o.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*o.a;
+  gl_FragColor=o;}`;
+function glPainter(){
+  const g=canvas.getContext('webgl',{premultipliedAlpha:true,antialias:false});if(!g)return null;
+  const pr=g.createProgram();
+  for(const [type,src] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,FRAG]]){
+    const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+  g.bindAttribLocation(pr,0,'p');g.linkProgram(pr);
+  if(!g.getProgramParameter(pr,g.LINK_STATUS)){console.warn('Echo shader, drawing flat instead: '+g.getProgramInfoLog(pr));return null}
+  g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+  const at=Object.fromEntries(['size','ends','dpr','xc','cm','d','pupil','fade','row','mood'].map(n=>[n,g.getUniformLocation(pr,n)]));
+  return d=>{
+    g.viewport(0,0,canvas.width,canvas.height);
+    g.uniform2f(at.size,canvas.width,canvas.height);g.uniform2f(at.ends,L.x0,L.x1);
+    g.uniform1f(at.dpr,L.dpr);g.uniform1f(at.xc,L.xc);g.uniform1f(at.cm,L.cm);g.uniform1f(at.d,d);g.uniform1f(at.pupil,L.pupil);g.uniform1f(at.fade,L.fade);
+    g.uniform4fv(at.row,rows.flatMap(o=>[o.gap,L.y(o.gap),L.fat*o.gap*L.s*(1-.94*lid*o.lit),1/strongest(o.gap,d)]));
+    g.uniform2fv(at.mood,rows.flatMap(o=>[o.lit,o.flash]));g.drawArrays(g.TRIANGLES,0,3);
   };
-  s.d.forEach(d=>line(2*d/V,INK,1.5));line(0,BLUE,3);
-  seg(x,L,h-11,L+18,h-11,BLUE,3);text(x,'Sent',L+24,h-6);
-  seg(x,L+70,h-11,L+88,h-11,INK,1.5);text(x,'Echoes',L+94,h-6);
+}
+function plainPainter(){ // no WebGL: the same shapes in flat colours
+  if(!canvas.getContext('2d')){const c=canvas.cloneNode();canvas.replaceWith(c);canvas=c} // a canvas keeps its first kind of context
+  const x=canvas.getContext('2d');
+  return d=>{
+    x.setTransform(L.dpr,0,0,L.dpr,0,0);x.clearRect(0,0,L.w,L.h);
+    for(const o of rows){
+      const y=L.y(o.gap),a=L.fat*o.gap*L.s*(1-.94*lid*o.lit)/strongest(o.gap,d);
+      for(const [k,c] of o.two?[[1,'#0064a4'],[.74,'#38bdf8'],[.42,'#e8f7ff']]:[[1,'#0b2f4c'],[.74,'#0c4c79'],[.42,'#1a6ea3']]){
+        x.fillStyle=c;x.beginPath();
+        for(const side of [-1,1])for(let i=0,n=L.x1-L.x0;i<=n;i++){const px=side<0?L.x0+i:L.x1-i;x.lineTo(px,y+side*k*a*echo((px-L.xc)/L.cm,o.gap,d))}
+        x.fill()}
+      x.fillStyle='#090e17';for(const e of [-1,1]){x.beginPath();x.arc(L.xc+e*o.gap/2*L.cm,y,L.pupil*o.gap,0,7);x.fill()}
+    }
+  };
+}
+let paint=glPainter()||plainPainter();
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+canvas.addEventListener('webglcontextrestored',()=>{paint=glPainter()||plainPainter();layout()});
+
+/* ---- the chart: height, spacing and gap of a row share one factor, as on an eye chart, so the pairs lie on two
+   straight lines and the height of the gold line reads as the gap it tells apart ---- */
+const put=(e,x,y,ax='0',ay='-50%')=>{e.style.transform=`translate(${x}px,${y}px) translate(${ax},${ay})`};
+function layout(){
+  const r=stage.getBoundingClientRect(),w=r.width,h=r.height,wide=w>=840,mid=w>=560,dpr=Math.min(devicePixelRatio||1,3)*sharp;
+  if(!w||!h)return;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const x0=Math.ceil(rows[0].label.offsetWidth)+(wide?17:mid?13:9),x1=w-(wide?252:mid?118:94),top=wide?30:mid?54:50,s=(h-top-44)/16.7,snap=y=>Math.round(y*dpr)/dpr;
+  const cm=(x1-x0)/(wide?11.8:mid?12.4:10.4),y1=top+2.8*s;
+  L={w,h,wide,dpr,snap,x0,x1,xc:snap((x0+x1)/2),cm,s,pupil:Math.min(.08*s,.075*cm),y:d=>y1+2.914*s*(5.6-d),knob:wide?x1+84:w-(mid?28:22),fat:wide?.44:.4,fade:wide?125:mid?70:24};
+  for(const o of rows){const y=snap(L.y(o.gap));put(o.label,0,y);put(o.say,x1+(wide?9:3),y);put(o.hair,x0,y);o.hair.style.width=x1-x0+'px'}
+  const hy=wide?8:20;put(heads[0],0,hy);put(heads[1],L.xc,hy,'-50%');put(heads[2],wide?x1+16:x1+36,hy,wide?'0':'-100%');heads[1].hidden=w<560;stage.classList.toggle('wide',wide);
+  const ya=snap(h-32);put(axis,x0,ya,'0','0');axis.style.width=x1-x0+'px';line.style.width=L.knob-x0+'px';
+  for(const t of ticks){
+    const x=L.xc+t.u*cm,out=Math.abs(t.u*cm)>(x1-x0)/2-6;
+    put(t.mark,snap(x),ya,'0','0');put(t.el,x,h-12,'-50%');t.mark.hidden=out;t.el.hidden=out||(t.u!==0&&Math.abs(t.u*cm)<92);
+  }
+  draw();
 }
 function draw(){
-  stage(clock);chirp(clock);
-  $('bw').value=s.B;$('bo').textContent=s.B.toFixed(1)+' GHz';
-  handles.forEach((e,i)=>{e.setAttribute('aria-valuenow',s.d[i].toFixed(1));e.setAttribute('aria-valuetext',s.d[i].toFixed(1)+' cm')});
+  if(!L.w)return;
+  const d=gapAt(q),B=K/d,y=L.snap(L.y(D_MAX-q*(D_MAX-D_MIN)));
+  paint(d);
+  line.style.transform=`translate3d(${L.x0}px,${y-1}px,0)`;
+  knob.style.transform=`translate3d(${L.knob}px,${y}px,0)`;
+  num.style.transform=L.wide?`translate3d(${L.knob+22}px,${y-19}px,0)`:`translate3d(${L.knob}px,${y-18}px,0) translate(-50%,-100%)`;
+  num.firstChild.textContent=B.toFixed(1);
+  num.lastChild.textContent=B>B_MAX-.05?'the last row needs 15\u00a0GHz':`reads down to ${d.toFixed(1)}\u00a0cm`;
+  knob.setAttribute('aria-valuenow',B.toFixed(1));
+  knob.setAttribute('aria-valuetext',`${B.toFixed(1)} gigahertz, tells ${d.toFixed(1)} centimetres apart, ${rows.filter(o=>o.two).length} of 6 rows seen as two`);
 }
-let last=t0;
-function frame(n){
-  if(still.matches)return;
-  clock+=Math.min(.1,(n-last)/1000);last=n;
-  if(!s.touched){ // 1 -> 14 -> 1 GHz with a rest at both ends
-    const p=((n-t0)/1000%14)/14,q=p<.5?p*2:2-p*2,e=Math.max(0,Math.min(1,(q-.12)/.72));
-    s.B=Math.round(14**(e*e*(3-2*e))*10)/10;
+function judge(){ // one or two, for every row
+  const d=gapAt(q);
+  for(const o of rows){
+    const two=o.gap>=d;if(two===o.two)continue;
+    if(o.two===null||still.matches)o.lit=+two;else if(two)o.flash=1;
+    o.two=two;o.say.textContent=two?'two':'one';o.say.classList.toggle('two',two);o.label.classList.toggle('two',two);
   }
-  draw();requestAnimationFrame(frame);
 }
-function touch(){s.touched=true;if(still.matches)draw()}
-const clamp=v=>Math.round(Math.max(6,Math.min(28,v))*10)/10;
-handles.forEach((e,i)=>{
-  let off=null;
-  e.addEventListener('pointerdown',v=>{e.setPointerCapture(v.pointerId);off=v.clientX-$('c').getBoundingClientRect().left-g.x0-s.d[i]*g.s;touch()});
-  e.addEventListener('pointermove',v=>{if(off===null)return;s.d[i]=clamp((v.clientX-off-$('c').getBoundingClientRect().left-g.x0)/g.s);touch()});
-  for(const k of ['pointerup','pointercancel'])e.addEventListener(k,()=>off=null);
-  e.addEventListener('keydown',v=>{
-    const m={ArrowRight:.2,ArrowUp:.2,ArrowLeft:-.2,ArrowDown:-.2,PageUp:2,PageDown:-2,Home:-99,End:99}[v.key];
-    if(!m)return;v.preventDefault();s.d[i]=clamp(s.d[i]+m);touch()});
+
+/* ---- motion: until the first touch the line goes down the chart row by row, waits at each, and comes back ---- */
+const STOPS=[D_MAX,...GAPS.slice(0,5).map(g=>g*.92),D_MIN].map(posOf),GO=.8,WAIT=.5,END=2.8,BACK=2.4;
+function tour(t){
+  const down=(GO+WAIT)*6;t%=down+END+BACK+.5;
+  if(t<down){const i=Math.floor(t/(GO+WAIT)),u=clamp((t-i*(GO+WAIT))/GO);return STOPS[i]+(STOPS[i+1]-STOPS[i])*ease(u)}
+  return 1-ease(clamp((t-down-END)/BACK));
+}
+function move(dt){
+  if(mode==='auto'){clock+=dt;q=tour(clock)}
+  else if(mode==='drag'){const n=q+(goal-q)*(1-Math.exp(-dt/.035));v+=((n-q)/dt-v)*.35;q=n}
+  else if(mode==='glide'){ // critically damped spring
+    for(let i=0;i<4;i++){v+=((goal-q)*169-26*v)*dt/4;q+=v*dt/4}
+    if(Math.abs(goal-q)<4e-4&&Math.abs(v)<.01){q=goal;v=0;mode='rest'}
+  }
+}
+const lidAt=t=>t<0||t>.24?0:t<.07?t/.07:t<.1?1:1-ease((t-.1)/.14);
+function blink(dt){ // once, when the chart is read and the line has been still for a while
+  const down=q>posOf(LAB)&&!still.matches,moving=Math.abs(q-blink.q)>1e-4;blink.q=q;
+  if(!down||moving){idle=lid=0;return false}
+  idle+=dt;lid=lidAt(idle-1.3);return idle<1.6;
+}
+function frame(now){
+  const gone=now-last,dt=clamp(gone/1000,.001,.034);last=now;
+  late=gone>42?late+1:Math.max(0,late-.5); // phones that save power run at 33 ms, that is not late
+  if(late>20&&sharp>.4){sharp*=.7;late=0;layout()} // a slow graphics chip gets fewer pixels, not fewer frames
+  move(dt);judge();let busy=blink(dt)||mode!=='rest';
+  for(const o of rows){
+    o.lit+=(+o.two-o.lit)*(1-Math.exp(-dt/.07));o.flash*=Math.exp(-dt/.2);
+    if(Math.abs(o.two-o.lit)>.004||o.flash>.01)busy=true;else o.flash=0;
+  }
+  draw();raf=busy&&seen?requestAnimationFrame(frame):0;
+}
+function wake(){if(!raf&&seen){last=performance.now();raf=requestAnimationFrame(frame)}}
+function glideTo(p){if(still.matches){q=clamp(p);v=0;mode='rest'}else{if(mode==='auto')v=0;goal=clamp(p);mode='glide'}wake()}
+const rowPos=gap=>posOf(gap*.999);
+
+/* ---- hands: mouse anywhere, finger on the knob (elsewhere it scrolls the page) or a tap, and keys ---- */
+const travel=()=>L.y(D_MIN)-L.y(D_MAX);
+const pointerPos=e=>(e.clientY-stage.getBoundingClientRect().top-off-L.y(D_MAX))/travel();
+const pull=p=>p>1?1+.03*(1-Math.exp((1-p)*9)):p<0?-.03*(1-Math.exp(p*9)):p; // the ends give a little
+stage.addEventListener('pointerdown',e=>{
+  const onKnob=e.target.closest('#knob');tap=!onKnob&&e.pointerType!=='mouse';
+  if(e.button||tap)return;
+  e.preventDefault();knob.focus({preventScroll:true});stage.setPointerCapture(e.pointerId);
+  off=0;if(onKnob)off=(pointerPos(e)-q)*travel();
+  mode='drag';v=0;goal=pull(pointerPos(e));wake();
 });
-for(const k of ['pointerdown','keydown'])$('bw').addEventListener(k,v=>{if(v.key!=='Tab')touch()});
-$('bw').addEventListener('input',e=>{s.B=+e.target.value;touch()});
-$('lab').addEventListener('click',()=>{s.B=14;s.d=[18,19.4];touch()});
-addEventListener('resize',draw);
-function start(){last=performance.now();if(still.matches){if(!s.touched)s.B=5;draw()}else requestAnimationFrame(frame)}
-still.addEventListener('change',start);start();
+stage.addEventListener('pointermove',e=>{if(mode==='drag'){goal=pull(pointerPos(e));wake()}});
+for(const n of ['pointerup','pointercancel'])stage.addEventListener(n,()=>{
+  if(mode==='drag')glideTo(goal+v*.16); // it runs on to where the hand was heading
+});
+stage.addEventListener('click',e=>{ // a tap sends the line there, a tap near a row to that row
+  if(!tap)return;
+  off=0;const p=pointerPos(e),near=rows.find(o=>Math.abs(posOf(o.gap)-p)*travel()<Math.max(12,.3*o.gap*L.s));
+  glideTo(near?rowPos(near.gap):p);
+});
+knob.addEventListener('keydown',e=>{
+  const d=gapAt(mode==='glide'?goal:q),B=K/d,next=GAPS.find(g=>g<d*.995),prev=GAPS.filter(g=>g>d*1.005).pop();
+  const p={ArrowDown:()=>posOf(K/((Math.floor(B*5+.01)+1)/5)),ArrowUp:()=>posOf(K/((Math.ceil(B*5-.01)-1)/5)),
+    PageDown:()=>next?rowPos(next):1,PageUp:()=>prev?rowPos(prev):0,Home:()=>0,End:()=>1};
+  p.ArrowRight=p.ArrowDown;p.ArrowLeft=p.ArrowUp;
+  if(!p[e.key])return;e.preventDefault();glideTo(p[e.key]());
+});
+$('button').addEventListener('click',()=>glideTo(rowPos(LAB)));
+
+new ResizeObserver(layout).observe(stage);
+new IntersectionObserver(([e])=>{seen=e.intersectionRatio>.3;if(seen)wake()},{threshold:[0,.31]}).observe(stage);
+still.addEventListener('change',()=>{mode='rest';wake()});
+if(still.matches){mode='rest';q=posOf(K/7.8)}else q=tour(clock);
+judge();layout();wake();
 </script>
 </body>
 </html>

@@ -1,177 +1,1550 @@
 <!doctype html>
-<html lang="en"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Find the best design in the fog</title>
+<title>How much must a machine learn to beat you?</title>
 <style>
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1140px;margin:0 auto;padding:22px 16px 18px}
-h1{font:700 30px/1.15 "Montserrat",system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+html{background:#090e17;color-scheme:dark}
+body{margin:0;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{position:relative;max-width:1160px;height:100vh;height:100svh;min-height:640px;max-height:760px;margin:0 auto;overflow:hidden}
+h1{font:700 29px/1.16 Montserrat,system-ui,sans-serif;letter-spacing:-.012em;margin:0 0 9px;text-wrap:balance}
 p{margin:0;color:#b6c2d3}
-#stage{position:relative;margin-top:8px}
-#map{display:block;width:100%;height:470px;cursor:crosshair;touch-action:manipulation;border-radius:4px}
-#map:focus-visible,button:focus-visible{outline:2px solid #ffd200;outline-offset:3px}
-#count{position:absolute;left:0;top:10px;pointer-events:none;line-height:1.2}
-#count b{display:block;font:700 58px/1 "Montserrat",system-ui,sans-serif;color:#f1f5f9;font-variant-numeric:tabular-nums}
-#count span{color:#b6c2d3;font-size:15px}
-#best{position:absolute;right:0;top:14px;text-align:right;pointer-events:none;line-height:1.35;color:#b6c2d3;font-size:15px}
-#best b{color:#f1f5f9;font-weight:600}
-#say{min-height:26px;color:#f1f5f9;font-size:17px}
-#row{display:flex;gap:26px;align-items:center;margin-top:6px}
-#bars{flex:1;min-width:0;height:84px;display:block}
-#lift{min-width:162px}#btns{display:flex;gap:10px;flex-wrap:wrap}
-button{font:600 15px system-ui,sans-serif;color:#f1f5f9;background:none;border:1px solid #46566e;border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#b6c2d3}
-#note{font-size:13.5px;margin-top:10px}
-@media(max-width:760px){
- main{padding:14px 16px}h1{font-size:24px}#map{height:350px}
- #count b{font-size:42px}#count span,#best{font-size:13.5px}#best{top:6px}#count{top:4px}
- #row{display:block}#bars{width:100%;height:66px;margin-bottom:8px}#say{font-size:15px;min-height:46px}
- #btns{gap:8px}button{padding:8px 8px;font-size:13px}#lift{min-width:0}#btns{gap:6px}
+header{position:absolute;left:24px;top:20px;width:304px;z-index:2;pointer-events:none}
+#score{position:absolute;right:20px;top:18px;display:flex;gap:18px;z-index:2;pointer-events:none}
+#score>div{min-width:122px}
+#score span{display:block;font-size:15px;color:#b6c2d3;line-height:1.3}
+#score b{display:block;font:700 42px/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;font-feature-settings:"tnum";transition:opacity .4s}
+#score i{display:flex;gap:7px;margin-top:7px}
+#score u{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.75;transition:background-color .2s,opacity .2s}
+#score u.on{background:currentColor;opacity:1}
+.you{color:#ffd200}.mac{color:#38bdf8}
+#score .dim b{opacity:.5}
+header p{transition:opacity .6s}.on header p{opacity:0}
+#stage{position:absolute;inset:0 0 126px}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#ink{touch-action:pan-y pinch-zoom;cursor:crosshair;-webkit-tap-highlight-color:transparent;outline:none}
+#ink:focus-visible{box-shadow:inset 0 0 0 2px #ffd200}
+#foot{position:absolute;left:24px;right:24px;bottom:14px;height:118px;display:grid;grid-template-columns:minmax(0,1fr) 448px;column-gap:48px;align-content:end;pointer-events:none}
+#foot>*{pointer-events:auto}
+#talk{display:flex;align-items:center;gap:20px;min-height:58px}
+#say{flex:1;color:#f1f5f9;font-size:18px;line-height:1.36;text-wrap:pretty}
+button{font:600 16px/1 system-ui,sans-serif;color:#ffd200;background:#090e17;border:1.5px solid #ffd200;border-radius:4px;padding:0 18px;height:44px;white-space:nowrap;cursor:pointer}
+button:hover{background:#ffd200;color:#090e17}
+button:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
+button[hidden]{display:none}
+#ladder{position:relative;height:58px;font-size:13.5px;line-height:1.3;color:#b6c2d3}
+#ladder p{font-size:13.5px;position:absolute;left:0;top:0}
+#axis{position:absolute;left:5px;right:5px;top:31px;height:1.5px;background:#33445c}
+#axis s{position:absolute;top:-4px;width:1.5px;height:9px;margin-left:-.75px;background:#5b6f8b}
+#axis em{position:absolute;top:7px;font-style:normal;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#axis em:first-of-type{transform:none;margin-left:-5px}
+#axis .ours{color:#ffd200;transform:none;left:auto!important;right:-5px;text-align:right}
+#ladder .ours2{position:absolute;right:0;top:0;color:#ffd200;text-align:right}
+#axis .won{position:absolute;top:-6px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#ffd200;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#axis .won.on{transform:none}
+#axis .won.ring{transform:none;background:#090e17;box-shadow:inset 0 0 0 2px #ffd200}
+#now{position:absolute;top:-6px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.22);transition:left .5s}
+#note{grid-column:1/-1;font-size:12.5px;line-height:1.42;margin-top:12px;color:#b6c2d3}
+@media(max-width:899px){
+ main{max-width:640px;height:auto;min-height:0;max-height:none;padding:14px 16px 12px;display:flex;flex-direction:column;min-height:min(100svh,860px);overflow:visible}
+ header{position:static;width:auto}.on header p{opacity:1}h1{font-size:23px;margin-bottom:6px}header p{font-size:14.5px;line-height:1.36}
+ #score{position:static;gap:0;margin-top:9px}#score>div{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:end}
+ #score span{grid-column:1/-1;font-size:14px}#score b{font-size:30px;min-width:74px}#score i{gap:5px;margin:0 0 9px}#score u{width:8px;height:8px}
+ #stage{position:relative;inset:auto;flex:1 1 236px;min-height:236px;margin:0 -16px}
+ #foot{position:static;height:auto;display:block}
+ #talk{min-height:64px;align-items:flex-start;gap:12px;margin-top:2px}#say{font-size:15.5px}button{height:44px;padding:0 13px;font-size:15px}
+ #ladder{margin-top:6px}#note{margin-top:6px;font-size:11.5px;line-height:1.38}
 }
-</style></head><body><main>
-<h1>Find the best design in the fog</h1>
-<p>Tap the landscape to simulate one design, and reach a gain of 19 dB with as few simulations as you can.</p>
-<div id="stage">
-<canvas id="map" tabindex="0" role="application" aria-label="Landscape of amplifier designs. Arrow keys move the marker, Enter runs one simulation, N runs the point the model suggests."></canvas>
-<div id="count"><b id="n">0</b><span>simulations used</span></div>
-<div id="best"></div>
-</div>
-<p id="say" aria-live="polite"></p>
-<div id="row"><canvas id="bars" role="img" aria-label="Gain found by each simulation, against the 19 dB goal"></canvas>
-<div id="btns"><button id="next">Try the model’s point</button><button id="lift" aria-pressed="false">Lift the fog</button><button id="again">Start over</button></div></div>
-<p id="note">Computed: the gain of a textbook one-transistor amplifier at 28 GHz, and a Gaussian-process model fitted to your points. Illustrated: the device values and the fog. No lab software or measured data.</p>
-</main><script>
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="fig">
+<header><h1>How much must a machine learn to beat you?</h1>
+<p>Every spot on this ground is an amplifier, and the higher it lies, the more it amplifies. You and the machine get five simulations each.</p></header>
+<div id="score"><div class="you"><span>You</span><b id="s0">–</b><i id="d0"></i></div><div class="mac"><span>Machine</span><b id="s1">–</b><i id="d1"></i></div></div>
+<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" tabindex="0" role="application" aria-label="Ground seen from above at an angle. Arrow keys move your marker, Enter simulates the amplifier at that spot."></canvas></div>
+<div id="foot">
+<div id="talk"><p id="say" aria-live="polite"></p><button id="go" hidden></button></div>
+<div id="ladder"><p id="lt">Circuits the machine has studied</p><span class="ours2">FALCON data set</span><div id="axis"></div></div>
+<p id="note">Computed live: the lowest gain in the band of a textbook two-stage amplifier, and a Gaussian process that has studied such circuits. Component values are illustrative; a real circuit has far more knobs than two coils. FALCON, published with partners at NeurIPS 2025, used a data set of one million simulated circuits.</p>
+</div></main>
+<script>
 "use strict";
-/* CIRCUIT: common-source stage with a parallel-RLC load, B. Razavi, "RF Microelectronics", 2nd ed.
-   (2012), tuned-load amplifiers. |Av| = gm |Z|, |Z| = 1/|1/Rp + j(w0 C - 1/(w0 L))|, Rp = Q w0 L.
-   Square-law gm = sqrt(2 mu_n Cox (W/Lg) Id); C = C0 + c W. All device values are illustrative.
-   On resonance the gain goes as sqrt(W)/(C0 + c W), so the best width is W = C0/c = 60 um.
-   MODEL: Gaussian-process regression, squared-exponential kernel, Rasmussen & Williams (2006), eqs.
-   2.23-2.24; prior mean = mean of the samples. Fog opacity = posterior standard deviation.
-   NEXT POINT: expected improvement, Jones, Schonlau & Welch, J. Global Optimization 13 (1998), eq. 15. */
-const G=41,W0=10,W1=150,L0=100,L1=500,GOAL=19,F0=28e9,Q=5;
-const wOf=u=>W0+u*(W1-W0),lOf=v=>L0+v*(L1-L0);
-function gain(u,v){const w=wOf(u),l=lOf(v)*1e-12,o=2*Math.PI*F0,C=(60+w)*1e-15,
- gm=Math.sqrt(2*1e-4*(w/0.04)*5e-3),y=Math.hypot(1/(Q*o*l),o*C-1/(o*l));return 20*Math.log10(gm/y)}
-const LS=.2,SF=7,N2=G*G,truth=new Float64Array(N2);
-for(let i=0;i<N2;i++)truth[i]=gain((i%G)/(G-1),(i/G|0)/(G-1));
-const kern=(a,b)=>{const du=(a%G-b%G)/(G-1),dv=((a/G|0)-(b/G|0))/(G-1);return SF*SF*Math.exp(-(du*du+dv*dv)/(2*LS*LS))};
-let pts=[],mean=new Float64Array(N2).fill(8),sd=new Float64Array(N2).fill(SF),
- vM=mean.slice(),vS=sd.slice(),sugg=-1;
-function chol(A,n){for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=A[i][k]*A[j][k];
- A[i][j]=i===j?Math.sqrt(s):s/A[j][j]}return A}
-const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),
- p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
-function fit(){const n=pts.length;if(!n){mean.fill(8);sd.fill(SF);sugg=-1;return}
- const mu=pts.reduce((s,p)=>s+p.y,0)/n,best=Math.max(...pts.map(p=>p.y));
- const L=chol(pts.map((p,i)=>pts.map((q,j)=>kern(p.i,q.i)+(i===j?.02:0))),n),a=new Array(n),z=new Array(n);
- for(let i=0;i<n;i++){let s=pts[i].y-mu;for(let k=0;k<i;k++)s-=L[i][k]*a[k];a[i]=s/L[i][i]}
- let top=-1;const used=new Set(pts.map(p=>p.i));sugg=-1;
- for(let g=0;g<N2;g++){let m=mu,v=SF*SF;
-  for(let i=0;i<n;i++){let s=kern(g,pts[i].i);for(let k=0;k<i;k++)s-=L[i][k]*z[k];z[i]=s/L[i][i];m+=z[i]*a[i];v-=z[i]*z[i]}
-  mean[g]=m;sd[g]=Math.sqrt(Math.max(v,1e-6));
-  const t=(m-best)/sd[g],ei=(m-best)*cdf(t)+sd[g]*.3989423*Math.exp(-t*t/2);
-  if(ei>top&&!used.has(g)){top=ei;sugg=g}}}
-const $=id=>document.getElementById(id),map=$("map"),bars=$("bars"),c=map.getContext("2d"),b=bars.getContext("2d");
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=true,lifted=false,cur=-1,W=0,H=0,ang=-.62,t0=0,wake=0,msg="";
-function size(){const d=Math.min(devicePixelRatio||1,2);for(const k of[map,bars]){k.width=k.clientWidth*d;k.height=k.clientHeight*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}W=map.clientWidth;H=map.clientHeight;kick()}
-const bestY=()=>pts.length?Math.max(...pts.map(p=>p.y)):null;
-const metAt=()=>pts.findIndex(p=>p.y>=GOAL)+1;
-const place=i=>`width ${Math.round(wOf((i%G)/(G-1)))} µm, inductor ${Math.round(lOf((i/G|0)/(G-1)))} pH`;
-function text(){const m=metAt(),y=bestY();$("n").textContent=pts.length;
- $("best").innerHTML=y===null?"Goal <b>19 dB</b>":`Best so far <b>${y.toFixed(1)} dB</b><br>Goal <b>19 dB</b>`;
- $("say").textContent=lifted?"This is the true landscape. Drawing all of it took 1,681 simulations.":
-  m?`${demo?"Demo: goal":"Goal"} reached after ${m} simulation${m>1?"s":""}. Trying every point on this map takes 1,681.`+(demo?" Your turn: tap anywhere.":""):
-  msg||(demo?"Demo: each simulation clears some fog, and the model picks where to look next. Tap to take over.":
-  pts.length?"The fog is thin where the model is sure. The white ring is its next choice.":"Tap anywhere to run your first simulation.")}
-function probe(i,who){const old=pts.find(p=>p.i===i);
- if(old){msg="You already know this point. No simulation was used.";text();return}
- if(pts.length>=60){msg="60 simulations used. Start over to try again.";text();return}
- pts.push({i,y:truth[i],who,t:performance.now()});fit();
- msg=demo?"":`${truth[i].toFixed(1)} dB at ${place(i)}.`+(pts.length<3?" The white ring is where the model would look next.":"");text();kick()}
-function takeOver(){if(!demo)return;demo=false;pts=[];msg="";fit();text();kick()}
-/* view */
-function proj(u,v,h){const x=u-.5,y=v-.5,co=Math.cos(ang),si=Math.sin(ang),X=x*co-y*si,Y=x*si+y*co;
- const s=Math.min(W*.70,H*1.26),p=1/(1+Y*-.22);
- return[W/2+X*s*p,H*.56-(-Y)*s*.365*p-h*H*.33*p]}
-const FLOOR=-.15,ht=y=>Math.max(-.12,(y-2)/18);
-const ramp=[[-8,13,24,43],[4,10,52,96],[12,0,100,164],[17,56,189,248],[19.4,232,247,255]];
-function col(y,sh){let k=0;while(k<3&&y>ramp[k+1][0])k++;const A=ramp[k],B=ramp[k+1],t=Math.max(0,Math.min(1,(y-A[0])/(B[0]-A[0])));
- return"rgb("+[1,2,3].map(j=>Math.round(Math.min(255,(A[j]+(B[j]-A[j])*t)*sh))).join()+")"}
-const puff=document.createElement("canvas");puff.width=puff.height=96;{const q=puff.getContext("2d"),g=q.createRadialGradient(48,48,0,48,48,48);
- g.addColorStop(0,"rgba(158,176,200,.62)");g.addColorStop(.5,"rgba(140,160,188,.30)");g.addColorStop(1,"rgba(130,150,180,0)");q.fillStyle=g;q.fillRect(0,0,96,96)}
-let P=[];
-function label(s,x,y,al,colr){c.font="600 14px system-ui";c.textAlign=al;c.lineWidth=4;c.strokeStyle="#090e17";c.lineJoin="round";c.strokeText(s,x,y);c.fillStyle=colr;c.fillText(s,x,y)}
-function ring(i,color,r,dash){const[x,y]=P[i];c.beginPath();c.ellipse(x,y,r,r*.55,0,0,7);c.setLineDash(dash);
- c.lineWidth=5;c.strokeStyle="rgba(9,14,23,.7)";c.stroke();c.lineWidth=2.5;c.strokeStyle=color;c.stroke();c.setLineDash([])}
-function draw(now){c.clearRect(0,0,W,H);
- P=Array.from({length:N2},(_,i)=>proj((i%G)/(G-1),(i/G|0)/(G-1),ht(vM[i])));
- // painter's order, back row (large v) last to first: depth = rotated y
- const order=[],si=Math.sin(ang),co=Math.cos(ang);
- for(let r=0;r<G-1;r++)for(let q=0;q<G-1;q++)order.push([(q*si+r*co),r*G+q,0]);
- for(let r=0;r<G;r+=3)for(let q=0;q<G;q+=3)order.push([q*si+r*co+2,r*G+q,1]);
- order.sort((a,z)=>a[0]-z[0]);
- const ps=Math.min(W*.70,H*1.26)*.23;
- for(const[,i,fog]of order){
-  if(!fog){const a=P[i],d=P[i+1],e=P[i+G+1],f=P[i+G],m=(vM[i]+vM[i+G+1])/2,sh=1+Math.max(-.3,Math.min(.3,(vM[i]-vM[i+1]+vM[i+G]-vM[i])*.13));
-   c.beginPath();c.moveTo(...a);c.lineTo(...d);c.lineTo(...e);c.lineTo(...f);c.closePath();c.fillStyle=c.strokeStyle=col(m,sh);c.lineWidth=.8;c.fill();c.stroke()}
-  else{const s=Math.max(0,Math.min(1,(vS[i]/SF-.12)/.7));if(s<.02)continue;
-   const w=calm?0:now/1000;c.globalAlpha=s*.8;
-   c.drawImage(puff,P[i][0]-ps/2+Math.sin(w*.5+i)*7,P[i][1]-ps*.42+Math.cos(w*.4+i*2)*3,ps,ps*.72)}
-  c.globalAlpha=1}
- // cut faces of the block along the two front edges
- for(const[at,shade]of[[k=>[k/(G-1),1,(G-1)*G+k],"#0b2038"],[k=>[0,k/(G-1),k*G],"#0d2a4a"]]){
-  c.beginPath();for(let k=0;k<G;k++){const q=P[at(k)[2]];k?c.lineTo(...q):c.moveTo(...q)}
-  for(let k=G-1;k>=0;k--){const[u,v]=at(k);c.lineTo(...proj(u,v,FLOOR))}c.closePath();c.fillStyle=shade;c.fill()}
- // axes along the two front edges
- const small=W<600;
- label("Transistor width →",...axisPos(.5,1.0,20),"center","#b6c2d3");
- label(small?"Inductor →":"Inductor size →",...axisPos(0,.5,24),"center","#b6c2d3");
- for(const p of pts){const[x,y]=P[p.i],k=calm?1:Math.min(1,(now-p.t)/350),up=22+(1-k)*(1-k)*90,cl=p.who?"#f1f5f9":"#ffd200";
-  c.strokeStyle="#090e17";c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-up);c.stroke();c.strokeStyle=cl;c.lineWidth=2;c.stroke();
-  c.beginPath();c.arc(x,y-up,p.y>=GOAL?9:6,0,7);c.fillStyle=cl;c.fill();c.lineWidth=2;c.strokeStyle="#090e17";c.stroke();
-  if(p.y>=GOAL&&p===pts[metAt()-1])label(p.y.toFixed(1)+" dB",x,y-up-16,"center",cl)}
- if(sugg>=0&&!lifted&&!metAt()){const r=13+(calm?0:2.5*Math.sin(now/260));ring(sugg,"#fff",r,[]);const[x,y]=P[sugg];
-  const tx=Math.max(62,Math.min(W-62,x));c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(x,y-r*.55);c.lineTo(x,y-46);c.stroke();label("Model: look here",tx,y-52,"center","#fff")}
- if(cur>=0&&!demo){ring(cur,"#ffd200",10,[4,3]);if(!lifted&&pts.length&&cur!==sugg){const[x,y]=P[cur];
-  label(`guess ${mean[cur].toFixed(0)} ± ${sd[cur].toFixed(0)} dB`,Math.max(66,Math.min(W-66,x)),y-22,"center","#ffd200")}}
+/* ---------------------------------------------------------------- circuit
+   Two common-source stages in a row, each loaded by a coil that resonates with the capacitance at its node
+   (tuned amplifier; stagger tuning when the band is wide, as in Zhang, Hung & O, IEEE MWCL 18 (2008), doi 10.1109/LMWC.2007.915131). Gain of one stage: gm |Z|, with
+   1/Z = 1/(wL/Q + jwL) + jwC + 1/R. Height of the ground = smallest value of |A1 A2| between f1 and f2.
+   Normalised: frequency to the band centre f0, impedance to Z0 = 55 ohm, C to 1/(2 pi f0 Z0), L to Z0/(2 pi f0).
+   Illustrative values: Q 14 to 24, R 275 to 660 ohm, C 0.61 to 1.65 of nominal, gm (8 to 25 mS) set so that the summit
+   is 7 to 13.5. Published on-chip coils: Q 12 to 28 at 50 to 60 GHz (Razavi, IEEE TCAS-I 56 (2009), doi 10.1109/TCSI.2008.931648;
+   Masnadi Shirazi et al., IEEE JSSC 51 (2016), doi 10.1109/JSSC.2015.2511158). Checked against ngspice. */
+const LR = 4, Z0 = 55, SPREAD = .5;
+const BANDS = [[57, 64], [57, 71], [24.25, 29.5], [37, 43.5], [76, 81], [71, 76]];
+const rngOf = (s) => () => {
+  s = s + 0x6D2B79F5 | 0;
+  let t = Math.imul(s ^ s >>> 15, 1 | s);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+function draw(r, band) {
+  const U = (a, b) => a + (b - a) * r(), bw = band ? 2 * (band[1] - band[0]) / (band[1] + band[0]) : U(.06, .22);
+  return {
+    bw,
+    c: [Math.exp(U(-SPREAD, SPREAD)), Math.exp(U(-SPREAD, SPREAD))],
+    q: [U(14, 24), U(14, 24)],
+    r: [Math.exp(U(Math.log(5), Math.log(12))), Math.exp(U(Math.log(5), Math.log(12)))],
+    summit: Math.exp(U(Math.log(7), Math.log(13.5))),
+    g: 1, // gm1 gm2 Z0^2, set later from the summit
+    band,
+  };
 }
-function axisPos(u,v,dy){const[x,y]=proj(u,v,FLOOR);return[x+(u?W*.06:-W*.06),y+dy]}
-function drawBars(){const w=bars.clientWidth,h=bars.clientHeight,top=8,base=h-6,sc=(base-top)/22,yy=v=>base-Math.max(.8,v)*sc;b.clearRect(0,0,w,h);
- const step=Math.min(22,(w-64)/Math.max(1,pts.length));
- pts.forEach((p,i)=>{b.fillStyle=p.who?"#f1f5f9":"#ffd200";b.globalAlpha=p.y>=GOAL?1:.8;b.fillRect(i*step,yy(p.y),Math.max(2,step*.6),base-yy(p.y))});b.globalAlpha=1;
- b.strokeStyle="#b6c2d3";b.setLineDash([4,4]);b.beginPath();b.moveTo(0,yy(GOAL));b.lineTo(w-58,yy(GOAL));b.stroke();b.setLineDash([]);
- b.fillStyle="#b6c2d3";b.font="13px system-ui";b.textAlign="right";b.fillText("19 dB",w,yy(GOAL)+5);
- b.strokeStyle="#46566e";b.beginPath();b.moveTo(0,base+.5);b.lineTo(w-58,base+.5);b.stroke()}
-let raf=0,demoAt=0;
-function frame(now){raf=0;const f=calm?1:.12;let mv=0;
- for(let i=0;i<N2;i++){const m=lifted?truth[i]:mean[i],s=lifted?0:sd[i];vM[i]+=(m-vM[i])*f;vS[i]+=(s-vS[i])*f}
- if(!calm&&demo){t0+=16;ang=-.62+.10*Math.sin(t0/3800)}
- if(demo&&!calm&&now>demoAt){if(demoAt){if(metAt()){pts=[];fit();seed();demoAt=now+1800}else{probe(sugg,1);demoAt=now+(metAt()?6500:1500)}}else demoAt=now+1800}
- draw(now);drawBars();
- if(!calm&&!document.hidden&&visible)raf=requestAnimationFrame(frame)}
-let visible=true;
-function kick(){if(!raf)raf=requestAnimationFrame(frame)}
-new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)kick()}).observe(map);
-document.addEventListener("visibilitychange",kick);
-function seed(){for(const[q,r]of[[8,30],[31,28],[22,6]])probe(r*G+q,0)}
-function pick(e){const R=map.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;let o=-1,d=1600;
- P.forEach((p,i)=>{const k=(p[0]-x)**2+(p[1]-y)**2;if(k<d){d=k;o=i}});return o}
-map.addEventListener("pointermove",e=>{if(e.pointerType==="touch"||demo)return;cur=pick(e);kick()});
-map.addEventListener("pointerleave",()=>{cur=-1;kick()});
-map.addEventListener("click",e=>{const i=pick(e);if(i<0)return;takeOver();setLift(false);probe(i,0)});
-map.addEventListener("keydown",e=>{const m={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
- if(m){e.preventDefault();takeOver();if(cur<0)cur=20*G+20;else{const q=Math.max(0,Math.min(40,cur%G+m[0])),r=Math.max(0,Math.min(40,(cur/G|0)+m[1]));cur=r*G+q}kick()}
- else if(e.key==="Enter"||e.key===" "){e.preventDefault();takeOver();if(cur<0)cur=20*G+20;setLift(false);probe(cur,0)}
- else if(e.key==="n"||e.key==="N")$("next").click()});
-function setLift(v){lifted=v;$("lift").setAttribute("aria-pressed",v);$("lift").textContent=v?"Fog back":"Lift the fog";text();kick()}
-$("next").onclick=()=>{takeOver();setLift(false);probe(sugg<0?20*G+20:sugg,1)};
-$("lift").onclick=()=>{takeOver();setLift(!lifted)};
-$("again").onclick=()=>{demo=false;pts=[];msg="";cur=-1;fit();setLift(false)};
-new ResizeObserver(size).observe(bars);addEventListener("resize",size);
-seed();if(calm)for(let i=0;i<3&&!metAt();i++)probe(sugg,1);
-vM.set(mean);vS.set(sd);text();size();
+/* |Z| of stage i, coil l, frequency w */
+function tank(p, i, l, w) {
+  const Q = p.q[i], d = w * l * (1 + 1 / (Q * Q));
+  return 1 / Math.hypot(1 / (Q * d) + 1 / p.r[i], w * p.c[i] - 1 / d);
+}
+const coilOf = (t) => Math.pow(LR, t - .5); // side of the ground 0..1 -> coil, ratio 1:4
+const picoH = (p, t) => coilOf(t) * Z0 / (Math.PI * (p.band[0] + p.band[1]) * 1e9) * 1e12;
+/* the height of one spot */
+function gain(p, u, v, nf = 33) {
+  let m = 1e9;
+  const a = coilOf(u), b = coilOf(v);
+  for (let k = 0; k < nf; k++) {
+    const w = 1 + p.bw * (k / (nf - 1) - .5), y = tank(p, 0, a, w) * tank(p, 1, b, w);
+    if (y < m) m = y;
+  }
+  return m * p.g;
+}
+/* the height of n x n spots */
+function mapOf(p, n, nf) {
+  const A = new Float64Array(n * nf), B = new Float64Array(n * nf), o = new Float32Array(n * n);
+  for (let k = 0; k < nf; k++) {
+    const w = 1 + p.bw * (k / (nf - 1) - .5);
+    for (let i = 0; i < n; i++) {
+      const l = coilOf(i / (n - 1));
+      A[i * nf + k] = tank(p, 0, l, w) * p.g;
+      B[i * nf + k] = tank(p, 1, l, w);
+    }
+  }
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      let m = 1e9;
+      for (let k = 0; k < nf; k++) {
+        const y = A[i * nf + k] * B[j * nf + k];
+        if (y < m) m = y;
+      }
+      o[j * n + i] = m;
+    }
+  }
+  return o;
+}
+
+/* ---------------------------------------------------------------- machine
+   Gaussian-process regression on the square root of the gain. Prior mean and covariance: sample mean and covariance of
+   the circuits studied, plus a small squared-exponential term. Prediction: Rasmussen & Williams, Gaussian Processes for
+   Machine Learning (2006), eqs. 2.38 and 2.24. Next point: expected improvement, Jones, Schonlau & Welch, J. Global
+   Optimization 13 (1998) 455, eq. 15. A prior learned from earlier tasks: Wang et al., JMLR 25 (2024) no. 212.
+   Used for sizing circuits: Lyu et al., IEEE TCAS-I 65 (2018), doi 10.1109/TCSI.2017.2768826.
+   Each simulation tells the machine one number, the gain at that point. */
+const M = 49, NODES = M * M, SHOTS = 5, EPS = .25, LS = .2, NOISE = .03;
+const K1 = Array.from({ length: M }, (_, d) => Math.exp(-((d / (M - 1)) ** 2) / (2 * LS * LS)));
+const cdf = (z) => {
+  const t = 1 / (1 + .2316419 * Math.abs(z)),
+    d = .3989422804 * Math.exp(-z * z / 2),
+    p = d * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - p : p;
+};
+const lib = [], libRng = rngOf(2 * 7919);
+const topOf = (a) => {
+  let b = 0;
+  for (let i = 1; i < a.length; i++) if (a[i] > a[b]) b = i;
+  return b;
+};
+function readUp(n) {
+  while (lib.length < n) {
+    const p = draw(libRng), f = mapOf(p, M, 13), k = p.summit / f[topOf(f)];
+    for (let g = 0; g < NODES; g++) f[g] = Math.sqrt(f[g] * k);
+    lib.push(f);
+  }
+}
+const mind = { n: 0, m: null, v0: null, mu: null, va: null, at: [], y: [], C: [], W: [], A: null, B: null };
+function study(n) {
+  if (mind.n === n) return;
+  readUp(n);
+  const m = new Float64Array(NODES), v = new Float64Array(NODES).fill(EPS * EPS);
+  for (let s = 0; s < n; s++) {
+    const f = lib[s];
+    for (let g = 0; g < NODES; g++) m[g] += f[g] / n;
+  }
+  if (n > 1) {
+    for (let s = 0; s < n; s++) {
+      const f = lib[s];
+      for (let g = 0; g < NODES; g++) v[g] += (f[g] - m[g]) ** 2 / (n - 1);
+    }
+  }
+  Object.assign(mind, { n, m, v0: v });
+}
+function forget() {
+  Object.assign(mind, { at: [], y: [], C: [], W: [], mu: mind.m.slice(), va: mind.v0.slice(), A: dream(), B: dream() });
+}
+function kernel(g) {
+  const { n, m } = mind, c = new Float64Array(NODES), gi = g % M, gj = g / M | 0;
+  if (n > 1) {
+    for (let s = 0; s < n; s++) {
+      const f = lib[s], a = (f[g] - m[g]) / (n - 1);
+      for (let h = 0; h < NODES; h++) c[h] += a * (f[h] - m[h]);
+    }
+  }
+  for (let h = 0; h < NODES; h++) c[h] += EPS * EPS * K1[Math.abs(h % M - gi)] * K1[Math.abs((h / M | 0) - gj)];
+  return c;
+}
+function solve(A, B) {
+  const k = A.length, a = A.map((r) => r.slice()), b = B.map((r) => r.slice());
+  for (let i = 0; i < k; i++) {
+    const p = a[i][i];
+    for (let j = 0; j < k; j++) a[i][j] /= p;
+    for (let h = 0; h < NODES; h++) b[i][h] /= p;
+    for (let r = 0; r < k; r++) {
+      if (r !== i) {
+        const f = a[r][i], x = b[r], z = b[i];
+        for (let j = 0; j < k; j++) a[r][j] -= f * a[i][j];
+        for (let h = 0; h < NODES; h++) x[h] -= f * z[h];
+      }
+    }
+  }
+  return b;
+}
+function learn(g, gainValue) {
+  const o = mind;
+  o.at.push(g);
+  o.y.push(Math.sqrt(gainValue));
+  o.C.push(kernel(g));
+  const A = o.at.map((a, i) => o.C.map((c, j) => c[a] + (i === j ? NOISE * NOISE : 0))), k = o.at.length;
+  o.W = solve(A, o.C);
+  for (let h = 0; h < NODES; h++) {
+    let a = o.m[h], b = o.v0[h];
+    for (let i = 0; i < k; i++) {
+      a += o.W[i][h] * (o.y[i] - o.m[o.at[i]]);
+      b -= o.W[i][h] * o.C[i][h];
+    }
+    o.mu[h] = a;
+    o.va[h] = Math.max(b, 1e-9);
+  }
+  for (const d of [o.A, o.B]) {
+    const r = o.at.map((a) => d[a]);
+    for (let i = 0; i < k; i++) for (let h = 0; h < NODES; h++) d[h] -= o.W[i][h] * r[i];
+  }
+}
+function nextPoint() {
+  const o = mind, best = o.y.length ? Math.max(...o.y) : 0;
+  let top = -1e99, at = 0;
+  for (let h = 0; h < NODES; h++) {
+    if (o.at.includes(h)) continue;
+    const s = Math.sqrt(o.va[h]), d = o.mu[h] - best;
+    const a = o.y.length ? d * cdf(d / s) + s * .3989422804 * Math.exp(-d * d / (2 * s * s)) : o.mu[h];
+    if (a > top) {
+      top = a;
+      at = h;
+    }
+  }
+  return at;
+}
+/* A random landscape from the prior, minus its mean. After each simulation learn() turns it into a sample of what is
+   still possible (Matheron's rule), so mu + A cos t + B sin t wanders through landscapes that fit all points so far. */
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283185307 * Math.random());
+const CH = (() => {
+  const L = Array.from({ length: M }, () => new Float64Array(M));
+  for (let i = 0; i < M; i++) {
+    for (let j = 0; j <= i; j++) {
+      let s = K1[i - j] + (i === j ? 1e-7 : 0);
+      for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      L[i][j] = i === j ? Math.sqrt(Math.max(s, 1e-12)) : s / L[j][j];
+    }
+  }
+  return L;
+})();
+function dream() {
+  const o = new Float64Array(NODES), T = new Float64Array(NODES), { n, m } = mind;
+  for (let i = 0; i < M; i++) {
+    for (let k = 0; k <= i; k++) for (let j = 0, a = CH[i][k]; j < M; j++) T[i * M + j] += a * (Z[k * M + j] = k === i ? gauss() : Z[k * M + j]);
+  }
+  for (let i = 0; i < M; i++) {
+    for (let j = 0; j < M; j++) {
+      let s = 0;
+      for (let k = 0; k <= j; k++) s += T[i * M + k] * CH[j][k];
+      o[i * M + j] = s * EPS;
+    }
+  }
+  if (n > 1) {
+    for (let s = 0; s < n; s++) {
+      const a = gauss() / Math.sqrt(n - 1), f = lib[s];
+      for (let h = 0; h < NODES; h++) o[h] += a * (f[h] - m[h]);
+    }
+  }
+  return o;
+}
+const Z = new Float64Array(NODES);
+
+/* ---------------------------------------------------------------- view */
+const $ = (id) => document.getElementById(id), glc = $("gl"), ink = $("ink"), ctx = ink.getContext("2d"), stage = $("stage");
+const calmQ = matchMedia("(prefers-reduced-motion: reduce)");
+let calm = calmQ.matches;
+const HS = .038, N = 257, GOLD = "#ffd200", SKY = "#38bdf8", INK = "#f1f5f9", SOFT = "#b6c2d3";
+const view = { yaw: Math.PI / 4, turn: 0, spin: 0, pitch: .6, taken: [], F: 1, D: 3.3, cx: 0, cy: 0, W: 1, H: 1, small: false };
+function P3(u, v, z) {
+  const X = u - .5,
+    Y = v - .5,
+    c = Math.cos(view.yaw),
+    s = Math.sin(view.yaw),
+    a = X * c - Y * s,
+    b = X * s + Y * c,
+    cp = Math.cos(view.pitch),
+    sp = Math.sin(view.pitch),
+    k = view.F / (view.D + b * cp - z * sp);
+  return [view.cx + a * k, view.cy - (z * cp + b * sp) * k, k];
+}
+/* the spot under a screen point, on the level z */
+function pick(x, y, z = 0) {
+  const cp = Math.cos(view.pitch),
+    sp = Math.sin(view.pitch),
+    a = (view.cy - y) / view.F,
+    e = sp - a * cp,
+    b = (a * view.D - z * (cp + a * sp)) / e,
+    X = (x - view.cx) * (view.D + b * cp - z * sp) / view.F,
+    c = Math.cos(view.yaw),
+    s = Math.sin(view.yaw),
+    u = X * c + b * s + .5,
+    v = -X * s + b * c + .5,
+    m = z ? 0 : .05;
+  return e <= 0 || u < -m || v < -m || u > 1 + m || v > 1 + m ? null : [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))];
+}
+/* before the game a tap may meet the mountain or the net instead of the ground */
+function pickAny(x, y) {
+  const at = (f, n, q) => f[Math.round(q[1] * (n - 1)) * n + Math.round(q[0] * (n - 1))];
+  for (let z = .6; z > 0; z -= .006) {
+    const q = pick(x, y, z);
+    if (q && Math.max(S.up * at(truth.h, N, q), S.sheet > .4 ? at(cur, M, q) ** 2 * HS : 0) >= z) return q;
+  }
+  return pick(x, y);
+}
+function fit() {
+  const W = stage.clientWidth, H = stage.clientHeight, small = W < 760;
+  Object.assign(view, { W, H, small, pitch: small ? .80 : .58 });
+  for (const [c, r] of [[glc, Math.min(devicePixelRatio || 1, 2)], [ink, Math.min(devicePixelRatio || 1, 3)]]) {
+    c.width = Math.round(W * r);
+    c.height = Math.round(H * r);
+    c.r = r;
+  }
+  const o = ink.getBoundingClientRect();
+  view.taken = small ? [] : [$("fig").querySelector("header"), $("score")].map((e) => {
+    const r = e.getBoundingClientRect();
+    return [r.left - o.left - 8, r.top - o.top, r.right - o.left + 8, r.bottom - o.top + 6];
+  });
+  frameUp(true);
+}
+/* largest picture that holds the ground, its rulers, every light with its label and, once revealed, the summit */
+const EDGE = [[1.02, -.12, 0, 0], [-.12, 1.02, 0, 0], [-.02, -.17, 0, 0], [-.17, -.02, 0, 0], [1, 1, 0, 14], [.5, .5, .36, 24]];
+const goal = { F: 1, cx: 0, cy: 0 };
+function frameUp(now) {
+  const { W, H, small, D } = view,
+    cp = Math.cos(view.pitch),
+    sp = Math.sin(view.pitch),
+    mb = small ? 6 : 2,
+    mt = 4,
+    mx = small ? 6 : 172,
+    h = Math.SQRT1_2;
+  const at = ([u, v, z, pad = 0]) => {
+      const a = (u - v) * h, b = (u + v - 1) * h, k = 1 / (D + b * cp - z * sp);
+      return [a * k, -(z * cp + b * sp) * k, pad];
+    },
+    q = [
+      ...EDGE,
+      ...G.lights.filter((l) => l.hit !== null).map((l) => [l.u, l.v, l.y * HS, small ? 26 : 34]),
+      ...(G.net ? [((g) => [(g % M) / (M - 1), (g / M | 0) / (M - 1), mind.mu[g] ** 2 * HS * 1.06, 8])(topOf(mind.mu))] : []),
+      ...(G.show ? [[truth.u, truth.v, truth.top * HS, small ? 46 : 58]] : []),
+    ].map(at);
+  const x0 = Math.min(...q.map((p) => p[0])), x1 = Math.max(...q.map((p) => p[0])), y1 = Math.max(...q.map((p) => p[1]));
+  let F = (W - 2 * mx) / (x1 - x0);
+  for (const [, y, pad] of q) if (y < y1) F = Math.min(F, (H - mb - mt - pad) / (y1 - y));
+  const slack = H - mb - mt - F * (y1 - Math.min(...q.map((p) => p[1] - p[2] / F)));
+  let cx = W / 2 + (small ? 0 : Math.min(66, (W - 860) * .22));
+  if (G.show && !small) {
+    const x = cx + q[q.length - 1][0] * F, [a, b] = view.taken;
+    cx += Math.max(0, Math.min(60, a[2] - 40 + 70 - x)) - Math.max(0, Math.min(110, x + 78 - b[0]));
+  } // a summit to the side: slide away from the text there
+  Object.assign(goal, { F, cx, cy: H - mb - y1 * F - (small ? slack * .5 : 0) });
+  if (now) Object.assign(view, goal);
+}
+
+/* ---------------------------------------------------------------- scene, WebGL2 */
+const S = { sway: .05, wave: -1, wx: 0, wy: 0, wc: 0, up: 0, line: 9, day: 0, el: .2, sheet: 0, shade: null };
+const truth = { h: new Float32Array(N * N), top: 1, u: 0, v: 0 }, cur = new Float32Array(NODES), sheetTex = new Float32Array(NODES * 2);
+/* radius of a shaft: the visitor's earlier ones shrink to pins (l.f goes to 0) */
+const rad = (l) => (l.who ? .016 : .0075 + .0295 * l.f) * (view.small ? 1.2 : 1);
+function makeScene() {
+  const gl = glc.getContext("webgl2", { alpha: false, antialias: true });
+  if (!gl || gl.isContextLost()) return null;
+  const PRE = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;uniform vec4 V,P;uniform vec2 R;uniform float px;
+`,
+    PROJ = `invariant gl_Position;
+vec4 proj(vec3 p){float a=p.x*V.x-p.y*V.y,b=p.x*V.y+p.y*V.x,u=p.z*V.z+b*V.w,w=P.y+b*V.z-p.z*V.w;
+return vec4((2.*P.z/R.x-1.)*w+2.*P.x/R.x*a,(1.-2.*P.w/R.y)*w+2.*P.x/R.y*u,2.667*w-7.333,w);}
+`,
+    LIB = `float ln(float x,float w){float f=abs(fract(x-.5)-.5)/max(fwidth(x),1e-5);return 1.-smoothstep(w-.5,w+.5,f);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)-.5;}
+`;
+  const prog = (v, f) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, PRE + PROJ + v], [gl.FRAGMENT_SHADER, PRE + LIB + f]]) {
+      const h = gl.createShader(t);
+      gl.shaderSource(h, s);
+      gl.compileShader(h);
+      if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error("Shader: " + gl.getShaderInfoLog(h));
+      gl.attachShader(p, h);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("Link: " + gl.getProgramInfoLog(p));
+    const u = {};
+    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+      const a = gl.getActiveUniform(p, i), k = a.name.replace("[0]", "");
+      u[k] = gl.getUniformLocation(p, a.name);
+    }
+    return { p, u };
+  };
+  const ground = prog(
+    `uniform sampler2D T;uniform int N;uniform float up;out vec2 q;out float h;out vec3 n;
+float H(ivec2 c){return texelFetch(T,clamp(c,ivec2(0),ivec2(N-1)),0).r*up;}
+void main(){ivec2 c=ivec2(gl_VertexID%N,gl_VertexID/N);q=vec2(c)/float(N-1);h=H(c);
+n=normalize(vec3(H(c-ivec2(1,0))-H(c+ivec2(1,0)),H(c-ivec2(0,1))-H(c+ivec2(0,1)),2./float(N-1)));gl_Position=proj(vec3(q-.5,h));}`,
+    `in vec2 q;in float h;in vec3 n;out vec4 o;uniform sampler2D S;uniform int N,nl;uniform float up,hs,top,el,line,day;uniform vec4 L[12],W;
+vec3 ramp(float t){vec3 a=vec3(.035,.085,.165),b=vec3(.03,.215,.40),c=vec3(0.,.392,.643),d=vec3(.22,.741,.973),e=vec3(.955,.985,1.);
+return t<.3?mix(a,b,t/.3):t<.58?mix(b,c,(t-.3)/.28):t<.84?mix(c,d,(t-.58)/.26):mix(d,e,(t-.84)/.16);}
+void main(){vec3 c=vec3(.043,.068,.110);float g=max(ln(q.x*8.,.5*px),ln(q.y*8.,.5*px));
+c=mix(c,vec3(.115,.170,.255),g*.75);float k=h/hs,cl=ln(k,.5*px)*smoothstep(.02,.2,up);
+c=mix(c,vec3(.20,.31,.46),cl*.55);
+if(day>0.){vec3 s=vec3(-.7071*cos(el),.7071*cos(el),sin(el));float df=max(dot(normalize(n),s),0.),sh=texture(S,(q*float(N-1)+.5)/float(N)).r;
+vec3 rk=ramp(clamp(h/top,0.,1.)),lit=rk*(vec3(.30,.40,.54)+vec3(.98,.94,.88)*df*sh);lit=mix(lit,vec3(.80,.93,1.),cl*.20);
+float d=smoothstep(line-.03,line+.03,h)*day;c=mix(c,lit,d);c+=vec3(.42,.62,.75)*exp(-pow((h-line)/(2.6*px*max(fwidth(h),1e-5)),2.))*day*.7*step(line,top);}
+for(int i=0;i<nl;i++){float r=distance(q,L[i].xy);vec3 k3=L[i].w<.5?vec3(1.,.823,0.):vec3(.22,.741,.973);
+c+=k3*L[i].z*exp(-r*r/.0016)*.42;}
+if(W.z>0.){float r=distance(q,W.xy)-W.z;c+=(W.w<.5?vec3(1.,.823,0.):vec3(.22,.741,.973))*(exp(-r*r*2600.)*.75+exp(-r*r*60.)*step(r,0.)*.16)*max(0.,1.-W.z/1.3);}
+o=vec4(c+hash(gl_FragCoord.xy)/255.,1.);}`,
+  );
+  const skirt = prog(
+    `uniform sampler2D T;uniform int N,E;uniform float up;out float h,z;
+void main(){int i=gl_VertexID/2;ivec2 c=E==0?ivec2(i,0):ivec2(0,i);h=texelFetch(T,c,0).r*up;z=gl_VertexID%2==0?h:0.;gl_Position=proj(vec3(vec2(c)/float(N-1)-.5,z));}`,
+    `in float h,z;out vec4 o;uniform float hs,up,day;uniform int E;void main(){vec3 c=mix(vec3(.040,.063,.103),E==0?vec3(.045,.105,.185):vec3(.055,.135,.235),clamp(z/.30,0.,1.));
+c=mix(c,vec3(.16,.26,.40),ln(z/hs,.5*px)*.5*step(.3*hs,z));float t=(h-z)/max(fwidth(z),1e-5);c=mix(c,mix(vec3(.20,.31,.46),vec3(.45,.72,.88),day),1.-smoothstep(.7*px,.7*px+1.,t));
+o=vec4(c+hash(gl_FragCoord.xy)/255.,1.);}`,
+  );
+  const sheet = prog(
+    `uniform sampler2D B;uniform int K,G;uniform float hs;out vec2 q;out float h,cf;
+vec2 at(ivec2 c){return texelFetch(B,clamp(c,ivec2(0),ivec2(K-1)),0).rg;}
+vec4 cr(float t){return vec4(((-.5*t+1.)*t-.5)*t,(1.5*t-2.5)*t*t+1.,((-1.5*t+2.)*t+.5)*t,(.5*t-.5)*t*t);}
+void main(){ivec2 g=ivec2(gl_VertexID%G,gl_VertexID/G);q=vec2(g)/float(G-1);vec2 p=q*float(K-1);ivec2 b=ivec2(floor(p));vec2 f=p-vec2(b);vec4 x=cr(f.x),y=cr(f.y);vec2 s=vec2(0.);
+for(int j=0;j<4;j++)for(int i=0;i<4;i++)s+=at(b+ivec2(i-1,j-1))*x[i]*y[j];h=s.x*s.x*hs+.004;cf=s.y;gl_Position=proj(vec3(q-.5,h));}`,
+    `in vec2 q;in float h,cf;out vec4 o;uniform float al,hs;void main(){float l=max(ln(q.x*24.,.5*px),ln(q.y*24.,.5*px)),e=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
+float hi=smoothstep(0.,9.,h/hs);float a=al*(.05+.05*hi+l*mix(.20,.92,cf)*mix(.55,1.,hi));vec3 c=mix(vec3(.10,.46,.80),vec3(.38,.80,1.),hi);o=vec4(c*a,a);}`,
+  );
+  const LOOK = `uniform sampler2D T;uniform int N;uniform vec4 C;uniform float k,lv;
+float B(vec2 q){vec2 p=clamp(q,0.,1.)*float(N-1);ivec2 b=min(ivec2(floor(p)),ivec2(N-2));vec2 f=p-vec2(b);
+return mix(mix(texelFetch(T,b,0).r,texelFetch(T,b+ivec2(1,0),0).r,f.x),mix(texelFetch(T,b+ivec2(0,1),0).r,texelFetch(T,b+ivec2(1,1),0).r,f.x),f.y);}
+`;
+  const beam = prog(
+    LOOK +
+      `out float t,e;void main(){float a=float(gl_VertexID/2)/40.*6.2831853;vec2 d=vec2(cos(a),sin(a));t=gl_VertexID%2==0?1.:0.;e=abs(d.x*V.y+d.y*V.x);
+vec2 q=clamp(C.xy+d*C.w,0.,1.);gl_Position=proj(vec3(q-.5,t*k*(lv>.5?C.z:B(q))));}`,
+    `in float t,e;out vec4 o;uniform vec4 K;void main(){float a=K.a*(.16+.44*t*t)*(.25+.75*e*e);o=vec4(K.rgb*a,0.);}`,
+  );
+  const plate = prog(
+    LOOK + `out float r,h;out vec3 n;
+void main(){int c=gl_VertexID/6,m=gl_VertexID%6;int ring=c/36,seg=c%36;ring+=(m==1||m==2||m==4)?1:0;seg+=(m==2||m==4||m==5)?1:0;r=float(ring)/5.;float a=float(seg)/36.*6.2831853;
+vec2 q=C.xy+vec2(cos(a),sin(a))*r*C.w;float z0=B(C.xy);h=lv>.5?z0:B(q);float e=.012;vec2 qq=lv>.5?C.xy:q;
+n=lv>.5?vec3(0.,0.,1.):normalize(vec3(B(qq-vec2(e,0.))-B(qq+vec2(e,0.)),B(qq-vec2(0.,e))-B(qq+vec2(0.,e)),2.*e));gl_Position=proj(vec3(clamp(q,0.,1.)-.5,h*k+.002));}`,
+    `in float r,h;in vec3 n;out vec4 o;uniform float hs;uniform vec4 K;void main(){float d=max(dot(normalize(n),normalize(vec3(-.55,.35,.75))),0.);
+float w=fwidth(r),rim=smoothstep(1.-w*2.2*px,1.-w*1.2*px,r);vec3 c=K.rgb*(.10+.42*d);c=mix(c,K.rgb*.95,ln(h/hs*2.,.4*px)*.35);c=mix(c,mix(K.rgb,vec3(1.),.18),rim);o=vec4(c*K.a,K.a);}`,
+  );
+  const glow = prog(
+    `uniform vec4 C;out vec2 e;void main(){e=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;vec4 p=proj(vec3(C.xy-.5,C.z));p.xy+=e*C.w/R*2.*p.w;p.z-=.03*p.w;gl_Position=p;}`,
+    `in vec2 e;out vec4 o;uniform vec4 K;void main(){float r=dot(e,e);if(r>1.)discard;float a=K.a*(exp(-r*7.)*.55+exp(-r*90.)*1.2)*(1.-r);o=vec4(K.rgb*a+vec3(1.)*K.a*exp(-r*160.)*.8,0.);}`,
+  );
+  const grid = (n) => {
+    const ix = new Uint32Array((n - 1) * (n - 1) * 6);
+    let k = 0;
+    for (let j = 0; j < n - 1; j++) {
+      for (let i = 0; i < n - 1; i++) {
+        const a = j * n + i;
+        ix.set([a, a + 1, a + n, a + 1, a + n + 1, a + n], k);
+        k += 6;
+      }
+    }
+    const b = gl.createBuffer(), v = gl.createVertexArray();
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { v, n: k };
+  };
+  const big = grid(N), net = grid(97), bare = gl.createVertexArray();
+  const tex = (u, f) => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + u);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, f);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  tex(0, gl.NEAREST);
+  tex(1, gl.LINEAR);
+  tex(2, gl.NEAREST);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const shade = new Uint8Array(N * N), sh = new Float32Array(N * N);
+  function shadows() { // sun from the left of the picture: carry the shadow height along the diagonals of the grid
+    const t = Math.SQRT2 / (N - 1) * Math.tan(S.el), h = truth.h, w = .014;
+    for (let i = 0; i < N; i++) {
+      for (let j = N - 1; j >= 0; j--) {
+        const a = j * N + i;
+        sh[a] = i && j < N - 1 ? Math.max(h[a + N - 1], sh[a + N - 1]) - t : -1;
+        shade[a] = 255 * Math.max(0, Math.min(1, (h[a] - sh[a] + w) / (2 * w)));
+      }
+    }
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, N, N, 0, gl.RED, gl.UNSIGNED_BYTE, shade);
+  }
+  function upload() {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, N, N, 0, gl.RED, gl.FLOAT, truth.h);
+    S.shade = null;
+  }
+  const use = (o) => {
+    gl.useProgram(o.p);
+    const c = Math.cos, s = Math.sin, v = view;
+    gl.uniform4f(o.u.V, c(v.yaw), s(v.yaw), c(v.pitch), s(v.pitch));
+    gl.uniform4f(o.u.P, v.F, v.D, v.cx, v.cy);
+    gl.uniform2f(o.u.R, v.W, v.H);
+    if (o.u.px) gl.uniform1f(o.u.px, glc.r);
+    if (o.u.hs) gl.uniform1f(o.u.hs, HS);
+    if (o.u.T) gl.uniform1i(o.u.T, 0);
+    if (o.u.S) gl.uniform1i(o.u.S, 1);
+    if (o.u.B) gl.uniform1i(o.u.B, 2);
+    if (o.u.N) gl.uniform1i(o.u.N, N);
+    return o.u;
+  };
+  const rgb = (w) => w ? [.22, .741, .973] : [1, .823, 0];
+  function render(lights) {
+    gl.viewport(0, 0, glc.width, glc.height);
+    gl.clearColor(.0353, .0549, .0902, 1);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); // the mask must be open for the clear
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.BLEND);
+    if (S.day > 0 && S.shade !== S.el) {
+      shadows();
+      S.shade = S.el;
+    }
+    let u = use(ground);
+    gl.uniform1f(u.up, S.up);
+    gl.uniform1f(u.top, truth.top * HS);
+    gl.uniform1f(u.el, S.el);
+    gl.uniform1f(u.line, S.line);
+    gl.uniform1f(u.day, S.day);
+    const on = lights.filter((l) => l.a > 0 && l.k > 0).slice(0, 12), L = new Float32Array(48);
+    on.forEach((l, i) => L.set([l.u, l.v, l.a * (1 - S.day * .8), l.who], i * 4));
+    gl.uniform1i(u.nl, on.length);
+    gl.uniform4f(u.W, S.wx, S.wy, S.wave, S.wc);
+    gl.uniform4fv(u.L, L);
+    gl.bindVertexArray(big.v);
+    gl.drawElements(gl.TRIANGLES, big.n, gl.UNSIGNED_INT, 0);
+    gl.bindVertexArray(bare);
+    if (S.up > .001) {
+      u = use(skirt);
+      gl.uniform1f(u.up, S.up);
+      gl.uniform1f(u.day, S.day * (S.line < .1 ? 1 : 0));
+      for (const e of [0, 1]) {
+        gl.uniform1i(u.E, e);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * N);
+      }
+    }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    u = use(plate);
+    for (const l of lights) {
+      if (l.a <= 0 || l.k <= 0 || l.p <= 0) continue;
+      gl.uniform4f(u.C, l.u, l.v, 0, rad(l));
+      gl.uniform1f(u.k, l.k);
+      gl.uniform1f(u.lv, l.who);
+      gl.uniform4f(u.K, ...rgb(l.who), l.a * l.p);
+      gl.drawArrays(gl.TRIANGLES, 0, 36 * 5 * 6);
+    }
+    gl.depthMask(false);
+    u = use(beam);
+    for (const l of lights) {
+      if (l.a <= 0 || l.k <= 0 || l.p <= 0) continue;
+      gl.uniform4f(u.C, l.u, l.v, l.y * HS, rad(l));
+      gl.uniform1f(u.k, l.k);
+      gl.uniform1f(u.lv, l.who);
+      gl.uniform4f(u.K, ...rgb(l.who), l.a * l.p * (l.who ? 1.7 * l.f : 1.5 - .65 * l.f));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82);
+    }
+    gl.depthMask(true);
+    if (S.sheet > 0) {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, M, M, 0, gl.RG, gl.FLOAT, sheetTex);
+      u = use(sheet);
+      gl.uniform1i(u.K, M);
+      gl.uniform1i(u.G, 97);
+      gl.uniform1f(u.al, S.sheet);
+      gl.bindVertexArray(net.v);
+      gl.colorMask(false, false, false, false);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(2, 2);
+      gl.drawElements(gl.TRIANGLES, net.n, gl.UNSIGNED_INT, 0);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.colorMask(true, true, true, true);
+      gl.depthMask(false);
+      gl.drawElements(gl.TRIANGLES, net.n, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(bare);
+    }
+    gl.disable(gl.DEPTH_TEST);
+    u = use(glow);
+    for (const l of lights) {
+      if (l.fall > 0) {
+        gl.uniform4f(u.C, l.u, l.v, l.fall, view.small ? 26 : 38);
+        gl.uniform4f(u.K, ...rgb(l.who), 1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else if (l.a > 0 && l.k > 0 && l.who && l.p > 0) {
+        gl.uniform4f(u.C, l.u, l.v, l.y * HS * l.k, view.small ? 15 : 22);
+        gl.uniform4f(u.K, ...rgb(l.who), l.a * l.p * .8);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+  }
+  return { render, upload };
+}
+let scene = makeScene();
+glc.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  scene = null;
+  glc.style.visibility = "hidden";
+});
+glc.addEventListener("webglcontextrestored", () => {
+  scene = makeScene();
+  if (scene) {
+    scene.upload();
+    glc.style.visibility = "";
+  }
+  wake();
+});
+/* the same scene in plain canvas quads, for browsers without WebGL 2 */
+function plain(lights) {
+  const c = ctx,
+    n = 32,
+    quad = (f, i, j) => {
+      c.beginPath();
+      [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(([a, b], k) => {
+        const [x, y] = P3(a / n, b / n, f(a, b));
+        k ? c.lineTo(x, y) : c.moveTo(x, y);
+      });
+      c.closePath();
+    };
+  const T = (i, j) => truth.h[Math.round(j / n * (N - 1)) * N + Math.round(i / n * (N - 1))] * S.up,
+    B = (i, j) => cur[Math.round(j / n * (M - 1)) * M + Math.round(i / n * (M - 1))] ** 2 * HS;
+  c.lineWidth = 1;
+  for (let j = n - 1; j >= 0; j--) {
+    for (let i = n - 1; i >= 0; i--) {
+      const h = T(i, j),
+        lit = S.day * (h > S.line ? 1 : 0),
+        t = h / (truth.top * HS),
+        s = .75 + Math.max(-.35, Math.min(.5, (T(i + 1, j) - T(i, j + 1)) * 9));
+      quad(T, i, j);
+      c.fillStyle = lit
+        ? `rgb(${
+          [[10, 0, 56, 240], [28, 100, 189, 250], [52, 164, 248, 255]].map((v) => {
+            const k = Math.min(2, Math.floor(t * 3)), f = t * 3 - k;
+            return Math.round((v[k] + (v[k + 1] - v[k]) * f) * s);
+          }).join()
+        })`
+        : "#0b111c";
+      c.fill();
+      c.strokeStyle = lit ? "rgba(200,235,255,.10)" : "#1a2639";
+      c.stroke();
+    }
+  }
+  for (const l of lights) {
+    if (l.a <= 0 || l.k <= 0 || l.p <= 0) continue;
+    const [x, y, k] = P3(l.u, l.v, 0), [X, Y] = P3(l.u, l.v, l.y * HS * l.k);
+    c.globalAlpha = .55 * l.a * l.p * (.4 + .6 * l.f);
+    c.strokeStyle = l.who ? SKY : GOLD;
+    c.lineCap = "butt";
+    c.lineWidth = 2 * rad(l) * k;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(X, Y);
+    c.stroke();
+    c.globalAlpha = l.a * l.p;
+    ringAt(l.u, l.v, l.y * HS * l.k, rad(l), l.who ? SKY : GOLD, 2, l.a * l.p);
+  }
+  if (S.sheet > 0) {
+    c.lineWidth = 1;
+    for (let j = n - 1; j >= 0; j--) {
+      for (let i = n - 1; i >= 0; i--) {
+        quad(B, i, j);
+        c.globalAlpha = .35 * S.sheet;
+        c.fillStyle = "#0b1a2b";
+        c.fill();
+        c.globalAlpha = .6 * S.sheet;
+        c.strokeStyle = "#2b86bd";
+        c.stroke();
+      }
+    }
+  }
+  for (const l of lights) {
+    if (l.fall > 0) {
+      const [x, y] = P3(l.u, l.v, l.fall);
+      c.globalAlpha = 1;
+      c.fillStyle = l.who ? SKY : GOLD;
+      c.beginPath();
+      c.arc(x, y, 5, 0, 7);
+      c.fill();
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------------------------------------------------------------- ink: coils, arrows, labels */
+function text(s, x, y, { size = 15, al = "center", col = INK, w = 600, a = 1 } = {}) {
+  ctx.font = `${w} ${size}px system-ui,sans-serif`;
+  ctx.textAlign = al;
+  ctx.globalAlpha = a;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(9,14,23,.85)";
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = col;
+  ctx.fillText(s, x, y);
+  ctx.globalAlpha = 1;
+}
+function path(pts, col, w, a = 1) {
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const [x, y] = P3(...p);
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.globalAlpha = a;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = w;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+const DMAX = .088, GAP = .026;
+/* a one-turn octagonal coil lying on the ground outside the edge. At a fixed ratio of trace to diameter the inductance grows
+   in proportion to the diameter (Mohan et al., IEEE JSSC 34 (1999), doi 10.1109/4.792620, eq. 1), and so does the drawing */
+function coil(axis, t, col, w, a) {
+  const d = DMAX * Math.pow(LR, t - 1),
+    r = d / 2,
+    c = GAP + r,
+    g = r * .24,
+    leg = r + Math.max(.012, r * .45),
+    R = r / Math.cos(Math.PI / 8),
+    pts = [[-g, leg], [-g, r]];
+  for (let k = 0; k < 8; k++) {
+    const f = Math.PI / 2 + Math.PI / 8 + k * Math.PI / 4;
+    pts.push([Math.cos(f) * R, Math.sin(f) * R]);
+  }
+  pts.push([g, r], [g, leg]);
+  const q = axis ? P3(-c, t, 0) : P3(t, -c, 0);
+  path(pts.map(([x, y]) => axis ? [-(c + y), t + x, 0] : [t + x, -(c + y), 0]), col, Math.max(1.1, d * q[2] * .075) * w, a);
+}
+const SIDE = ["First coil", "Second coil"];
+function rulers(p, mark, ma) {
+  const sm = view.small, size = sm ? 13 : 15;
+  for (const ax of [0, 1]) {
+    for (let k = 0; k < 5; k++) {
+      const t = k / 4, near = mark ? Math.min(1, Math.abs(mark[ax] - t) / .14) : 1;
+      coil(ax, t, SOFT, 1, .7 * (1 - ma + ma * near * near));
+    }
+    const q = ax ? P3(-.20, .60, 0) : P3(.60, -.20, 0),
+      al = ax === (sm ? 1 : 0) ? "left" : "right",
+      x = sm ? (ax ? 16 : view.W - 16) : q[0] + (ax ? -8 : 8),
+      y = sm ? view.H - 24 : q[1];
+    const lo = Math.round(picoH(p, 0)), hi = Math.round(picoH(p, 1));
+    if (mark && ma > 0) {
+      coil(ax, mark[ax], GOLD, 1.15, ma);
+      path(ax ? [[mark[0], mark[1], 0], [-GAP * .5, mark[1], 0]] : [[mark[0], mark[1], 0], [mark[0], -GAP * .5, 0]], GOLD, 1.2, .55 * ma);
+    }
+    const g = mark && ma > .5;
+    text(SIDE[ax], x, y, { size, al, col: SOFT });
+    text(g ? `${Math.round(picoH(p, mark[ax]))} pH` : `${lo} to ${hi} pH`, x, y + size * 1.32, { size, al, col: g ? GOLD : SOFT, w: g ? 600 : 400 });
+  }
+}
+function ringAt(u, v, z, r, col, w, a) {
+  path(Array.from({ length: 41 }, (_, i) => [u + Math.cos(i / 40 * 6.2832) * r, v + Math.sin(i / 40 * 6.2832) * r, z]), col, w, a);
+}
+/* which way the ground climbs: seen by the visitor only */
+function slopeOf(p, u, v) {
+  const e = .012, f = (a, b) => gain(p, Math.min(1, Math.max(0, a)), Math.min(1, Math.max(0, b)));
+  return [(f(u + e, v) - f(u - e, v)) / (2 * e) * HS, (f(u, v + e) - f(u, v - e)) / (2 * e) * HS];
+}
+function arrow(l, a) {
+  const s = Math.hypot(...l.s);
+  if (s < .1) return;
+  const dx = l.s[0] / s,
+    dy = l.s[1] / s,
+    sm = view.small,
+    r0 = rad(l) + .014,
+    r1 = r0 + (sm ? .105 : .09) + .08 * s / (1 + s),
+    A = P3(l.u + dx * r0, l.v + dy * r0, 0),
+    B = P3(l.u + dx * r1, l.v + dy * r1, 0);
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]),
+    x = (B[0] - A[0]) / L,
+    y = (B[1] - A[1]) / L,
+    h = Math.min(sm ? 9 : 12, L * .6),
+    e = .5,
+    w = sm ? 2.4 : 3;
+  ctx.globalAlpha = a;
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const [c, o] of [["rgba(9,14,23,.85)", sm ? 3 : 4], [GOLD, 0]]) {
+    ctx.strokeStyle = ctx.fillStyle = c;
+    ctx.lineWidth = w + o;
+    ctx.beginPath();
+    ctx.moveTo(A[0], A[1]);
+    ctx.lineTo(B[0] - x * h * .7, B[1] - y * h * .7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(B[0], B[1]);
+    ctx.lineTo(B[0] - x * h - y * h * e, B[1] - y * h + x * h * e);
+    ctx.lineTo(B[0] - x * h + y * h * e, B[1] - y * h - x * h * e);
+    ctx.closePath();
+    if (o) {
+      ctx.lineWidth = o;
+      ctx.stroke();
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+/* a label takes the first of its places that is free and inside the picture; places are [x, y, align] */
+function place(boxes, s, size, places, must = true) {
+  ctx.font = `600 ${size}px system-ui,sans-serif`;
+  const tw = ctx.measureText(s).width;
+  let best = null, cost = 1e9;
+  places.forEach((c, i) => {
+    const x = c[2] === "left" ? c[0] : c[2] === "right" ? c[0] - tw : c[0] - tw / 2, b = [x - 3, c[1] - size * .95, x + tw + 3, c[1] + size * .34];
+    let k = i * 12 + 400 * (Math.max(0, 2 - b[0]) + Math.max(0, b[2] - view.W + 2) + Math.max(0, 2 - b[1]));
+    for (const o of boxes) {
+      const w = Math.min(b[2], o[2]) - Math.max(b[0], o[0]), h = Math.min(b[3], o[3]) - Math.max(b[1], o[1]);
+      if (w > 0 && h > 0) k += 300 + w * h;
+    }
+    if (k < cost) {
+      cost = k;
+      best = [c, b];
+    }
+  });
+  if (!must && cost >= 300) return null;
+  boxes.push(best[1]);
+  return best;
+}
+
+/* ---------------------------------------------------------------- clock and script */
+let clock = 0, speed = 1, script = [];
+const tweens = [];
+const after = (d, f) => {
+  script.push({ t: clock + d, f });
+  script.sort((a, b) => a.t - b.t);
+};
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 3;
+function tween(o, k, to, d, e = ease) {
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o && tweens[i].k === k) tweens.splice(i, 1);
+  if (calm || d <= 0) {
+    o[k] = to;
+    return;
+  }
+  tweens.push({ o, k, a: o[k], b: to, t: clock, d, e });
+}
+const spring = (t) => t < 0 ? 0 : 1 - Math.exp(-6.5 * t) * (Math.cos(11 * t) + .59 * Math.sin(11 * t));
+
+/* ---------------------------------------------------------------- game */
+const LEVELS = [1, 10, 100, 1000];
+const G = {
+  phase: "show", // show, you, mac, over, wait, study
+  p: null, // the circuit in play
+  level: 0,
+  run: -1, // highest level beaten in this run
+  win: false,
+  lights: [], // every simulation of the round: who, u, v, y (gain), s (slope), k (how far it has risen), a, p, f (how much it shows)
+  best: [0, 0],
+  used: [0, 0],
+  net: false, // the machine's guess is on
+  netAt: null, // where its last number was found
+  show: false, // the ground is revealed
+  pins: null,
+  book: null, // the count while it studies
+};
+const fmt = (x, d = 1) => "×" + x.toFixed(d), many = (n) => n === 1 ? "1 circuit" : n.toLocaleString("en-US") + " circuits";
+const words = ["No", "One", "Two", "Three", "Four", "Five"];
+let mark = null, markA = 0, markTo = 0, keyMark = false; // the visitor's marker, how visible it is, and whether the keyboard moved it
+const say = (s) => {
+  if ($("say").textContent !== s) $("say").textContent = s;
+};
+for (const w of [0, 1]) $("d" + w).innerHTML = "<u></u>".repeat(SHOTS);
+function score(w, v, d = 1) {
+  $("s" + w).textContent = v ? fmt(v, d) : "–";
+  [...$("d" + w).children].forEach((e, i) => e.classList.toggle("on", i < G.used[w]));
+}
+function dim(w) {
+  $("s0").parentNode.classList.toggle("dim", w === 0);
+  $("s1").parentNode.classList.toggle("dim", w === 1);
+}
+const px = (n) => Math.log10(n) / 6 * 100;
+$("axis").innerHTML = LEVELS.map((n) => `<s style="left:${px(n)}%"></s><em style="left:${px(n)}%">${n.toLocaleString("en-US")}</em>`).join("") +
+  `<s style="left:100%;background:${GOLD}"></s><em class="ours">1 million</em>` +
+  LEVELS.map((n, i) => `<span class="won" id="w${i}" style="left:${px(n)}%"></span>`).join("") + `<span id="now"></span>`;
+function ladder(n) {
+  $("now").style.transition = G.book || calm ? "none" : "";
+  $("now").style.left = px(n) + "%";
+}
+/* the record: levels beaten in the best run, kept in the browser where that is allowed */
+let record = -1;
+try {
+  const r = parseInt(localStorage.getItem("hie-circuit-record"), 10);
+  if (r in LEVELS) record = r;
+} catch {}
+function wins() {
+  LEVELS.forEach((_, i) => {
+    const c = $("w" + i).classList;
+    c.toggle("on", i <= G.run);
+    c.toggle("ring", i > G.run && i <= record);
+  });
+}
+function button(label) {
+  const b = $("go");
+  b.hidden = !label;
+  if (label) b.textContent = label;
+}
+
+const seedRng = rngOf((Math.random() * 2 ** 31) | 0);
+function newCircuit(seed) {
+  const r = seed ? rngOf(seed) : seedRng, p = draw(r, BANDS[Math.floor(r() * BANDS.length)]);
+  G.p = p;
+  const g = mapOf(p, N, 81), b = topOf(g);
+  p.g = p.summit / g[b];
+  Object.assign(truth, { top: p.summit, u: (b % N) / (N - 1), v: (b / N | 0) / (N - 1) });
+  soften(g);
+  for (let i = 0; i < g.length; i++) truth.h[i] = g[i] * p.g * HS;
+  scene && scene.upload();
+}
+/* the crests are sharp folds: round them by one cell of the drawing grid (0.4 % of its side) */
+function soften(g) {
+  for (const [a, b] of [[1, N], [N, 1]]) {
+    for (let j = 0; j < N; j++) {
+      let p = g[j * b];
+      for (let i = 1; i < N - 1; i++) {
+        const k = j * b + i * a, q = g[k];
+        g[k] = (p + 2 * q + g[k + a]) / 4;
+        p = q;
+      }
+    }
+  }
+}
+function clearRound() {
+  script = [];
+  speed = 1;
+  S.wave = -1;
+  G.lights = [];
+  G.show = G.net = false;
+  frameUp();
+  G.best = [0, 0];
+  G.used = [0, 0];
+  G.pins = null;
+  dim(-1);
+  score(0, 0);
+  score(1, 0);
+  button("");
+}
+/* the light goes, last from the summit, and the ground sinks back to the unknown */
+function night(then) {
+  G.pins = null;
+  tween(S, "sway", .05, 1.2);
+  tween(S, "line", truth.top * HS + .06, .75);
+  for (const l of G.lights) tween(l, "a", 0, .4);
+  after(calm ? 0 : .62, () => {
+    tween(S, "up", 0, .6);
+    tween(S, "day", 0, .3);
+  });
+  after(calm ? 0 : 1.15, then);
+}
+/* one simulation: a light falls, and the ground answers with its height */
+const FALL = .34, HIGH = .8;
+function drop(who, u, v) {
+  const y = gain(G.p, u, v),
+    l = { who, u, v, y, k: 0, a: 1, p: 1, fall: calm ? 0 : HIGH, s: who ? null : slopeOf(G.p, u, v), t0: clock, hit: null, f: 1 };
+  G.lights.push(l);
+  G.used[who]++;
+  score(who, G.best[who]);
+  after(calm ? 0 : FALL, () => {
+    l.fall = 0;
+    l.hit = clock;
+    if (calm) l.k = 1;
+    frameUp();
+    stepBack();
+    l.done(count(l), l);
+  });
+  return l;
+}
+function stepBack() {
+  for (const w of [0, 1]) {
+    const a = G.lights.filter((l) => l.who === w && l.hit !== null), top = bestOf(w, a), end = a[a.length - 1];
+    for (const l of a) tween(l, "f", l === end || l === top ? 1 : w ? .6 : 0, .45, out);
+  }
+}
+function count(l) {
+  const first = !G.best[l.who], up = l.y > G.best[l.who];
+  if (up) G.best[l.who] = l.y;
+  score(l.who, G.best[l.who]);
+  return first ? 2 : up ? 1 : 0;
+}
+/* -- the visitor's five -- */
+function shoot(u, v) {
+  if (G.used[0] >= SHOTS || G.lights.some((l) => l.fall > 0)) return;
+  if (G.lights.some((l) => Math.hypot(l.u - u, l.v - v) < .012)) {
+    say("You have simulated this spot already. Try another one.");
+    return;
+  }
+  mark = [u, v];
+  markTo = 1;
+  const l = drop(0, u, v);
+  l.done = (news) => {
+    const left = SHOTS - G.used[0], b = G.best[0];
+    if (left) {
+      say(
+        news === 2
+          ? `${fmt(l.y)} from ${bandName()}. The arrow points uphill. ${words[left]} left.`
+          : news
+          ? `${fmt(l.y)}, your best so far. ${words[left]} left.`
+          : `${fmt(l.y)}, lower than your ${fmt(b)}. ${words[left]} left.`,
+      );
+    } else {
+      say(`Your best is ${fmt(b)}. Now the machine, and it gets no arrows.`);
+      markTo = 0;
+      G.phase = "mac";
+      after(1.7, () => machine(() => dawn(result)));
+    }
+  };
+}
+/* -- the machine's five -- */
+const node = (g) => [(g % M) / (M - 1), (g / M | 0) / (M - 1)];
+function machine(then, ready = 0) {
+  study(G.phase === "show" ? 100 : LEVELS[G.level]);
+  forget();
+  G.netAt = null;
+  G.net = true;
+  for (const l of G.lights) tween(l, "p", 0, .6);
+  for (let i = 0; i < ready; i++) {
+    const g = nextPoint(), [u, v] = node(g), l = { who: 1, u, v, y: gain(G.p, u, v), k: 1, a: 1, p: 1, fall: 0, t0: -9, hit: -9, f: 1 };
+    G.lights.push(l);
+    G.used[1]++;
+    count(l);
+    learn(g, l.y);
+  }
+  cur.set(mind.mu);
+  if (ready) S.sheet = 1;
+  else tween(S, "sheet", 1, .7, out);
+  frameUp(ready > 0);
+  if (G.phase === "mac") {
+    after(1.2, () =>
+      say(
+        mind.n === 1
+          ? "The net is the ground it expects: a copy of the only circuit it has studied."
+          : `The net is the ground it expects after studying ${many(mind.n)}. Where it trembles, the machine is unsure.`,
+      ));
+  }
+  const step = (i) => {
+    const g = nextPoint(), [u, v] = node(g);
+    drop(1, u, v).done = (_, l) => {
+      learn(g, l.y);
+      G.netAt = { u, v, t: clock };
+      frameUp();
+      if (i < SHOTS - 1) after(calm ? .5 : .95, () => step(i + 1));
+      else after(calm ? .8 : 1.2, then);
+    };
+  };
+  if (ready < SHOTS) after(ready ? .5 : calm ? .4 : 1.25, () => step(ready));
+  else after(0, then);
+}
+/* -- the sun -- */
+function dawn(then) {
+  G.show = true;
+  G.net = false;
+  frameUp();
+  S.day = 0;
+  S.el = .22;
+  S.line = truth.top * HS + .07;
+  for (const l of G.lights) tween(l, "p", 0, .7);
+  if (G.phase === "mac") say("And this is the real ground.");
+  tween(S, "up", 1, 1.1);
+  after(calm ? 0 : .75, () => {
+    tween(S, "sheet", 0, 1.5);
+    S.day = 1;
+    tween(S, "line", -.08, 2.5, (t) => t * t * (3 - 2 * t));
+    tween(S, "el", .62, 3.2, out);
+    tween(S, "sway", .13, 4);
+  });
+  after(calm ? 0 : 2.0, () => {
+    G.pins = { t: clock };
+  });
+  after(calm ? .1 : 3.1, then);
+}
+function result() {
+  G.phase = "over";
+  speed = 1;
+  const [a, b] = G.best, d = fmt(a) === fmt(b) ? 2 : 1, n = LEVELS[G.level], last = G.level === LEVELS.length - 1;
+  G.win = a > b;
+  score(0, a, d);
+  score(1, b, d);
+  dim(G.win ? 1 : 0);
+  const w = G.win ? 0 : 1, l = bestOf(w, G.lights);
+  if (l && !calm) {
+    Object.assign(S, { wx: l.u, wy: l.v, wc: w, wave: .01 });
+    tween(S, "wave", 1.3, 1.7, (t) => 1 - (1 - t) ** 2);
+  }
+  if (G.win) {
+    G.run = G.level;
+    if (G.run > record) {
+      record = G.run;
+      try {
+        localStorage.setItem("hie-circuit-record", record);
+      } catch {}
+    }
+    wins();
+    say(last ? `You win. Even ${many(n)} were not enough to beat you.` : "You win. The machine goes back to study.");
+  } else {
+    const beaten = record === LEVELS.length - 1 ? "more than 1,000" : (LEVELS[record + 1] || 1).toLocaleString("en-US");
+    say(`The machine wins. It took ${many(n)} to beat you${record >= G.level ? `; your record is ${beaten}` : ""}.`);
+  }
+  button(G.win && !last ? "Next circuit" : "Play again");
+}
+/* -- between rounds the machine studies: every frame shows one of the circuits it reads -- */
+function lesson(from, to, then) {
+  G.phase = "study";
+  const o = { n: from };
+  for (let i = 0; i < NODES; i++) cur[i] = .2;
+  tween(S, "sheet", 1, .3);
+  $("say").setAttribute("aria-live", "off"); // the count is not read out number by number
+  G.book = o;
+  if (calm) {
+    readUp(to);
+    ladder(to);
+    G.book = null;
+    S.sheet = 0;
+    then();
+    return;
+  }
+  tween(o, "n", to, 2.4, (t) => t * t);
+  after(2.55, () => {
+    G.book = null;
+    tween(S, "sheet", 0, .45);
+    ladder(to);
+    then();
+  });
+}
+function yourTurn() {
+  $("say").setAttribute("aria-live", "polite");
+  G.phase = "you";
+  speed = 1;
+  S.day = 0;
+  study(LEVELS[G.level]);
+  say(`New circuit, ${bandName()}. The machine has studied ${many(LEVELS[G.level])}. You start.`);
+}
+const bandName = () => {
+  const [a, b] = G.p.band;
+  return `${a} to ${b} GHz`;
+};
+function next() {
+  const again = !G.win || G.level === LEVELS.length - 1, from = LEVELS[G.level];
+  button("");
+  G.phase = "wait";
+  if (again) {
+    G.level = 0;
+    G.run = -1;
+  } else G.level++;
+  night(() => {
+    clearRound();
+    newCircuit();
+    S.up = 0;
+    if (again) {
+      wins();
+      ladder(1);
+      yourTurn();
+    } else lesson(from, LEVELS[G.level], yourTurn);
+  });
+  ink.focus({ preventScroll: true });
+}
+/* -- before the first tap: the machine plays alone -- */
+const SHOW = [4, 31, 35, 19];
+let showI = 0;
+function show() {
+  clearRound();
+  G.phase = "show";
+  newCircuit(SHOW[showI++ % SHOW.length]);
+  S.up = 0;
+  S.day = 0;
+  ladder(100);
+  say("Your turn: tap any spot on the ground.");
+  machine(() =>
+    dawn(() => {
+      if (!calm) after(4.2, () => night(show));
+    }), calm ? SHOTS : showI === 1 ? 3 : 0);
+}
+function start(u, v) {
+  script = [];
+  tweens.length = 0;
+  clearRound();
+  tween(S, "sway", .05, 1.2);
+  S.up = 0;
+  S.day = 0;
+  S.sheet = 0;
+  G.level = 0;
+  G.run = -1;
+  wins();
+  ladder(1);
+  newCircuit();
+  G.phase = "you";
+  $("fig").classList.add("on");
+  shoot(u, v);
+}
+
+/* ---------------------------------------------------------------- draw one frame */
+function net(dt) { // the net follows the machine's mind; a new number spreads out from the point where it was found
+  if (S.sheet <= 0) return;
+  const o = mind, w = clock * 1.5, ca = calm ? 0 : Math.cos(w), sa = calm ? 0 : Math.sin(w), k = 1 - Math.exp(-dt * 11), b = G.book;
+  if (b) {
+    const f = lib[Math.min(lib.length, Math.max(1, Math.floor(b.n))) - 1], kk = 1 - Math.exp(-dt * 16);
+    for (let h = 0; h < NODES; h++) {
+      cur[h] += (f[h] - cur[h]) * kk;
+      sheetTex[2 * h] = cur[h];
+      sheetTex[2 * h + 1] = .55;
+    }
+    return;
+  }
+  const a = G.netAt, front = a ? (clock - a.t) * 1.9 : 9;
+  for (let h = 0; h < NODES; h++) {
+    let q = k;
+    if (front < 1.6) {
+      const d = Math.hypot((h % M) / (M - 1) - a.u, (h / M | 0) / (M - 1) - a.v);
+      if (d > front) q = 0;
+    }
+    cur[h] += (Math.max(.05, o.mu[h] + o.A[h] * ca + o.B[h] * sa) - cur[h]) * q;
+    sheetTex[2 * h] = cur[h];
+    sheetTex[2 * h + 1] = Math.exp(-o.va[h] / .16);
+  }
+}
+const bestOf = (w, list) => list.filter((l) => l.who === w).reduce((a, l) => !a || l.y > a.y ? l : a, null);
+function overlay() {
+  const c = ctx, W = view.W, H = view.H, sm = view.small;
+  c.setTransform(ink.r, 0, 0, ink.r, 0, 0);
+  c.clearRect(0, 0, W, H);
+  if (!scene) plain(G.lights);
+  rulers(G.p, mark, markA);
+  if (mark && markA > 0 && G.phase === "you" && !G.lights.some((l) => l.u === mark[0] && l.v === mark[1])) {
+    ringAt(mark[0], mark[1], 0, .030, GOLD, 2, markA);
+  }
+  if (!calm) {
+    for (const l of G.lights) {
+      if (l.hit !== null) {
+        const t = (clock - l.hit) / .7;
+        if (t < 1) ringAt(l.u, l.v, 0, .03 + .13 * out(t), l.who ? SKY : GOLD, 2 * (1 - t) + .4, 1 - t);
+      }
+    }
+  }
+  if (G.phase === "show") {
+    const t = calm ? 0 : (clock % 1.8 + 1.8) % 1.8 / 1.8;
+    ringAt(.17, .17, 0, .03, GOLD, 2, .95);
+    if (t) ringAt(.17, .17, 0, .03 + .05 * t, GOLD, 1.6, .8 * (1 - t));
+    const q = P3(.17, .17, 0);
+    text("tap", q[0], q[1] + (sm ? 25 : 33), { size: sm ? 14 : 15, col: GOLD });
+  }
+  const vis = G.lights.filter((l) => l.k > 0 && l.a > 0 && l.p > .02), last = vis[vis.length - 1], boxes = [...view.taken];
+  for (const l of G.lights) {
+    for (let i = 1; l.fall > 0 && i < 7; i++) { // the trail of a falling light
+      path([[l.u, l.v, l.fall + i * .02 - .02], [l.u, l.v, l.fall + i * .02]], l.who ? SKY : GOLD, 3 - i * .35, .6 - i * .09);
+    }
+  }
+  for (const l of vis) if (!l.who) arrow(l, l.a * l.p * Math.min(1, l.k) * (.65 + .35 * l.f));
+  if (G.phase === "mac" && G.best[0]) {
+    const l = bestOf(0, G.lights), z = l.y * HS, a = (1 - l.p) * (1 - S.day); // the height to beat
+    if (a > .02) {
+      path([[l.u, l.v, 0], [l.u, l.v, z]], GOLD, 2, a);
+      ringAt(l.u, l.v, z, .02, GOLD, 2.2, a);
+      const q = P3(l.u, l.v, z),
+        s = "You " + fmt(l.y),
+        z0 = sm ? 14 : 16,
+        b = place(boxes, s, z0, [[q[0], q[1] - 13, "center"], [q[0] + 18, q[1] + 5, "left"], [q[0] - 18, q[1] + 5, "right"]]);
+      text(s, b[0][0], b[0][1], { size: z0, al: b[0][2], col: GOLD, a });
+    }
+  }
+  for (const w of [0, 1]) {
+    const top = bestOf(w, vis);
+    for (
+      const l of vis.filter((l) => l.who === w && (!w || l === top || l === last)).sort((a, b) =>
+        (b === top) - (a === top) || (b === last) - (a === last)
+      )
+    ) {
+      const q = P3(l.u, l.v, l.y * HS * l.k),
+        big = l === top,
+        z0 = big ? (sm ? 17 : 21) : (sm ? 14 : 16),
+        s = fmt(l.y * Math.min(1, l.k)),
+        r = rad(l),
+        g = r * q[2] + 9,
+        m = z0 * .34,
+        rise = w ? 0 : Math.hypot(...l.s) * r * l.k,
+        tip = rise ? P3(l.u + l.s[0] / rise * r * r * l.k, l.v + l.s[1] / rise * r * r * l.k, l.y * HS * l.k + rise)[1] : q[1];
+      const b = place(boxes, s, z0, [[q[0], Math.min(q[1] - r * q[2] * .55, tip) - (w ? 9 : 7), "center"], [q[0] + g, q[1] + m, "left"], [
+        q[0] - g,
+        q[1] + m,
+        "right",
+      ]], big || l === last);
+      if (b) {
+        text(s, b[0][0], b[0][1], {
+          size: z0,
+          al: b[0][2],
+          col: w ? "#8fdcff" : GOLD,
+          w: big ? 700 : 600,
+          a: Math.min(1, l.k) * l.a * l.p * (big || l === last ? 1 : .7),
+        });
+      }
+    }
+  }
+  if (G.pins) pins();
+}
+/* flags on the lit ground: the true summit and where each player got highest */
+function pins() {
+  const a = calm ? 1 : Math.min(1, (clock - G.pins.t) / .5), sm = view.small, size = sm ? 14.5 : 17, boxes = [...view.taken], dot = sm ? 3 : 4;
+  const pts = G.lights.map((l) => ({ l, q: P3(l.u, l.v, l.y * HS), out: hidden(l.u, l.v, l.y * HS) }));
+  for (const { q } of pts) boxes.push([q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6]);
+  for (const { l, q, out } of pts) {
+    ctx.globalAlpha = a * (out ? .35 : 1);
+    ctx.beginPath();
+    ctx.arc(q[0], q[1], dot, 0, 7);
+    ctx.fillStyle = l.who ? "#a5e3ff" : GOLD;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(9,14,23,.75)";
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const flag = (name, y, q, col, places) => {
+    const s = name + " " + fmt(y),
+      [c] = place(boxes, s, size, places),
+      tw = (ctx.font = `600 ${size}px system-ui,sans-serif`, ctx.measureText(s).width),
+      nw = ctx.measureText(name + " ").width,
+      x = c[2] === "left" ? c[0] : c[2] === "right" ? c[0] - tw : c[0] - tw / 2;
+    const ex = Math.max(x, Math.min(x + tw, q[0])), ey = c[1] < q[1] ? c[1] + 5 : c[1] - size * .36, d = Math.hypot(ex - q[0], ey - q[1]) || 1;
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(q[0] + (ex - q[0]) / d * dot, q[1] + (ey - q[1]) / d * dot);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    text(name, x, c[1], { size, al: "left", col, a });
+    text(fmt(y), x + nw, c[1], { size, al: "left", col: INK, a });
+  };
+  const top = P3(truth.u, truth.v, truth.top * HS), lift = sm ? 20 : 28, sn = sm ? 22 : 38;
+  boxes.push([top[0] - sn, top[1] - 4, top[0] + sn, top[1] + sn * .7]);
+  flag("Summit", truth.top, top, INK, [[top[0], top[1] - lift, "center"], [top[0] - 14, top[1] - lift, "right"], [
+    top[0] + 14,
+    top[1] - lift,
+    "left",
+  ]]);
+  const ends = [0, 1].map((w) => bestOf(w, G.lights)).filter(Boolean).map((l) => ({ l, q: P3(l.u, l.v, l.y * HS) }));
+  for (const { l, q } of ends.sort((a, b) => a.q[1] - b.q[1])) { // the higher one chooses first, so that the lines do not cross
+    const r = [], side = q[0] < top[0] ? -1 : 1;
+    for (const [dx, dy] of sm ? [[16, -10], [22, 14], [26, -26], [30, 30], [40, -42]] : [[24, -16], [34, 16], [40, -38], [44, 40], [60, -62]]) {
+      for (const k of [side, -side]) r.push([q[0] + k * dx, q[1] + dy, k < 0 ? "right" : "left"]);
+    }
+    flag(l.who ? "Machine" : "You", l.y, q, l.who ? SKY : GOLD, r);
+  }
+}
+function hidden(u, v, z) {
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch), dx = -s * cp, dy = -c * cp;
+  for (let t = .02; t < 1.2; t += .012) {
+    const a = u + dx * t, b = v + dy * t, q = z + sp * t;
+    if (a < 0 || b < 0 || a > 1 || b > 1 || q > .6) return false;
+    if (truth.h[Math.round(b * (N - 1)) * N + Math.round(a * (N - 1))] > q + .006) return true;
+  }
+  return false;
+}
+
+let last = 0, raf = 0, seen = true;
+function frame(now) {
+  raf = 0;
+  const real = Math.max(0, Math.min(.05, (now - last) / 1000));
+  last = now;
+  const dt = real * speed;
+  clock += dt;
+  while (script.length && script[0].t <= clock) script.shift().f();
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i], t = Math.min(1, (clock - w.t) / w.d);
+    w.o[w.k] = w.a + (w.b - w.a) * w.e(t);
+    if (t >= 1) tweens.splice(i, 1);
+  }
+  for (const l of G.lights) {
+    if (l.fall > 0) {
+      const t = (clock - l.t0) / FALL;
+      l.fall = Math.max(1e-4, HIGH * (1 - t * t));
+    } else if (l.hit !== null && !calm) l.k = spring(clock - l.hit);
+  }
+  if (G.book) {
+    const n = Math.floor(G.book.n);
+    readUp(n);
+    ladder(Math.max(1, G.book.n));
+    say(`The machine studies: ${many(n)}, ${NODES.toLocaleString("en-US")} simulations each.`);
+  }
+  if (!grab) {
+    view.turn += view.spin * real;
+    view.spin *= Math.exp(-real * 2.6);
+    if (Math.abs(view.turn) > .62) {
+      view.turn += (Math.sign(view.turn) * .62 - view.turn) * Math.min(1, real * 9);
+      view.spin *= .8;
+    }
+  }
+  view.yaw = Math.PI / 4 + view.turn + (calm ? 0 : S.sway * Math.sin(clock * .33));
+  {
+    const k = calm ? 1 : 1 - Math.exp(-real * 4.5);
+    for (const n of ["F", "cx", "cy"]) view[n] += (goal[n] - view[n]) * k;
+  }
+  markA += (markTo - markA) * Math.min(1, real * (markTo ? 18 : 6));
+  if (calm) markA = markTo;
+  net(dt);
+  if (scene) scene.render(G.lights);
+  overlay();
+  if (seen && !document.hidden && (!calm || script.length || tweens.length)) raf = requestAnimationFrame(frame);
+}
+function wake() {
+  if (!raf) {
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+}
+new IntersectionObserver((e) => {
+  seen = e[e.length - 1].isIntersecting;
+  if (seen) wake();
+}).observe(stage);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wake();
+});
+new ResizeObserver(() => {
+  fit();
+  wake();
+}).observe(stage);
+
+/* ---------------------------------------------------------------- hands */
+let grab = null;
+const spot = (e) => {
+  const r = ink.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+};
+function act(q) {
+  if (G.phase === "show") {
+    if (q) start(...q);
+  } else if (G.phase === "you") {
+    if (q) shoot(...q);
+    else say("That is outside the ground. Tap a spot on the grid.");
+  } else if (G.phase !== "over") speed = 3; // a tap hurries the machine
+  wake();
+}
+ink.addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  const [x, y] = spot(e);
+  grab = { x, y, x0: x, moved: false, t: performance.now(), id: e.pointerId };
+  view.spin = 0;
+  ink.setPointerCapture(e.pointerId);
+});
+ink.addEventListener("pointermove", (e) => {
+  const [x, y] = spot(e);
+  if (grab && e.pointerId === grab.id) {
+    if (!grab.moved && Math.hypot(x - grab.x0, y - grab.y) > 7) {
+      grab.moved = true;
+      grab.x = x;
+      grab.t = performance.now();
+    }
+    if (grab.moved) {
+      const d = (x - grab.x) * 2.1 / view.W,
+        n = performance.now(),
+        dt = Math.max(4, n - grab.t) / 1000,
+        over = Math.abs(view.turn) > .62 && Math.sign(d) === Math.sign(view.turn);
+      view.turn += d * (over ? .3 : 1);
+      view.spin = .6 * view.spin + .4 * d / dt;
+      grab.x = x;
+      grab.t = n;
+      markTo = 0;
+      ink.style.cursor = "grabbing";
+      wake();
+    }
+    return;
+  }
+  if (e.pointerType !== "touch" && G.phase === "you") {
+    keyMark = false;
+    const q = pick(x, y);
+    if (q && G.used[0] < SHOTS) {
+      mark = q;
+      markTo = 1;
+    } else markTo = 0;
+    wake();
+  }
+});
+ink.addEventListener("pointerup", (e) => {
+  if (!grab) return;
+  const g = grab;
+  grab = null;
+  ink.style.cursor = "";
+  if (performance.now() - g.t > 90) view.spin = 0;
+  if (!g.moved) act((G.phase === "show" ? pickAny : pick)(...spot(e)));
+  wake();
+});
+ink.addEventListener("pointercancel", () => {
+  grab = null;
+  ink.style.cursor = "";
+});
+ink.addEventListener("pointerleave", () => {
+  if (G.phase === "you" && !keyMark) markTo = 0;
+  wake();
+});
+ink.addEventListener("keydown", (e) => {
+  const m = { ArrowRight: [1, -1], ArrowLeft: [-1, 1], ArrowUp: [1, 1], ArrowDown: [-1, -1] }[e.key];
+  if (m) {
+    e.preventDefault();
+    if (!mark) mark = [.5, .5];
+    else {
+      const s = e.shiftKey ? .05 : .0125;
+      mark = mark.map((x, i) => Math.min(1, Math.max(0, x + m[i] * s)));
+    }
+    keyMark = true;
+    markTo = G.phase === "you" ? 1 : 0;
+    wake();
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (!mark) mark = [.5, .5];
+    keyMark = true;
+    if (G.phase === "over") next();
+    else act(mark.slice());
+    wake();
+  }
+});
+$("go").addEventListener("click", () => {
+  next();
+  wake();
+});
+calmQ.addEventListener("change", (e) => {
+  calm = e.matches;
+  wake();
+});
+fit();
+show();
+wake();
 </script></body></html>

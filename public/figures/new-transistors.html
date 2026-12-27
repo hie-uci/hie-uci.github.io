@@ -1,104 +1,984 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lower the voltage. Which switch leaks?</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn both taps off</title>
 <style>
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1060px;margin:0 auto;padding:22px 20px 18px}
-h1{font:700 clamp(23px,3.2vw,34px)/1.15 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{display:flex;flex-direction:column;max-width:1240px;min-height:min(100vh,800px);margin:0 auto;padding:20px 32px 16px}
+h1,b{font-family:Montserrat,system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
 p{margin:0;color:#b6c2d3}
-canvas{display:block;width:100%;height:440px;margin-top:14px;cursor:ew-resize;touch-action:pan-y}
-label{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-weight:600}
-output{color:#ffd200;font:700 26px/1.1 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
-input::-webkit-slider-runnable-track{height:2px;background:#64748b}
-input::-moz-range-track{height:2px;background:#64748b}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:#ffd200;border:0}
-input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffd200;border:0}
-input:focus-visible{outline:2px solid #f1f5f9;outline-offset:2px}
-.note{font-size:13.5px;margin-top:4px}
-@media(max-width:600px){main{padding:18px 14px}canvas{height:440px}.note{font-size:13px}}
+#stage{position:relative;flex:1 0 440px;margin:0 -32px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage svg{pointer-events:none;overflow:visible}
+#stage text{font:500 13px system-ui,sans-serif;fill:#8fa0b7}
+#stage .on text{fill:#f1f5f9}
+#stage .end text{font-weight:600}
+#stage .mark path{stroke:#64768f;stroke-width:1.5}
+#stage .end path{stroke-width:2.25}
+#stage .on path{stroke:#f1f5f9}
+#stage .wire{stroke:#ffd200;stroke-width:1.25;opacity:.5}
+.grip{position:absolute;border-radius:50%;cursor:grab;touch-action:none}
+.grip:active{cursor:grabbing}
+@media(hover:hover){.grip{transition:box-shadow .2s} .grip:hover{box-shadow:0 0 0 1.5px rgba(255,210,0,.55)}}
+.read{position:absolute;white-space:nowrap;pointer-events:none;font-size:15px;line-height:1.3;color:#b6c2d3}
+.read strong{display:block;font-size:18px;font-weight:600;color:#f1f5f9}
+.read i{font-style:normal}
+.read b{font-size:34px;line-height:1.2;color:#f1f5f9;font-variant-numeric:tabular-nums}
+.read span{font-size:17px;color:#f1f5f9}
+.stacked .read{text-align:center;transform:translateX(-50%)}
+#volt{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;color:#b6c2d3;font-size:15px;white-space:nowrap}
+#volt b{display:block;font-size:52px;line-height:1.05;color:#ffd200;font-variant-numeric:tabular-nums}
+#hint{position:absolute;transform:translateX(-50%);text-align:center;text-wrap:balance;pointer-events:none;font-size:15px;line-height:1.4;color:#b6c2d3;opacity:0;transition:opacity .5s}
+#hint.on{opacity:1}
+#stage .halo{fill:none;stroke:#f1f5f9;stroke-width:2;opacity:0}
+#stage svg.focus .halo{opacity:1}
+#v{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.note{font-size:13px;line-height:1.45;color:#94a3b8;margin-top:6px}
+.stacked #volt b{font-size:44px}
+.small main{padding:16px 16px 12px}
+.small p{font-size:15px}
+.small #stage{margin:0 -16px;flex-basis:400px}
+.small #stage text{font-size:11px}
+.small .read{font-size:12px}
+.small .read strong{font-size:14px}
+.small .read i{display:none}
+.small .read b{font-size:22px}
+.small .read span{font-size:12.5px}
+.small .read .share{width:150px;margin:0 auto;white-space:normal;text-wrap:balance}
+.small #volt{font-size:12.5px}
+.small #volt b{font-size:30px}
+.small #hint{font-size:12.5px}
+.small .note{font-size:12px;line-height:1.42}
+.tiny .read b{font-size:18px}
+.tiny .read span{font-size:11px}
+.tiny .read .share{width:136px}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
 </style></head><body><main>
-<h1>Lower the voltage. Which switch leaks?</h1>
-<p>Drag the supply voltage down until the ordinary transistor can no longer turn off.</p>
-<canvas id="c" role="img" aria-label="Current against gate voltage for an ordinary transistor and a tunnel transistor, both switched off"></canvas>
-<label for="v"><span>Supply voltage</span><output id="o" for="v"></output></label>
-<input id="v" type="range" min="40" max="500" step="1" value="190">
-<p class="note">Computed: leakage from 60 and 19 mV per decade. 19 is the lowest value in our PtSSe simulation; holding it over the whole range is idealised. Illustrated: equal on-currents, the moving dots, and the 1/10,000 limit for “off”.</p>
-</main><script>
-/* MODEL. Subthreshold current is exponential in gate voltage (Sze & Ng, "Physics of Semiconductor
-   Devices", 3rd ed., ch. 6): I(VG) = Ion * 10^((VG - VDD)/SS), hence at VG = 0
-       Ioff/Ion = 10^(-VDD/SS).
-   Ordinary FET, thermal limit: SS = ln(10) kT/q = 59.5 mV/decade at 300 K, shown as 60.
-   Tunnel FET: SS = 19 mV/decade, the minimum simulated for monolayer PtSSe: M. Berahman and
-   H. R. Aghasi, IEEE TNANO 2025, https://ieeexplore.ieee.org/document/11082011
-   Simplifications: SS constant up to Ion (best case for both), same Ion, no leakage floor.
-   "Off" means Ioff/Ion <= 1e-4, a common rule of thumb for logic: 240 mV against 76 mV. */
-const DEV=[{name:'Ordinary',ss:60,col:'#38bdf8'},{name:'Tunnel',ss:19,col:'#ffd200'}];
-const LIM=-4,YMIN=-10,VMAX=500;
-const cv=document.getElementById('c'),g=cv.getContext('2d'),inp=document.getElementById('v'),out=document.getElementById('o');
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-let W=0,H=0,vdd=190,auto=!still.matches,t0=null,last=0,geo=[];
-const dots=DEV.map(()=>Array.from({length:26},(_,i)=>({x:(i*.7549+.3)%1,y:(i*.5698+.5)%1})));
-const logOff=d=>-vdd/d.ss;
-function size(){const r=cv.getBoundingClientRect(),k=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0);draw(0)}
-function txt(s,x,y,c,f,a='left'){g.fillStyle=c;g.font=f;g.textAlign=a;g.fillText(s,x,y)}
-function ratio(l){const n=10**-l;if(n<1e6){const p=10**Math.max(0,Math.floor(Math.log10(n))-1);return '1/'+(n<10?n.toFixed(1):(Math.round(n/p)*p).toLocaleString('en-US'))}
-  return n<1e9?'1/'+Number((n/1e6).toPrecision(2))+' million':'below 1/1 billion'}
-function line(x1,y1,x2,y2,c,w,d=[]){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
-/* Channel seen from the side; dots that cross stand for leakage. Speed and count follow log(Ioff). */
-function channel(d,i,x,y,w,dt){
-  const h=54,l=logOff(d),mid=x+w/2,leak=Math.max(0,Math.min(1,(l+6)/5.3));
-  g.fillStyle='#132033';g.fillRect(x,y,w,h);
-  const open=leak*h*.8;g.fillStyle='#64748b';
-  g.fillRect(mid-5,y,10,(h-open)/2);g.fillRect(mid-5,y+h-(h-open)/2,10,(h-open)/2);
-  const n=Math.round(leak*26);
-  dots[i].forEach((p,k)=>{
-    if(k<n){p.x+=dt*(.1+.35*leak);if(p.x>1)p.x-=1;
-      const sq=1-Math.exp(-(((p.x-.5)/.16)**2)),full=(p.y-.5)*(h-12),nar=(p.y-.5)*Math.max(0,open-6);
-      dot(x+4+p.x*(w-8),y+h/2+nar+(full-nar)*sq,d.col)}
-    else dot(x+6+((k*.7549+.3)%1)*(w/2-20),y+6+((k*.5698+.5)%1)*(h-12),'#64748b')});
+<header><h1>Turn both taps off</h1>
+<p>A transistor is a tap for electrons, and voltage turns its handle. A low voltage saves energy, but then an ordinary one keeps dripping.</p></header>
+<div id="stage">
+ <canvas id="gl" role="img" aria-label="Two taps with gold handwheels turned by the same voltage. Water still runs from the ordinary transistor while the tunnel transistor is dry."></canvas>
+ <svg id="ring" aria-hidden="true"></svg>
+ <div class="grip"></div><div class="grip"></div>
+ <div id="volt">both turned by<b></b></div>
+ <div id="hint"></div>
+ <div class="read"><strong>Ordinary<i> transistor</i>, at best</strong><div class="big"></div><div class="share"></div></div>
+ <div class="read"><strong>Tunnel<i> transistor</i>, simulated</strong><div class="big"></div><div class="share"></div></div>
+ <input id="v" type="range" min="0" max="360" step="5" value="120" aria-label="Voltage that turns both taps, in millivolts">
+</div>
+<p class="note">Left ring: the limit of an ordinary transistor at room temperature, 60&nbsp;mV per tenfold. Right ring: our simulation of one layer of PtSSe (IEEE TNANO&nbsp;2025, Fig.&nbsp;6, drain at 0.6&nbsp;V); its best slope, 19&nbsp;mV per tenfold, lasts only to 0.12&nbsp;V, where it passes 0.16&nbsp;µA&nbsp;per&nbsp;µm. Shut: 1&nbsp;in&nbsp;a&nbsp;million. Water is a model: each opens to 6&nbsp;L&nbsp;a&nbsp;minute, whatever its current.</p>
+</main>
+<script>
+/* ------------------------------------------------------------------------------------------------ MODEL
+   A transistor whose gate can swing by V passes I(V) when open and I(0) when shut, so the share that still
+   flows is I(0) / I(V).
+
+   Ordinary: at room temperature the current changes at most tenfold per ln(10) kT/q = 60 mV (59.5 at 300 K),
+   the Boltzmann limit, so the share is never below 10^(-V / 60 mV).
+   A. C. Seabaugh and Q. Zhang, Proc. IEEE 98, 2095-2110 (2010), doi 10.1109/JPROC.2010.2070470.
+
+   Tunnel: drain current in uA per um, read from Fig. 6 of M. Berahman and H. Aghasi, "Tunneling Field Effect
+   Transistors Based on Janus Monolayer PtSSe", IEEE Trans. Nanotechnol. 24, 369-377 (2025),
+   doi 10.1109/TNANO.2025.3589902. A DFT-NEGF simulation: doping 1e18 per cm3, 6.5 nm channel, drain at 0.6 V,
+   top gate at 0 V, bottom gate at -V. The currents at 0, 0.12 and 0.6 V are printed in the paper (Ioff, I60, Ion);
+   their ratio at 0.6 V is its 1.64e8. Its 19 mV per decade, the lowest of four values, is the mean slope from
+   0 to 0.12 V; above that the curve is far flatter. Above about 0.49 V the ideal ordinary one would shut tighter. */
+const SIMULATED = {
+  mV: [0, 60, 120, 240, 360, 480, 600],
+  uA: [1.19e-7, 1.04e-5, 0.16, 4.58, 11.2, 16.5, 19.58],
+};
+const TURN = 360;                                  // full travel of the wheels, mV
+
+/** Monotone cubic through points (Fritsch-Carlson): passes through each one and never overshoots. */
+function monotone(xs, ys) {
+  const last = xs.length - 1;
+  const h = xs.slice(1).map((x, i) => x - xs[i]);
+  const d = h.map((w, i) => (ys[i + 1] - ys[i]) / w);
+  const edge = (h0, h1, d0, d1) => {
+    const m = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+    return m * d0 > 0 ? m : 0;
+  };
+  const m = xs.map((_, i) => {
+    if (i === 0) return edge(h[0], h[1], d[0], d[1]);
+    if (i === last) return edge(h[last - 1], h[last - 2], d[last - 1], d[last - 2]);
+    const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1];
+    return (a + b) / (a / d[i - 1] + b / d[i]);
+  });
+  return x => {
+    let i = 0;
+    while (i < last - 1 && x > xs[i + 1]) i++;
+    const t = (x - xs[i]) / h[i], u = 1 - t;
+    return ys[i] * (1 + 2 * t) * u * u + ys[i + 1] * (1 + 2 * u) * t * t + h[i] * t * u * (m[i] * u - m[i + 1] * t);
+  };
 }
-function dot(x,y,c){g.fillStyle=c;g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}
-function panel(d,i,x,w,dt){
-  const nar=w<300,l=logOff(d),ok=l<=LIM,f=nar?12:14,sans='px system-ui,sans-serif';
-  txt(nar?d.name:d.name+' transistor',x,18,d.col,'700 '+(nar?16:19)+'px Montserrat,system-ui,sans-serif');
-  txt(d.ss+' mV per decade',nar?x:x+w,nar?35:18,'#b6c2d3',f+sans,nar?'left':'right');
-  channel(d,i,x,46,w,dt);
-  txt(ok?'Turns off':'Cannot turn off',x,130,'#f1f5f9','700 '+(nar?17:24)+'px Montserrat,system-ui,sans-serif');
-  txt('Leaks '+ratio(l),nar?x:x+w,nar?149:130,'#b6c2d3',f+1+sans,nar?'left':'right');
-  const ax=x+(nar?32:42),aw=w-(ax-x)-6,top=nar?202:182,bot=H-40,X=v=>ax+aw*v/VMAX,Y=q=>top+(bot-top)*q/YMIN;
-  geo[i]={x,w,ax,aw};
-  g.fillStyle='#0f1b2c';g.fillRect(ax,Y(LIM),aw,bot-Y(LIM));
-  txt(nar?'off':'counts as off',ax+aw-8,bot-10,'#b6c2d3',f+sans,'right');
-  [[0,'full'],[-4,'10⁻⁴'],[-8,'10⁻⁸']].forEach(([q,s])=>{line(ax,Y(q),ax+aw,Y(q),q===LIM?'#94a3b8':'#1e2b3f',1,q===LIM?[4,4]:[]);txt(s,ax-6,Y(q)+4,'#b6c2d3',(nar?11:12)+sans,'right')});
-  line(X(vdd),top-8,X(vdd),bot,'#ffd200',1.5);
-  g.save();g.beginPath();g.rect(ax,top-4,aw+6,bot-top+4);g.clip();
-  line(X(0),Y(l),X(vdd),Y(0),d.col,3.5);line(X(vdd),Y(0),ax+aw,Y(0),d.col,3.5);g.restore();
-  const yo=Math.min(Y(l),bot),r=ok?6:8;
-  if(l<YMIN){g.fillStyle='#f1f5f9';g.beginPath();g.moveTo(ax-6,bot-10);g.lineTo(ax+6,bot-10);g.lineTo(ax,bot);g.fill()}
-  else{g.fillStyle='#f1f5f9';g.beginPath();g.arc(ax,yo,r,0,7);g.fill()}
-  txt('leak',ax+13,Math.min(yo,bot-4)+(l<-9?0:18),'#f1f5f9','600 '+f+sans);
-  txt('0',ax,bot+17,'#b6c2d3',f+sans,'center');txt('0.5 V',ax+aw,bot+17,'#b6c2d3',f+sans,'right');
-  txt('Gate voltage',ax+aw/2,bot+(nar?33:17),'#b6c2d3',f+sans,'center');
-  txt('Current',x,top-14,'#b6c2d3',f+sans);
+const tunnel = monotone(SIMULATED.mV, SIMULATED.uA.map(Math.log10));
+
+/** log10 of the share that still flows after a turn of v millivolts: ordinary, tunnel. */
+const SHARE = [v => -v / 60, v => tunnel(0) - tunnel(v)];
+
+/* The water is a scale model: an open tap gives 6 L a minute (a bathroom tap; EPA WaterSense allows 5.7) and a drop
+   is 0.1 mL, which is what a 7.2 mm outlet lets go (0.1003 mL in the simulation behind DRIP). */
+const OPEN = 1000;                                 // drops a second, wide open
+
+/* ------------------------------------------------------------------------------------------------ WATER
+   A drip simulated beforehand as a chain of fluid slices with surface tension (72.8 mN/m), after Fuchikami, Ishioka
+   and Kiyono, J. Phys. Soc. Jpn. 68, 1185 (1999): hanging water grows, necks and lets go; what is left springs back;
+   the drop falls and wobbles. A frame is 40 radii from top to tip (byte 255 = 5 mm) with both ends in mm, t in ms;
+   'grow' is ordered by volume instead. Shown four times slower than life. The drops themselves are counted in real time. */
+const DRIP = {"meta":{"grow":{"t":[51.0,58.8,66.6,74.3,82.1,89.9,97.7,105.5,113.2,121.0,128.8,136.6,144.4,152.1],"top":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"tip":[2.38,2.69,2.99,3.29,3.58,3.86,4.15,4.43,4.73,5.04,5.36,5.73,6.17,6.99]},"neck":{"t":[-100.0,-88.0,-76.0,-66.0,-57.0,-49.0,-42.0,-35.5,-29.5,-24.0,-19.0,-14.5,-10.5,-7.0,-4.0,-1.8,0.0],"top":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"tip":[7.69,7.86,8.1,8.37,8.71,9.09,9.51,10.0,10.56,11.17,11.82,12.51,13.2,13.88,14.52,15.1,15.52]},"recoil":{"t":[0.0,1.5,2.9,6.0,9.0,12.0,15.0,18.0,21.0,24.0,27.0,30.0,33.0,36.0,39.0,42.0,45.0,48.0,51.0,54.0,57.0,60.0,63.0,66.0],"top":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"tip":[8.99,8.84,3.16,2.0,1.71,1.69,1.92,2.36,3.1,3.23,3.14,2.84,2.49,2.15,1.94,1.9,2.08,2.72,2.82,2.81,2.7,2.53,2.34,2.15]},"drop":{"t":[0.0,1.5,3.0,6.0,9.0,12.0,15.0,18.0,21.0,24.0,27.0,30.0,33.0,36.0,39.0,42.0,45.0,48.0,51.0,54.0,57.0,60.0,63.0,66.0,69.0,72.0],"top":[8.99,10.28,11.03,12.28,13.3,14.3,15.48,16.72,18.04,19.44,20.89,22.73,24.52,26.21,28.49,30.25,33.0,35.53,38.33,40.87,43.19,45.16,47.98,50.57,53.4,56.33],"tip":[15.52,15.91,16.31,17.18,18.12,19.19,20.42,21.88,23.63,25.9,28.45,29.81,31.48,32.88,34.71,36.72,38.66,40.89,43.12,45.61,48.17,50.83,53.74,56.69,59.87,62.95]}},"b64":"uLa0sa+tq6mmpKKfnZqYlZKQjYqHhIF9enZzb2tmYl1YU01GPzctILi2tLKwraupp6WjoJ6cmZeUkY+MiYaDf3x4dXFtaWRfWlVPSEE4LiG4trSysK6sqqimpKGfnZqYlZOQjYuIhYF+e3dzb2tmYVxXUUpCOi8iuLa0srCurKqopqSioJ6cmZeUko+MioeDgH15dXFtaGReWVNMRDsxI7i2tLKwr62rqaelo6GfnZqYlpORjouIhYJ/e3dzb2tmYFtVTkY9MiS4trSysK+tq6mnpqSioJ6bmZeUko+NioeEgH15dXFsaGJdVk9IPjMkuLa0srCvraupqKakoqCenJqYlpORjouIhYJ/e3dzbmpkX1hRSUA1Jbi2tLKwr62rqaimpKKhn52bmZaUko+NioeEgH15dXBrZmBaU0tBNia4trSysK6sq6mnpqSioZ+dm5mXlZOQjouIhYJ+enZybWhiXFRMQzcnuLWzsa+trKqop6WjoqCenZuZl5WTkY6MiYaDf3x4c29pZF1WTkQ4KLi1s7CurKupp6WkoqGfnpyamZeVk5GPjIqHhIF9eXVwa2VfWE9FOSm4tbKvraupp6WjoqCfnZybmZiWlJORj4yKh4WBfnp2cmxnYFlRRzsquLSxrauopqSioJ+dnJqZmJaVlJKRj46MiYeFgn97d3NuaGJbUkg8K7iyraikoZ2bmJaUk5GQj46OjYyLioqIh4aEgoB+e3dzb2pkXVRKPiy3r6iinJeTkI2LiYeGhYSDg4ODg4ODgoKBgH9+fHp3c29rZV5WTEAut6+noJqVkY2Kh4WEg4KBgYGBgYGBgYGBgIB/fXx6d3Rwa2VfV01ALreupZ2Xko2JhoOBgH5+fX19fX5+fn9/f39/fn18end0cGxmYFhOQS+3rKOblI6JhYJ/fXt6eXl5eXp6e3x8fX1+fn19e3p4dXFtZ2FZT0Iwt6ugmJCKhIB8eXd1dHR0dHR1dnd4ent8fH19fHt6eHVybmhiWlBDMLeqnpSMhX96dnNxb25ubm5vcHJzdXd4eXt7fHx8e3l2c29qZFxRRDK2qJuQh395dHBsamhnZ2doaWttb3FzdXd5ent8fHt6eHVxbGZeU0YztqaYjIJ6c21oZWJgX19fYGJkZ2lsb3J1d3l7fHx8e3p3c25oYFZINLallYh9dGxmYFxZV1ZWV1haXGBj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"};
+const SLOW = 4;
+const N = 512;                                     // depths at which the water column is described
+const RADII = 40;
+const BYTES = Uint8Array.from(atob(DRIP.b64), c => c.charCodeAt(0));
+{
+  let start = 0;
+  for (const s of Object.values(DRIP.meta)) {
+    s.start = start;
+    start += s.t.length * RADII;
+  }
 }
-function draw(dt){g.clearRect(0,0,W,H);const gap=W<600?22:64,w=(W-gap)/2;DEV.forEach((d,i)=>panel(d,i,i*(w+gap),w,dt))}
-function set(v){vdd=Math.max(40,Math.min(500,v));inp.value=Math.round(vdd);out.textContent=(vdd/1000).toFixed(2)+' V';
-  inp.setAttribute('aria-valuetext',(vdd/1000).toFixed(2)+' volts. '+DEV.map(d=>d.name+(logOff(d)<=LIM?' turns off':' cannot turn off')).join(', '))}
-function take(){auto=false}
-inp.addEventListener('pointerdown',take);inp.addEventListener('keydown',take);
-inp.addEventListener('input',()=>{take();set(+inp.value);if(still.matches)draw(0)});
-let drag=null;
-function at(e){const x=e.clientX-cv.getBoundingClientRect().left;const q=geo[drag];set((x-q.ax)/q.aw*VMAX);if(still.matches)draw(0)}
-cv.addEventListener('pointerdown',e=>{take();const x=e.clientX-cv.getBoundingClientRect().left;drag=x<geo[1].x?0:1;cv.setPointerCapture(e.pointerId);at(e)});
-cv.addEventListener('pointermove',e=>{if(drag!==null)at(e)});
-['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=null}));
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(still.matches)return;
-  if(auto){t0??=t;set(280-125*Math.sin((t-t0)/2600+.8))}
-  draw(dt);requestAnimationFrame(loop)}
-still.addEventListener('change',()=>{auto=false;draw(0);if(!still.matches)requestAnimationFrame(loop)});
-addEventListener('resize',size);set(190);size();if(!still.matches)requestAnimationFrame(loop);
+
+const mix = (a, b, f) => a + (b - a) * f;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ease = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+/** Centre of a falling drop, mm below the outlet, t ms after it let go. */
+const path = t => 12.47 + 0.3015 * t + 0.004905 * t * t;
+
+/** Position of time t (ms) in a sequence, as a fractional frame number. */
+function frameAt(seq, t) {
+  let i = 0;
+  while (i < seq.t.length - 2 && t > seq.t[i + 1]) i++;
+  return i + clamp((t - seq.t[i]) / (seq.t[i + 1] - seq.t[i]), 0, 1);
+}
+
+/** Draw a (fractional) frame into q, the radius squared against depth; where shapes overlap the wider one counts. */
+function stamp(q, fall, seq, frame, shift = 0) {
+  const a = Math.min(seq.t.length - 1, Math.floor(frame)), b = Math.min(seq.t.length - 1, a + 1), f = frame - a;
+  const top = mix(seq.top[a], seq.top[b], f) + shift, tip = mix(seq.tip[a], seq.tip[b], f) + shift;
+  const dy = fall / (N - 1), step = (tip - top) / RADII;
+  const square = k => {
+    if (k >= RADII) return 0;
+    const r = mix(BYTES[seq.start + a * RADII + k], BYTES[seq.start + b * RADII + k], f) / 51;
+    return r * r;
+  };
+  const head = Math.max(0.5, square(1) - square(0)), tail = Math.max(0.5, square(RADII - 1));
+  const from = Math.max(0, Math.floor((top - 1) / dy)), to = Math.min(N - 1, Math.ceil((tip + 1) / dy));
+  for (let j = from; j <= to; j++) {
+    const u = (j * dy - top) / step, k = Math.floor(u);
+    let value;
+    if (u < 0) value = square(0) + u * head;       // beyond the ends it runs on below zero, so the tips stay round
+    else if (u >= RADII) value = (RADII - u) * tail;
+    else value = mix(square(k), square(k + 1), u - k);
+    if (value > q[j]) q[j] = value;
+  }
+}
+
+/* Ripples: a round dish holds waves J0(k r) that are level at its wall. Each rings at the frequency of capillary and
+   gravity waves on 12 mm of water, w^2 = (g k + s k^3) tanh(k d), and dies away. A drop kicks them all at once. */
+const RIM = 36;                                    // radius of the water, mm
+const RINGS = 128;                                 // steps from the middle to the rim
+/** Bessel function of the first kind, from its integral. */
+function bessel(n, x) {
+  const steps = 24 + Math.ceil(x);
+  let sum = 0;
+  for (let i = 0; i < steps; i++) {
+    const t = Math.PI * (i + 0.5) / steps;
+    sum += Math.cos(n * t - x * Math.sin(t));
+  }
+  return sum / steps;
+}
+const WAVES = Array.from({ length: 46 }, (_, i) => {
+  const b = (i + 1.25) * Math.PI, zero = b - 3 / (8 * b) + 3 / (128 * b ** 3);     // zeros of J1
+  const k = zero / RIM, w = Math.sqrt((9810 * k + 72930 * k ** 3) * Math.tanh(12 * k)) / SLOW;
+  return {
+    w,
+    fade: (2 * k * k + 9) / SLOW,
+    kick: Math.exp(-2.1 * k * k) / (RIM * bessel(0, zero)) ** 2 / w,
+    slope: Float32Array.from({ length: RINGS + 1 }, (_, r) => k * bessel(1, k * RIM * r / RINGS)),
+  };
+});
+
+/** One tap: how full its hanging drop is, what is in the air, how its dish moves. */
+class Tap {
+  constructor(share) {
+    this.share = share;
+    this.reset(0);
+  }
+  reset(full) {
+    this.full = full;                              // hanging water, 0 just after a drop, 1 when it starts to neck
+    this.neck = -1;                                // progress of the necking, -1 while filling
+    this.since = 1e3;                              // seconds since the last drop let go
+    this.air = [];
+    this.clock = this.foam = 0;
+    this.seed = 7;
+    this.a = new Float32Array(WAVES.length);       // height and speed of every wave
+    this.b = new Float32Array(WAVES.length);
+    this.slope = new Float32Array(RINGS + 1);
+    this.q = new Float32Array(N);
+  }
+  set(v) {
+    this.log = this.share(v);
+    this.rate = OPEN * 10 ** this.log;             // drops a second
+    this.jet = ease(14, 42, this.rate);            // 0: separate drops, 1: an unbroken stream
+  }
+  /** Seconds a drop takes to neck and let go. */
+  get necking() { return Math.min(0.4, 0.6 / this.rate); }
+  /** Seconds until the next drop lets go. */
+  get wait() {
+    const n = this.necking;
+    return this.neck >= 0 ? n * (1 - this.neck) : (1 - this.full) * (1 / this.rate - n) + n;
+  }
+  random() {
+    this.seed = this.seed * 16807 % 2147483647;
+    return this.seed / 2147483647;
+  }
+  step(dt, fall) {
+    this.clock += dt;
+    this.since += dt;
+    for (const d of this.air) {
+      d.t += dt * 1000 / SLOW;
+      if (!d.hit && path(d.t) > fall - 1) {
+        d.hit = true;
+        this.splash(5200 * (1 - this.jet));
+      }
+    }
+    this.air = this.air.filter(d => path(d.t) < fall + 5);
+    if (this.jet < 1) this.drip(dt);
+    else { this.full = 0; this.neck = -1; }
+    if (this.jet > 0 && (this.foam -= dt) < 0) {
+      this.foam = 0.05 + this.random() * 0.07;
+      this.splash(this.jet * (900 + 1500 * this.random()) * (1 + 1.1 * Math.log10(this.rate / 42 + 1)));
+    }
+    this.ripple(dt);
+  }
+  /** Fill, neck, let go. What is left of a time step passes on to the next stage, so the count stays exact. */
+  drip(dt) {
+    const necking = this.necking, filling = 1 / this.rate - necking;
+    for (;;) {
+      if (this.neck < 0) {
+        const left = (1 - this.full) * filling;
+        if (left > dt) { this.full += dt / filling; return; }
+        dt -= left;
+        this.full = this.neck = 0;
+      }
+      const left = (1 - this.neck) * necking;
+      if (left > dt) { this.neck += dt / necking; return; }
+      dt -= left;
+      this.neck = -1;
+      this.since = dt;
+      this.air.push({ t: dt * 1000 / SLOW, hit: false });
+    }
+  }
+  splash(strength) {
+    WAVES.forEach((w, i) => { this.b[i] -= strength * w.kick; });
+  }
+  ripple(dt) {
+    this.slope.fill(0);
+    WAVES.forEach((w, i) => {
+      const e = Math.exp(-w.fade * dt), c = Math.cos(w.w * dt), s = Math.sin(w.w * dt), a = this.a[i], b = this.b[i];
+      this.a[i] = e * (a * c + b * s);
+      this.b[i] = e * (b * c - a * s);
+      if (Math.abs(this.a[i]) > 1e-5) for (let r = 0; r <= RINGS; r++) this.slope[r] -= this.a[i] * w.slope[r];
+    });
+  }
+  /** Radius squared of the water (mm2) at N depths between outlet and dish; negative where there is none. */
+  shape(fall) {
+    const { grow, neck, recoil, drop } = DRIP.meta, q = this.q.fill(-9);
+    if (this.jet < 1) {
+      const hurry = clamp(1.6 / Math.max(this.rate, 0.1), 0.3, 1), ms = this.since * 1000 / SLOW / hurry;
+      if (this.neck >= 0) stamp(q, fall, neck, frameAt(neck, -100 + 100 * this.neck));
+      else if (ms < 66 && this.full < 0.35 + 0.4 * Math.min(1, 0.66 * this.rate)) stamp(q, fall, recoil, frameAt(recoil, ms));
+      else stamp(q, fall, grow, this.full * (grow.t.length - 1));
+      for (const d of this.air) stamp(q, fall, drop, frameAt(drop, d.t), d.t > 72 ? path(d.t) - path(72) : 0);
+    }
+    if (this.jet > 0) this.stream(q, fall);
+    return q;
+  }
+  /** A steady stream speeds up as it falls and gets thinner: pi r^2 v = flow. Thin ones bead before they land. */
+  stream(q, fall) {
+    const flow = this.rate * 100, g = 9810;        // mm3/s, mm/s2
+    const r0 = 3.6 + 4.7 * ease(1.6, 3, Math.log10(this.rate)), v0 = flow / (Math.PI * r0 * r0);
+    for (let j = 0; j < N; j++) {
+      const y = fall * j / (N - 1), v = Math.sqrt(v0 * v0 + 2 * g * y), r2 = flow / (Math.PI * v);
+      const t = this.clock - SLOW * (v - v0) / g;  // when this water left the outlet
+      const wild = Math.min(0.55, 0.02 + 0.5 * (y / fall) ** 1.5 * Math.exp(-0.9 * (Math.sqrt(r2) - 1)));
+      const bead = 1 + wild * (0.6 * Math.sin(34 * t) + 0.4 * Math.sin(53 * t + 1.7)) + 0.012 * Math.sin(9 * t);
+      q[j] = mix(q[j], r2 * bead * (1 + 1.1 * Math.exp((y - fall) / 0.9)), this.jet);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ SHADERS
+   Lengths are millimetres. p is the place inside a rectangle; y points up in the metal and down along the water. */
+const VERT = `#version 300 es
+uniform vec4 box, span;
+uniform vec2 view;
+out vec2 p;
+void main() {
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1), q = (box.xy + c * box.zw) / view;
+  p = mix(span.xy, span.zw, c);
+  gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0, 1);
+}`;
+
+/* The studio that everything reflects: a large soft box, a strip, a ceiling light, two lights behind. */
+const STUDIO = `#version 300 es
+precision highp float;
+in vec2 p;
+out vec4 o;
+const vec3 UP = vec3(0, 1, 0);
+float sq(float x) { return x * x; }
+float fresnel(float c) { return pow(clamp(1. - c, 0., 1.), 5.); }
+float softbox(vec3 d, vec3 at, vec3 up, vec2 size, float soft) {
+  float t = dot(d, at);
+  if (t < .02) return 0.;
+  vec3 u = normalize(cross(up, at)), v = cross(at, u), q = d / t - at;
+  vec2 e = abs(vec2(dot(q, u), dot(q, v))) - size;
+  return (1. - smoothstep(-soft, soft, e.x)) * (1. - smoothstep(-soft, soft, e.y));
+}
+vec3 studio(vec3 d) {
+  vec3 c = mix(vec3(.006, .010, .018), vec3(.030, .048, .075), smoothstep(-.7, .9, d.y));
+  c += vec3(3., 3.06, 3.18) * softbox(d, normalize(vec3(-.80, .52, .42)), UP, vec2(.30, .85), .10);
+  c += vec3(.93, 1.26, 1.5) * softbox(d, normalize(vec3(.93, .10, .36)), UP, vec2(.09, 1.6), .05);
+  c += vec3(1.17, 1.26, 1.37) * softbox(d, normalize(vec3(.05, .96, .28)), vec3(0, 0, 1), vec2(1.6, .22), .12);
+  c += vec3(.40, .65, .90) * softbox(vec3(abs(d.x), d.yz), normalize(vec3(.55, 0, -.84)), UP, vec2(.12, 2.), .10);
+  return c + vec3(.055, .12, .20) * smoothstep(-.1, -.95, d.y);
+}
+vec3 tone(vec3 c) {
+  c = max(c, 0.);
+  return pow(c / (1. + .18 * c), vec3(1. / 2.2));
+}
+float hash(vec2 i) { return fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 x) {
+  vec2 i = floor(x), f = fract(x);
+  f *= f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y) - .5;
+}
+`;
+
+/* Solid shapes as signed distances, ray-marched once into textures: the body lit, the wheel as normals and hollows. */
+const SOLID = shape => STUDIO + `
+float smin(float a, float b, float k) {                      // minimum with a fillet
+  float h = max(k - abs(a - b), 0.) / k;
+  return min(a, b) - h * h * h * k / 6.;
+}
+float smax(float a, float b, float k) { return -smin(-a, -b, k); }
+float disc(vec2 q, vec2 size, float edge) {                  // q = (distance from the axis, height)
+  q = abs(q) - size + edge;
+  return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - edge;
+}
+float spoke(vec3 q, float a) {
+  vec2 d = vec2(sin(a), cos(a));
+  float l = dot(q.xy, d), wide = mix(2.5, 1.75, smoothstep(5., 17., l)), rise = mix(2.2, 5., smoothstep(4., 18., l));
+  vec2 c = vec2(dot(q.xy, vec2(d.y, -d.x)) / wide, (q.z - rise) / 1.6);
+  return smax((length(c) - 1.) * 1.6, l - 18.4, 1.5);
+}
+float wheel(vec3 q) {
+  const float FIFTH = 1.2566371;
+  float l = length(q.xy), a = atan(q.x, q.y), near = floor(a / FIFTH + .5) * FIFTH, next = near + sign(sin(a - near)) * FIFTH;
+  float d = length(vec2(l - 19.2, (q.z - 5.) * .92)) - 3.;   // rim
+  d = smin(d, smin(spoke(q, near), spoke(q, next), 3.), 4.2);
+  d = smin(d, disc(vec2(l, q.z - 1.8), vec2(6.6, 2.6), 1.4), 3.6);
+  float tip = max(dot(vec2(abs(q.x), q.y - 24.6), normalize(vec2(1.6, 1.))), abs(q.z - 5.) - 1.5);
+  return smin(d, smax(tip, 20.5 - q.y, 1.) - .3, 1.5);       // pointer
+}
+float body(vec3 q) {
+  float plate = disc(vec2(length(q.xy), q.z + 3.), vec2(26.4, 3.), 1.1), l = length(vec2(q.x, q.z + 12.));
+  float spout = smin(disc(vec2(l, q.y + 24.), vec2(8.4, 13.), .4), disc(vec2(l, q.y + 36.), vec2(10., 3.), 1.1), 1.2);
+  return min(plate, spout);
+}
+float scene(vec3 q) { return ${shape}(q); }
+vec3 normal(vec3 q) {
+  vec2 e = vec2(.02, -.02);
+  return normalize(e.xyy * scene(q + e.xyy) + e.yyx * scene(q + e.yyx) + e.yxy * scene(q + e.yxy) + e.xxx * scene(q + e.xxx));
+}
+float cavity(vec3 q, vec3 n) {                               // 0 deep in a corner, 1 in the open
+  float sum = 0., w = 1.;
+  for (int i = 1; i <= 5; i++) {
+    float h = .2 + .17 * float(i * i);
+    sum += (h - scene(q + n * h)) * w;
+    w *= .62;
+  }
+  return clamp(1. - .6 * sum, 0., 1.);
+}
+vec3 metal(vec3 q, vec3 rd, vec3 n) {
+  float l = length(q.xy);
+  if (n.z > .96 && l < 25.5) {                               // the turned face plate: light fans out along its radii
+    float a = atan(q.y, q.x), fan = .5 * pow(abs(cos(a - 2.3)), 14.) + .2 * pow(abs(cos(a - .75)), 22.);
+    return vec3(.0065, .0115, .022) + vec3(.055, .088, .13) * fan * smoothstep(3., 26., l);
+  }
+  return studio(reflect(rd, n)) * mix(vec3(.80, .85, .92), vec3(1), fresnel(dot(n, -rd))) * mix(.4, 1., cavity(q, n));
+}
+void main() {
+  vec3 eye = vec3(0, 0, 460), rd = normalize(vec3(p, -460.));
+  float t = 446.;
+  bool hit = false;
+  for (int i = 0; i < 96 && t < 490.; i++) {
+    float h = scene(eye + rd * t);
+    if (h < .003) { hit = true; break; }
+    t += h * .8;
+  }
+  o = vec4(0);
+  if (!hit) return;
+  vec3 q = eye + rd * t, n = normal(q);
+  o = ${shape === 'body' ? 'vec4(tone(metal(q, rd, n)), 1.)' : 'vec4(n.xy * .5 + .5, cavity(q, n), 1.)'};
+}`;
+
+const COPY = `#version 300 es
+precision highp float;
+in vec2 p;
+out vec4 o;
+uniform sampler2D a;
+void main() { o = texture(a, p); }`;
+
+/* The ring on the wall: a faint track over the full travel, gold as far as the wheel has turned. */
+const ARC = `#version 300 es
+precision highp float;
+in vec2 p;
+out vec4 o;
+uniform float ring, from, to, turned, thin, unit;            // unit: mm per device pixel; angles clockwise from the top
+float cover(float inside) { return clamp(inside / unit + .5, 0., 1.); }
+void main() {
+  float r = length(p), a = atan(p.x, p.y), off = abs(r - ring);
+  if (a < 0.) a += 6.2831853;
+  float begun = cover((a - from) * r);
+  float track = cover(.5 * thin - off) * begun * cover((to - a) * r);
+  float gold = cover(.5 * thin + .5 * unit - off) * begun * cover((turned - a) * r);
+  o = vec4(vec3(1., .8235, 0.) * gold + vec3(.118, .176, .259) * track * (1. - gold), max(track, gold));
+}`;
+
+/* The gold wheel: baked normals, turned, then lit, so that the highlights stay where the lamps are. */
+const WHEEL = STUDIO + `
+uniform sampler2D a;
+uniform float turn, reach, dens, unit;                       // dens: texels per mm
+vec3 mirror(vec3 n) { return studio(reflect(vec3(0, 0, -1), n)); }
+vec3 enamel(vec3 n, float open) {
+  float key = max(0., dot(n, normalize(vec3(-.55, .72, .62)))), side = max(0., dot(n, normalize(vec3(.8, 0, .5))));
+  vec3 light = 1.02 * key + vec3(.20, .22, .26) * (.5 + .5 * n.y) + .12 + .12 * side;
+  return vec3(1., .640, 0.) * light * mix(.30, 1., open) + mirror(n) * (.045 + .5 * fresnel(n.z)) * mix(.4, 1., open);
+}
+vec3 cap() {                                                 // chrome in the middle, nine samples for its hairline
+  vec3 sum = vec3(0);
+  for (int i = 0; i < 9; i++) {
+    vec2 e = p + (vec2(i % 3, i / 3) - 1.) * unit * .4;
+    float l = length(e);
+    vec3 n = normalize(vec3(e / max(l, .01) * smoothstep(3.2, 4.6, l) * .95 + e * .05, 1.));
+    sum += mirror(n) * smoothstep(4.75, 4.2, l);
+  }
+  return sum / 9. + .003;
+}
+void main() {
+  mat2 back = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+  vec4 g = texture(a, back * p / reach * .5 + .5, -.6);
+  g.xyz /= max(g.a, .01);
+  vec2 m = transpose(back) * (g.xy * 2. - 1.);
+  vec3 col = enamel(normalize(vec3(m, sqrt(max(1. - dot(m, m), .0004)))), g.z);
+  float l = length(p), middle = smoothstep(4.8, 4.6, l);
+  if (middle > 0.) col = mix(col, cap(), middle);
+  vec2 away = back * (p - vec2(1.7, -3.)) / reach * .5 + .5; // soft shadow: the blurred outline, shifted from the lamp
+  float shade = .6 * textureLod(a, away, log2(2.2 * dens)).a + .3 * textureLod(a, away, log2(5. * dens)).a;
+  o = vec4(tone(col) * g.a, g.a + (1. - g.a) * .85 * shade * smoothstep(26.2, 25., l));
+}`;
+
+/* Reads the water texture: its red channel is radius squared against depth, its green the slope of the dish. */
+const COLUMN = `
+uniform sampler2D a;
+uniform float row, fall, unit, busy, clock;
+float texel(float x) { return (clamp(x, 0., 1.) * ${N - 1}. + .5) / ${N}.; }
+float q(float y) { return texture(a, vec2(texel(y / fall), row)).r; }
+`;
+
+/* Water around a vertical axis, refracting the studio behind it like a ball of glass. */
+const WATER = STUDIO + COLUMN + `
+uniform float gold;
+vec3 behind(vec3 d) {
+  vec3 c = studio(d) * .7;
+  c += vec3(.10, .23, .38) * (.10 + 1.5 * sq(smoothstep(.10, .75, abs(d.x)))) * smoothstep(1.1, -.6, d.y * .6);
+  c += vec3(.30, .44, .55) * softbox(d, normalize(vec3(0, -.45, -.9)), UP, vec2(.55, .10), .16);
+  return c + vec3(1., .6, 0.) * gold * softbox(d, normalize(vec3(0, .62, -.78)), UP, vec2(.34, .20), .14);  // the wheel
+}
+void main() {
+  float f = q(p.y) - p.x * p.x, dq = (q(p.y + .14) - q(p.y - .14)) / .28;
+  float cover = clamp(f / max(length(vec2(2. * p.x, dq)), .02) / unit + .5, 0., 1.);
+  if (cover <= 0.) discard;
+  vec2 w = vec2(p.x * .55, p.y * .07 - clock * 9.);          // creases carried down by a strong stream
+  vec3 crease = vec3(noise(w) + .6 * noise(w * 2.3 + 5.), .5 * noise(w * 1.7 + 9.), 0.);
+  vec3 n = normalize(normalize(vec3(p.x, dq * .5, sqrt(max(f, 0.)) + .02)) + busy * crease);
+  vec3 rd = vec3(0, 0, -1), in1 = refract(rd, n, .75);
+  vec3 far = normalize(n - 2. * dot(n, in1) * in1), out1 = refract(in1, -far, 1.333);
+  if (dot(out1, out1) < .5) out1 = reflect(in1, -far);
+  vec3 col = mix(behind(out1) * vec3(.86, .95, 1.), studio(reflect(rd, n)), .02 + .98 * fresnel(n.z));
+  o = vec4(tone(col) * cover, .92 * cover);
+}`;
+
+/* The dish: an ellipse of water seen at a low angle. */
+const POOL = STUDIO + COLUMN + `
+uniform float rim, tilt;
+/* Light coming off the water at w (seen from above): the wall behind, a lamp, the falling water mirrored, foam. */
+vec3 surface(vec2 w) {
+  const float D = 190.;
+  float r = length(w);
+  vec2 g = w / max(r, .05) * texture(a, vec2(texel(r / rim), row)).g;
+  vec3 n = normalize(vec3(-g.x, 1., -g.y)), rd = normalize(vec3(w.x, -D * tan(tilt), w.y - D)), d = reflect(rd, n);
+  float high = abs(d.y) / max(length(d.xz), .01), aside = d.x / max(-d.z, .1);
+  vec3 wall = vec3(.010, .019, .034) + vec3(.050, .085, .130) * smoothstep(.13, .30, high);
+  wall += vec3(.34, .45, .55) * exp(-sq((aside + .24) / .20) - sq((high - .235) / .035));
+  wall += vec3(.18, .31, .47) * smoothstep(.27, .85, high) * smoothstep(1.9, .9, high);
+  wall += vec3(.81, .87, .90) * smoothstep(.5, .75, high) * smoothstep(1.3, 1., high) * smoothstep(1.2, .2, abs(aside + .45));
+  vec3 c = wall * (.334 + 1.666 * fresnel(dot(n, -rd))) + vec3(.0020, .0048, .0095);
+  if (w.y > 0.) c += vec3(.08, .15, .22) * smoothstep(0., .6, q(fall - w.y * high) - sq(w.x + aside * w.y));
+  float boil = noise(w * 1.3 + clock * vec2(3., -2.)) + noise(w * 2.9 - clock * vec2(4., 5.));
+  c += vec3(.55, .78, 1.) * busy * smoothstep(17., 5., r) * smoothstep(.12, .75, boil);
+  return c * (1. - .55 * smoothstep(rim - 1.6, rim, r));
+}
+/* The glass wall under the front edge: colour and cover. */
+vec4 glass(float x) {
+  float R = rim + 1.05, u = clamp(1. - sq(x / R), 0., 1.), down = p.y - (R - .5) * sin(tilt) * sqrt(u);
+  if (p.y < 0. || u <= 0. || down <= 0.) return vec4(0);
+  float g = clamp(1. - down / (4.2 * pow(u, .35) + .01), 0., 1.);
+  float lines = .35 * exp(-sq((x / R + .62) / .05)) + .22 * exp(-sq((x / R - .7) / .03));
+  vec3 c = vec3(.006, .011, .019) + vec3(.35, .6, .85) * g * (.10 * g + lines) + vec3(.05, .1, .16) * smoothstep(.35, 0., g);
+  return vec4(c, .95 * smoothstep(0., .3, g));
+}
+void main() {
+  float st = sin(tilt);
+  vec2 w = vec2(p.x, p.y / st);
+  float r = length(w), px = unit * length(vec2(w.x, w.y / st)) / max(r, .01);    // mm of water under one pixel
+  vec4 c = glass(p.x);
+  float inside = clamp((rim - r) / px + .5, 0., 1.);
+  if (inside > 0.) {
+    vec3 sum = vec3(0);
+    for (int k = -1; k < 2; k++) sum += surface(w + vec2(0, float(k) * unit / st / 3.));
+    c = vec4(mix(c.rgb, sum / 3., inside), max(c.a, inside));
+  }
+  float edge = clamp((.55 - abs(r - rim - .5)) / px + .5, 0., 1.), a = atan(w.y, w.x);
+  float shine = .9 * pow(max(0., cos(a + 2.35)), 8.) + .55 * pow(max(0., cos(a + .35)), 26.) + .3 * pow(max(0., cos(a - 2.1)), 20.);
+  c = vec4(mix(c.rgb, vec3(.045, .080, .125) + vec3(.8, .92, 1.) * shine, edge), max(c.a, edge));
+  o = vec4(tone(c.rgb) * c.a, c.a);
+}`;
+
+/* ------------------------------------------------------------------------------------------------ PICTURE
+   One WebGL2 canvas. The solid parts are ray-marched once into textures; a frame is then a few textured rectangles. */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $('#stage');
+let canvas = $('#gl'), gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+const lay = {};                                    // the layout in CSS pixels (and s = pixels per mm), see place()
+const REACH = 25.8;                                // half width of the baked wheel, mm
+const OUTLET = 39;                                 // the outlet below the middle of the wheel, mm
+const RING = 29.4;                                 // radius of the ring, mm
+const FROM = 10, DEG = 0.8;                        // direction of the wheel at 0 V, and degrees per mV
+const radians = v => (FROM + DEG * v) * Math.PI / 180;
+const columns = new Float32Array(N * 4);           // per tap a row of N pairs: water radius squared, slope of the dish
+let programs, bodyTexture, wheelTexture, waterTexture, bakedAt = 0;
+
+function program(fragment) {
+  const p = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fragment]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  const at = {};
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
+    const { name } = gl.getActiveUniform(p, i);
+    at[name] = gl.getUniformLocation(p, name);
+  }
+  return { p, at };
+}
+function texture(filter) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+/** Fill the rectangle box = [left, top, width, height]; its corners carry the coordinates span = [l, t, r, b]. */
+function quad({ p, at }, box, span, values = {}, view = [lay.W, lay.H]) {
+  gl.useProgram(p);
+  gl.uniform4f(at.box, ...box);
+  gl.uniform2f(at.view, ...view);
+  gl.uniform4f(at.span, ...span);
+  for (const name in values) gl.uniform1f(at[name], values[name]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function startGL() {
+  programs = {
+    body: program(SOLID('body')), gold: program(SOLID('wheel')),
+    copy: program(COPY), arc: program(ARC), wheel: program(WHEEL), water: program(WATER), pool: program(POOL),
+  };
+  bodyTexture = texture(gl.LINEAR_MIPMAP_LINEAR);
+  wheelTexture = texture(gl.LINEAR_MIPMAP_LINEAR);
+  waterTexture = texture(gl.LINEAR);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG16F, N, 2);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  bakedAt = 0;
+}
+/** Ray-march body and wheel for the size they are shown at; the mipmaps then average several rays per pixel. */
+function bake() {
+  const d = lay.s * lay.dpr;                       // device pixels per mm
+  if (d === bakedAt) return;
+  bakedAt = d;
+  const fine = lay.dpr < 1.5 ? 4 : 2, r = Math.ceil(28 * d), t = Math.ceil(27.6 * d), b = Math.ceil(40.6 * d);
+  lay.body = [-r / d, t / d, r / d, -b / d];       // whole device pixels, so that nothing is resampled
+  lay.dens = r * fine / REACH;
+  const frame = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  gl.disable(gl.BLEND);
+  for (const [target, prog, w, h, span] of [
+    [bodyTexture, programs.body, 2 * r * fine, (t + b) * fine, lay.body],
+    [wheelTexture, programs.gold, 2 * r * fine, 2 * r * fine, [-REACH, REACH, REACH, -REACH]],
+  ]) {
+    gl.bindTexture(gl.TEXTURE_2D, target);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+    gl.viewport(0, 0, w, h);
+    quad(prog, [0, 0, 1, 1], span, {}, [1, 1]);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(frame);
+  gl.enable(gl.BLEND);
+}
+/** Send the shapes of both columns and both dishes to the graphics card. */
+function upload(taps) {
+  taps.forEach((tap, k) => {
+    const q = tap.shape(lay.fall);
+    for (let j = 0; j < N; j++) {
+      const r = j / (N - 1) * RINGS, i = Math.min(RINGS - 1, Math.floor(r)), at = 2 * (k * N + j);
+      columns[at] = q[j];
+      columns[at + 1] = mix(tap.slope[i], tap.slope[i + 1], r - i);
+    }
+  });
+  gl.bindTexture(gl.TEXTURE_2D, waterTexture);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, 2, gl.RG, gl.FLOAT, columns);
+}
+/** Draw taps, water, rings and dishes after a turn of v mV; shake is the shiver of the wheels in degrees. */
+function paint(taps, v, shake) {
+  const { s, dpr, x, y, fall, tilt } = lay, unit = 1 / (s * dpr);          // unit: mm per device pixel
+  const outlet = y + OUTLET * s, level = outlet + fall * s, R = RIM + 1.6, flat = R * Math.sin(tilt);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  upload(taps);
+  taps.forEach((tap, k) => {
+    const row = (k + 0.5) / 2, busy = ease(1.9, 3, Math.log10(tap.rate)), clock = tap.clock % 60, common = { row, fall, unit, clock };
+    gl.bindTexture(gl.TEXTURE_2D, waterTexture);
+    quad(programs.pool, [x[k] - R * s, level - flat * s, 2 * R * s, (2 * flat + 4) * s], [-R, -flat, R, flat + 4],
+      { ...common, rim: RIM, tilt, busy: 0.8 * busy });
+    quad(programs.water, [x[k] - 10 * s, outlet, 20 * s, fall * s], [-10, 0, 10, fall], { ...common, gold: 0.8, busy: 0.55 * busy });
+    quad(programs.arc, [x[k] - 31 * s, y - 31 * s, 62 * s, 62 * s], [-31, 31, 31, -31],
+      { ring: RING, from: radians(0), to: radians(TURN), turned: radians(v), thin: lay.thin / s, unit });
+    gl.bindTexture(gl.TEXTURE_2D, bodyTexture);
+    const [l, t, r, b] = lay.body;
+    quad(programs.copy, [x[k] + l * s, y - t * s, (r - l) * s, (t - b) * s], [0, 1, 1, 0]);
+    gl.bindTexture(gl.TEXTURE_2D, wheelTexture);
+    quad(programs.wheel, [x[k] - 26.4 * s, y - 26.4 * s, 52.8 * s, 52.8 * s], [-26.4, 26.4, 26.4, -26.4],
+      { turn: radians(v) + shake * Math.PI / 180, reach: REACH, dens: lay.dens, unit });
+  });
+}
+
+/** Without WebGL: the same water, rings and wheels as flat shapes. */
+function paintFlat(taps, v, shake) {
+  const { s, dpr, x, y, fall, tilt } = lay, c = canvas.getContext('2d');
+  const outlet = y + OUTLET * s, level = outlet + fall * s, depth = j => outlet + j / (N - 1) * fall * s;
+  const turn = radians(v) + shake * Math.PI / 180;
+  const arc = (cx, end, colour, width) => {
+    c.beginPath(); c.arc(cx, y, RING * s, radians(0) - Math.PI / 2, end - Math.PI / 2);
+    c.strokeStyle = colour; c.lineWidth = width; c.stroke();
+  };
+  const oval = (cx, r) => { c.beginPath(); c.ellipse(cx, level, r * s, r * s * Math.sin(tilt), 0, 0, 7); };
+  const disc = (cx, cy, r, fill, line, width) => {
+    c.beginPath();
+    c.arc(cx, cy, r * s, 0, 7);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (line) { c.strokeStyle = line; c.lineWidth = width; c.stroke(); }
+  };
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, lay.W, lay.H);
+  taps.forEach((tap, k) => {
+    const cx = x[k], q = tap.shape(fall);
+    oval(cx, RIM);
+    c.fillStyle = '#1b2b40'; c.fill();
+    c.strokeStyle = '#7fa6c4'; c.lineWidth = 1; c.stroke();
+    c.strokeStyle = '#9fd3f5';
+    for (let r = 4; r < RINGS; r += 4) {
+      c.globalAlpha = clamp(Math.abs(tap.slope[r]) * 3 - 0.06, 0, 0.8);
+      oval(cx, RIM * r / RINGS); c.stroke();
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = '#8ccdf5';
+    for (let j = 0; j < N - 1; j++) if (q[j] > 0) {
+      const r = Math.sqrt(q[j]) * s;
+      c.fillRect(cx - r, depth(j), 2 * r, depth(j + 1) - depth(j) + 0.4);
+    }
+    arc(cx, radians(TURN), '#1e2d42', lay.thin);
+    arc(cx, radians(v), '#ffd200', lay.thin + 1);
+    c.fillStyle = '#8b9db3';
+    c.fillRect(cx - 8.4 * s, y, 16.8 * s, 34 * s);
+    c.fillRect(cx - 10 * s, y + 33 * s, 20 * s, 6 * s);
+    disc(cx, y, 26.4, '#121d2c', '#8b9db3', 1.5);
+    disc(cx, y, 19.2, null, '#ffd200', 6 * s);
+    c.lineWidth = 4 * s;
+    for (let i = 0; i < 5; i++) {
+      const a = turn + i * 2 * Math.PI / 5;
+      c.beginPath(); c.moveTo(cx, y); c.lineTo(cx + 18 * s * Math.sin(a), y - 18 * s * Math.cos(a)); c.stroke();
+    }
+    disc(cx + 22.8 * s * Math.sin(turn), y - 22.8 * s * Math.cos(turn), 1.8, '#ffd200');
+    disc(cx, y, 5, '#46566b');
+  });
+}
+
+/* ------------------------------------------------------------------------------------------------ PAGE */
+const svg = $('#ring'), hint = $('#hint'), input = $('#v'), volts = $('#volt b'), grips = $$('.grip');
+const reads = $$('.read').map(e => ({ box: e, name: e.children[0], flow: e.children[1], share: e.children[2] }));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const taps = SHARE.map(f => new Tap(f));
+
+const MARKS = ['open', '1/10', '1/100', '1/1,000', '1/10,000', '1/100,000', 'shut'];
+const MARKS_SMALL = ['open', '', '1/100', '', '1/10k', '', 'shut'];
+const HINT = 'Drag a gold wheel';
+/* Switching costs C V^2: three times the voltage is nine times the energy, for the same capacitance. */
+const DONE = 'Both shut. The ordinary one took three times the voltage, so nine times the energy at every switch.';
+
+const state = {
+  v: 120,                                          // mV of turn
+  speed: 0,                                        // mV per second, once let go
+  goal: null,                                      // where a key press wants the wheel
+  drag: null,
+  shake: 0, shakeSpeed: 0,                         // the wheel shivering against an end stop, degrees
+  show: !still.matches, showTime: 0,               // turns by itself until touched
+  seen: true, centred: false, running: false, last: 0,
+};
+let marks = [], spoken = '';
+
+/* ---- layout ---- */
+function place() {
+  const W = stage.clientWidth, H = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3);
+  const stacked = W < 1080, small = W <= 640, tiny = W < 345;       // stacked: the numbers stand under the dishes
+  for (const [name, on] of Object.entries({ stacked, small, tiny })) document.body.classList.toggle(name, on);
+  const text = stacked ? 130 : 0, top = small ? 11 : 13, snap = v => Math.round(v * dpr) / dpr;
+  const wide = small ? W / 175 : stacked ? Math.min(4.3, W / 113 - 2.5) : Math.min(4.3, W / 270);   // room for the marks
+  const s = Math.min(wide, (H - text - top) / 130);
+  const x = (stacked ? [0.257, 0.709] : [0.225, 0.69]).map(f => snap(W * f)), y = snap(33 * s + top);
+  const fall = Math.min(stacked ? 72 : 58, (H - text - y) / s - OUTLET - 12);
+  Object.assign(lay, { W, H, dpr, small, stacked, s, x, y, fall, tilt: 0.2, thin: small ? 2 : 3 });
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  if (gl && !gl.isContextLost()) bake();
+  ring();
+  placeText();
+}
+function placeText() {
+  const { W, s, x, y, fall, small, stacked } = lay, middle = (x[0] + x[1]) / 2;
+  const outlet = y + OUTLET * s, level = outlet + fall * s, under = level + 13 * s;
+  const put = (e, left, top) => { e.style.left = left + 'px'; e.style.top = top + 'px'; };
+  grips.forEach((g, k) => {
+    put(g, x[k] - 27 * s, y - 27 * s);
+    g.style.width = g.style.height = 54 * s + 'px';
+  });
+  reads.forEach((r, k) => stacked ? put(r.box, x[k], under) : put(r.box, x[k] + 14 * s, (outlet + level) / 2 - 56));
+  put($('#volt'), middle, stacked ? outlet + (small ? 66 : 96) : y - 12);
+  put(hint, stacked ? W / 2 : middle, stacked ? under + (small ? 84 : 92) : y + 24);
+  hint.style.width = (stacked ? 0.9 * W : x[1] - x[0] - 60 * s - 96) + 'px';   // between the marks of both rings
+}
+/** Turns (mV) at which the share has fallen to 1, 1/10, 1/100, ... */
+function decades(share) {
+  const found = [0];
+  for (let i = 0; i <= TURN * 20; i++) if (share(i / 20) <= 1e-6 - found.length) found.push(i / 20);
+  return found;
+}
+/** The marks round each wheel are that transistor's own curve: one for every tenfold. */
+function ring() {
+  const { x, y, s, small } = lay, away = small ? 5 : 9, names = small ? MARKS_SMALL : MARKS;
+  const mark = (k, v, n) => {
+    const a = radians(v), end = n === 0 || n === 6;
+    const spot = r => [x[k] + r * s * Math.sin(a), y - r * s * Math.cos(a)];
+    const [tx, ty] = spot(RING + 1.7 + away / s);
+    return `<g class="mark${end ? ' end' : ''}" data-v="${v}"><path d="M${spot(RING - (end ? 1 : 0.7))}L${spot(RING + (end ? 1.7 : 1))}"/>`
+      + `<text x="${tx}" y="${ty + 4.5}" text-anchor="${Math.sin(a) > 0 ? 'start' : 'end'}">${names[n] || ''}</text></g>`;
+  };
+  svg.innerHTML = SHARE.map((share, k) =>
+    `<circle class="halo" cx="${x[k]}" cy="${y}" r="${27.7 * s}"/>` + decades(share).map((v, n) => mark(k, v, n)).join('')).join('')
+    + `<path class="wire" d="M${x[0] + (RING + 2.4) * s} ${y}H${x[1] - (RING + 2.4) * s}"/>`;
+  marks = [...svg.querySelectorAll('.mark')].map(e => ({ e, v: +e.dataset.v }));
+}
+
+/* ---- numbers ---- */
+const two = n => n.toLocaleString('en-US', { maximumSignificantDigits: 2 });
+/** What the water does, as HTML: litres a minute, drops a second, or the time to the next drop. */
+function flowText(tap) {
+  const say = (number, unit, before = '') => `${before && `<span>${before}</span> `}<b>${number}</b> <span>${unit}</span>`;
+  const { rate, wait } = tap, ml = rate * 6, sec = Math.ceil(wait);
+  if (rate >= 25) return ml < 995 ? say(two(ml), 'mL a minute') : say(two(ml / 1000), 'L a minute');
+  if (rate >= 0.95) return say(two(rate), two(rate) === '1' ? 'drop a second' : 'drops a second');
+  if (wait < 60) return say(wait.toFixed(1), 's', 'next drop in');
+  if (wait < 3600) return say(`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 'min', 'next drop in');
+  return say((wait / 3600).toFixed(wait < 36000 ? 1 : 0), 'h', 'next drop in');
+}
+/** The share as electrons: one in so many still gets through. */
+function shareText(log) {
+  const n = 10 ** -log;
+  if (n < 1.05) return 'every electron gets through';
+  return `1\u00a0electron in\u00a0${n < 999500 ? two(n) : two(n / 1e6) + '\u00a0million'} slips through`;
+}
+function write() {
+  const { v, show, goal } = state, number = (v / 1000).toFixed(2);
+  volts.textContent = `${number} V`;
+  for (const m of marks) m.e.classList.toggle('on', m.v <= v + 0.5);
+  taps.forEach((tap, k) => {
+    const flow = flowText(tap), share = shareText(tap.log);
+    if (reads[k].flow.innerHTML !== flow) reads[k].flow.innerHTML = flow;
+    if (reads[k].share.textContent !== share) reads[k].share.textContent = share;
+  });
+  const remark = v > TURN - 0.5 ? DONE : show ? HINT : '';
+  if (remark && hint.textContent !== remark) hint.textContent = remark;
+  hint.classList.toggle('on', remark !== '');
+  if (goal === null) input.value = v;              // while easing toward a key press the slider keeps its goal
+  const spokenNow = `${number} volts. ` + taps.map((tap, k) => `${reads[k].name.textContent}: ${shareText(tap.log)}`).join('. ');
+  if (spokenNow !== spoken) input.setAttribute('aria-valuetext', spoken = spokenNow);
+}
+const draw = () => (gl ? paint : paintFlat)(taps, state.v, state.shake);
+
+/* ---- motion ---- */
+/* Until touched the wheels turn by themselves: one shut, both shut, both open, one shut again. [seconds, mV] */
+const SHOW = [[0, 120], [2.6, 120], [6.4, 360], [11.4, 360], [14.4, 0], [15.2, 0], [17.6, 120], [20, 120]];
+function showAt(time) {
+  const t = time % 20, i = SHOW.findLastIndex(([start]) => start <= t), [a, from] = SHOW[i], [b, to] = SHOW[i + 1];
+  return mix(from, to, ease(a, b, t));
+}
+/** Move the wheel on by dt: the show, a key press, or the momentum it was let go with. */
+function turn(dt) {
+  const s = state, h = Math.min(dt, 0.02);
+  s.shakeSpeed -= (2200 * s.shake + 22 * s.shakeSpeed) * h;
+  s.shake += s.shakeSpeed * h;
+  if (s.show) {
+    if (s.centred) s.showTime += dt;
+    s.v = showAt(s.showTime);
+  } else if (s.goal !== null) {
+    s.v = mix(s.goal, s.v, Math.exp(-14 * dt));
+    if (Math.abs(s.goal - s.v) < 0.05) { s.v = s.goal; s.goal = null; }
+  } else if (!s.drag) {
+    s.v += s.speed * dt;
+    s.speed *= Math.exp(-dt / 0.42);
+    if (s.v < 0 || s.v > TURN) {
+      s.v = clamp(s.v, 0, TURN);
+      s.shakeSpeed = clamp(0.16 * s.speed, -150, 150);
+      s.speed = 0;
+    }
+  }
+}
+function tick(now) {
+  const dt = Math.min(0.05, (now - state.last) / 1000);
+  state.last = now;
+  turn(dt);
+  for (const tap of taps) { tap.set(state.v); tap.step(dt, lay.fall); }
+  write();
+  draw();
+  if (state.running) requestAnimationFrame(tick);
+}
+/** Show the water as it is after two seconds at the present turn: the first frame, and the still for reduced motion. */
+function settle() {
+  taps.forEach((tap, k) => {
+    tap.reset(k ? 0.06 : 0.4);
+    tap.set(state.v);
+    for (let i = 0; i < 131; i++) tap.step(1 / 60, lay.fall);
+  });
+  write();
+  draw();
+}
+/** Run only while the picture can be seen and motion is welcome. */
+function run() {
+  const on = state.seen && !document.hidden && !still.matches;
+  if (on && !state.running) {
+    state.last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  state.running = on;
+  if (still.matches) settle();
+}
+
+/* ---- the visitor ---- */
+/** The show stops for good, and the closing remark is read out from now on. */
+function takeOver(changes) {
+  Object.assign(state, { show: false, speed: 0, goal: null }, changes);
+  hint.setAttribute('aria-live', 'polite');
+}
+/** Direction of the pointer from the middle of wheel k, degrees clockwise from the top. */
+function bearing(e, k) {
+  const b = stage.getBoundingClientRect();
+  return Math.atan2(e.clientX - b.left - lay.x[k], b.top + lay.y - e.clientY) * 180 / Math.PI;
+}
+grips.forEach((grip, k) => {
+  grip.addEventListener('pointerdown', e => {
+    if (e.button || state.drag) return;
+    grip.setPointerCapture(e.pointerId);
+    takeOver({ drag: { id: e.pointerId, a: bearing(e, k), v: state.v, time: e.timeStamp } });
+  });
+  grip.addEventListener('pointermove', e => {
+    const d = state.drag;
+    if (!d || d.id !== e.pointerId) return;
+    let a = bearing(e, k) - d.a;
+    a -= 360 * Math.round(a / 360);                // the short way round
+    d.a += a;
+    d.v += a / DEG;
+    const v = clamp(d.v, 0, TURN), dt = Math.max(1, e.timeStamp - d.time) / 1000;
+    d.v = mix(d.v, v, 0.5);                        // little slack beyond the stops
+    d.time = e.timeStamp;
+    state.speed = mix(state.speed, (v - state.v) / dt, 0.4);
+    state.v = v;
+    if (still.matches) settle();
+  });
+  const release = e => {
+    const d = state.drag;
+    if (!d || d.id !== e.pointerId) return;
+    if (e.timeStamp - d.time > 80) state.speed = 0;
+    state.drag = null;
+  };
+  grip.addEventListener('pointerup', release);
+  grip.addEventListener('pointercancel', release);
+});
+input.addEventListener('input', () => {
+  takeOver(still.matches ? { v: +input.value } : { goal: +input.value });
+  if (still.matches) settle();
+});
+input.addEventListener('focus', () => svg.classList.toggle('focus', input.matches(':focus-visible')));
+input.addEventListener('blur', () => svg.classList.remove('focus'));
+document.addEventListener('visibilitychange', run);
+still.addEventListener('change', () => { takeOver({}); run(); });
+new IntersectionObserver(entries => {
+  const { isIntersecting, intersectionRatio } = entries.at(-1);
+  state.seen = isIntersecting;
+  state.centred ||= intersectionRatio > 0.5;       // the show waits until half of the picture is in view
+  run();
+}, { threshold: [0, 0.55] }).observe(stage);
+
+if (gl) {
+  try {
+    startGL();
+    canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => { startGL(); place(); });
+  } catch (error) {
+    console.warn('The shaders did not compile here, so the taps are drawn flat.', error);
+    const fresh = canvas.cloneNode();              // a canvas keeps its first kind of context
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+    gl = null;
+  }
+}
+new ResizeObserver(() => { place(); if (!state.running) settle(); }).observe(stage);
+place();
+settle();
+run();
 </script></body></html>

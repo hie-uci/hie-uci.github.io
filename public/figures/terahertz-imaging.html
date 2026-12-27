@@ -1,156 +1,281 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What can a terahertz camera see?</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read the small print: what a terahertz camera can resolve</title>
 <link rel="icon" href="data:,">
 <style>
+/* Montserrat Bold, only the letters used here. SIL Open Font License 1.1, github.com/JulietaUla/Montserrat */
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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)format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:26px 20px}
-h1{font:700 30px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 6px}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/24px system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1160px;margin:0 auto;padding:18px 20px;display:grid;column-gap:36px;grid-template:"head head" "pic side" "ctl side"/minmax(0,1fr) 208px}
+h1{font:700 32px/38px Montserrat,system-ui,sans-serif;margin:0 0 2px}
 p{margin:0}
-.how{color:#b6c2d3;margin-bottom:18px}
-.fig{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:36px;align-items:stretch}
-canvas#c{display:block;width:100%;aspect-ratio:4/3;touch-action:pan-y;cursor:ew-resize;border-radius:4px}
-:focus-visible{outline:2px solid #ffd200;outline-offset:3px}
-.side{display:flex;flex-direction:column}
-.f{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:0 14px;width:100%;padding:14px 0;border:0;border-bottom:1px solid #223047;background:none;color:#b6c2d3;font:inherit;text-align:left;cursor:pointer}
-.f b{display:block;font:700 22px/1.25 Montserrat,system-ui,sans-serif;color:#f1f5f9}
-.f span{display:block;font-size:14px;line-height:1.4}
-.f i{display:block;justify-self:center;border:2px solid #7f8fa6;border-radius:50%}
-.f[aria-checked=true] b{color:#ffd200}.f[aria-checked=true] i{border-color:#ffd200;background:#ffd20033}
-.f:hover b{color:#ffd200}
-.say{padding-top:26px;font:600 22px/1.35 Montserrat,system-ui,sans-serif;min-height:110px}
-.note{color:#b6c2d3;font-size:14px;margin-top:16px;max-width:92ch}
-@media(max-width:760px){
- main{padding:18px 16px}h1{font-size:24px}.how{margin-bottom:14px}
- .fig{grid-template-columns:minmax(0,1fr);gap:8px}
- .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- .f{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;padding:10px 0}
- .f .o{height:32px;display:flex;align-items:center}
- .f b{font-size:18px}.f span{font-size:13px}
- .say{margin:0;padding-top:12px;min-height:66px;font-size:19px}.note{margin-top:8px}
+.head{grid-area:head;margin-bottom:16px}
+.how{color:#b6c2d3}
+.pic,.bar{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pic{grid-area:pic;width:100%;aspect-ratio:104/54;cursor:ew-resize}
+.pic>*,.bar>*{position:absolute;display:block}
+svg,canvas{inset:0;width:100%;height:100%}svg{overflow:visible}
+.ctl{grid-area:ctl}
+.bar{height:52px;cursor:grab}.bar:active{cursor:grabbing}
+.marks{position:relative;height:42px;font-size:14px;line-height:19px;color:#b6c2d3}
+.marks>*{position:absolute;top:0;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.marks b{display:block;color:#f1f5f9;font-weight:600}
+.marks :hover b,.marks .on b{color:#ffd200}
+:focus-visible{outline:2px solid #ffd200;outline-offset:3px;border-radius:2px}
+.bar:focus-visible{outline:0}.bar:focus-visible circle{stroke:#f1f5f9;stroke-width:3}
+.side{grid-area:side;display:flex;flex-direction:column;justify-content:space-between}
+.nums{display:grid;gap:20px;margin:-5px 0 0;padding:0;list-style:none}
+.nums b{display:block;font:700 40px/1.1 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums i{font-size:.52em;font-style:normal}
+.nums span{color:#b6c2d3;font-size:15px}
+.nums li:first-child b{color:#ffd200}
+.note{color:#b6c2d3;font-size:13px;line-height:19px}
+@media(max-width:1099px){
+ main{max-width:760px;padding:18px;grid-template:"head" "pic" "ctl" "side"/minmax(0,1fr)}
+ .side{display:block}.nums{grid-template-columns:1fr 1fr 180px;gap:0;margin:10px 0 16px}
 }
-@media(min-width:761px){.f .o{display:flex;justify-content:center}}
+@media(max-width:519px){
+ main{padding:10px 8px}.head,.side,.ctl{padding:0 6px}.marks em{display:none}
+ h1{font-size:25px;line-height:30px}.how{font-size:15px;line-height:21px}.head{margin-bottom:14px}
+ .pic{aspect-ratio:62/59}.bar{height:44px}
+ .nums{grid-template-columns:35fr 31fr 34fr;margin:2px 0 6px}.nums span{line-height:20px}.nums b{font-size:24px}.nums span,.marks{font-size:13px}
+}
+.marks em{font-style:normal}
 </style></head><body><main>
-<h1>What can a terahertz camera see?</h1>
-<p class="how">Drag the gold line across the parcel, then pick another frequency.</p>
-<div class="fig">
-<canvas id="c" tabindex="0" role="slider" aria-label="Scan position across the parcel" aria-valuemin="0" aria-valuemax="100"></canvas>
-<div class="side"><div class="rows" role="radiogroup" aria-label="Frequency"></div><p class="say" id="say" aria-live="off"></p></div>
-</div>
-<p class="note">Computed: the blur of a perfect lens with a focal length twice its width. Illustrated: the parcel and its contents. Real cardboard also absorbs more at higher frequencies; that is left out.</p>
+<div class="head"><h1>Read the small print</h1>
+<p class="how">This envelope stays closed. Raise the frequency until you can read the last line.</p></div>
+<div class="pic" id="pic" tabindex="0" role="slider" aria-label="How far the envelope is scanned" aria-valuemin="0" aria-valuemax="100"><svg id="paper" aria-hidden="true"></svg><canvas id="cv" aria-hidden="true"></canvas><svg id="over" aria-hidden="true"></svg></div>
+<div class="ctl"><div class="bar" id="bar" tabindex="0" role="slider" aria-label="Frequency" aria-valuemin="0.1" aria-valuemax="1"><svg id="wave" aria-hidden="true"></svg></div>
+<div class="marks" id="marks"></div></div>
+<div class="side"><ul class="nums"><li><b id="nf"></b><span>frequency</span></li><li><b id="ns"></b><span>spot width</span></li><li><b id="np"></b><span>points scanned</span></li></ul>
+<p class="note">Our own small print: this is a calculation, not a measured picture. The lens is perfect, 50 mm wide and 100 mm away. Its spot is two wavelengths wide at half power, and the scan takes two points per wavelength. Envelope and foil letters are illustrated; paper losses, noise and scan time are left out. Our 2019 overview shows a real scan at 0.32 THz.</p></div>
 </main><script>
 'use strict';
-/* MODEL. Diffraction-limited incoherent imaging through a circular lens, focal ratio N = f/D = 2.
-   Rayleigh criterion, smallest separable detail: d = 1.22 * lambda * N   (Hecht, Optics, sec. 10.2.6)
-   Blur: Airy pattern, applied in the frequency domain as the lens transfer function
-   H(v) = (2/pi) * (acos s - s*sqrt(1-s^2)), s = v*lambda*N, 0 for s > 1
-   (Goodman, Introduction to Fourier Optics, "OTF of an aberration-free system", circular pupil).
-   Ideal: no noise, speckle, cardboard loss, standing waves or depth. The gold circle has diameter d. */
-const C=299.792458, N=2, MM=96, W=640, H=480, PX=W/MM; // C in mm*GHz*1e-3 -> lambda[mm]=C/f[GHz]
-const F=[
- {g:100,name:'0.1 THz',chip:'',say:'Perhaps a key. Its teeth are lost.'},
- {g:320,name:'0.32 THz',chip:'Our transmitter chip works here',say:'A key and tablets. The tag stays blurred.'},
- {g:920,name:'0.92 THz',chip:'Our quadrupler chip works here',say:'Now you can read the tag.'}];
-F.forEach(f=>{f.l=C/f.g;f.d=1.22*f.l*N});
+/* MODEL
+   A lens of focal ratio N = 100 mm / 50 mm = 2 focuses the wave to a spot that moves over the letter. The value of a scan
+   point is what comes back from the whole spot: echo of the letter, convolved with the Airy pattern (2 J1(v)/v)^2,
+   v = pi r/(lambda N). That holds for the power on a large detector, and equally for the voltage of a coherent receiver that
+   looks through the same lens, since its two-way response is the square of the one-way field 2 J1(v)/v.
+   Half-power width of the spot 1.029 lambda N (from J1), here 2.06 wavelengths: the gold ring.
+   The convolution is done with the transform of the Airy pattern, the transfer function of a perfect round lens,
+   H = 2/pi (acos s - s sqrt(1 - s^2)), s = (spatial frequency) lambda N, zero for s >= 1
+   (Goodman, Introduction to Fourier Optics, "Examples of diffraction-limited OTFs").
+   Nothing finer than the period lambda N passes, so one point per wavelength would be enough here; the scan takes two.
+   A published scan at 0.32 THz (lambda = 0.94 mm) took steps of 0.40 mm: a card with metal letters, 150 x 66 points on
+   60 x 26 mm (Jiang et al., JSSC 51, 2596, 2016, Fig. 33; also Fig. 7 of our overview, doi 10.1109/CICC.2019.8780262).
+   Its edges are about 1.2 mm wide (10 to 90 %), sharper than the 2.3 mm this f/2 lens gives.
+   Illustrated: envelope, letters (echo 1), folds (echo 0.06 to 0.2), paper (echo 0). Left out: noise, losses, depth.
+   Four columns or more are painted in one sweep of the spot, so that the eye can follow it. */
+const C=.299792458,N=2,SPOT=1.02899*N;      // speed of light in mm THz; spot width in wavelengths
+const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=t=>t*t*(3-2*t);
+const freq=u=>.1*10**u,wave=u=>C/freq(u);   // u: place on the slider, 0 to 1 for 0.1 to 1 THz
+const MARKS=[[.1,'wave <em>drawn </em>to scale'],[.32,'our <em>imaging </em>transmitter'],[.92,'our quadrupler']].map(([f,t])=>({f,t,u:Math.log10(f/.1)})),[LOW,TX,QU]=MARKS;
 
-/* Hidden scene: reflectivity, in millimetres. */
-function scene(){
- const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});
- x.fillStyle='#000';x.fillRect(0,0,W,H);x.scale(PX,PX);
- x.save();x.translate(19,25);x.rotate(-.07);x.fillStyle='#fff';
- x.beginPath();x.arc(0,0,11,0,7);x.arc(-5,0,3,0,7,true);x.fill('evenodd');
- x.beginPath();x.moveTo(9,-3.6);x.lineTo(56,-3.6);x.lineTo(60,0);
- [[57,3.6],[54,1.2],[51,3.8],[48.5,3.8],[46,.6],[43,3.8],[40.5,2],[38,3.8],[35,.2],[32,3.8],[29,1.6],[26,3.8]].forEach(p=>x.lineTo(...p));
- x.lineTo(23,4.4);x.lineTo(9,4.4);x.fill();
- x.fillStyle='#000';x.fillRect(16,-1.2,38,.7);x.restore();
- x.strokeStyle='#ddd';x.lineWidth=1.1;x.beginPath();x.ellipse(13.6,34,5.2,9.5,.12,0,7);x.stroke();
- x.save();x.translate(9,40);x.rotate(.05);x.fillStyle='#e6e6e6';x.beginPath();x.roundRect(0,0,41,14,3);x.fill();
- x.fillStyle='#000';x.beginPath();x.arc(4.4,4,1.5,0,7);x.fill();
- x.font='700 3.7px Arial,Helvetica,sans-serif';x.textBaseline='middle';x.fillText('HIE LAB, UC IRVINE',3.4,9.6);x.restore();
- x.fillStyle='#8c8c8c';
- for(let r=0;r<3;r++)for(let c=0;c<3;c++){x.beginPath();x.arc(64+c*9.5,43+r*9.5,3.4,0,7);x.fill();x.save();x.fillStyle='#333';x.fillRect(61.4+c*9.5,42.7+r*9.5,5.2,.6);x.restore()}
- const d=x.getImageData(0,0,W,H).data,o=new Float64Array(W*H);for(let i=0;i<o.length;i++)o[i]=d[i*4]/255;return o}
+/* The letter in millimetres: size of the envelope, then lines as [text, height of the capitals, baseline, THz from which the
+   text recogniser of macOS reads the line in this picture]. */
+const LETTERS={
+ wide:{W:104,H:54,text:[['HIE LAB, UC IRVINE',3.9,14.6,.32],['DO NOT OPEN',7.2,30,.22],['YOU DO NOT HAVE TO',2,41.6,.5]]},
+ tall:{W:62,H:59,text:[['HIE LAB,',3.9,11.6,.32],['UC IRVINE',3.9,17.4,.32],['DO NOT',7.4,30.6,.22],['OPEN',7.4,41.2,.22],['YOU DO NOT HAVE TO',2,48.8,.5]]}};
+const REST=.945;                            // the gold line starts here: a strip of closed paper stays in view
+const flap=({W,H})=>`M0 0L${W/2-4} ${H*.56-2.3}Q${W/2} ${H*.56+.4} ${W/2+4} ${H*.56-2.3}L${W} 0Z`;
+const seams=({W,H})=>`M0 ${H}L${W*.4} ${H*.52}M${W} ${H}L${W*.6} ${H*.52}`;
+const phone=matchMedia('(max-width:519px)'),still=matchMedia('(prefers-reduced-motion:reduce)');
 
-/* Radix-2 FFT on n values, stride s, offset o. */
-function fft(re,im,n,s,o,inv){
- for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*s,c=o+j*s;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
- for(let L=2;L<=n;L<<=1){const a=(inv?2:-2)*Math.PI/L,h=L>>1;
-  for(let k=0;k<h;k++){const c=Math.cos(a*k),q=Math.sin(a*k);
-   for(let i=k;i<n;i+=L){const u=o+i*s,v=u+h*s,xr=re[v]*c-im[v]*q,xi=re[v]*q+im[v]*c;re[v]=re[u]-xr;im[v]=im[u]-xi;re[u]+=xr;im[u]+=xi}}}}
-function fft2(re,im,w,h,inv){for(let y=0;y<h;y++)fft(re,im,w,1,y*w,inv);for(let x=0;x<w;x++)fft(re,im,h,w,x,inv)}
-function images(){
- const w=1024,h=1024,o=scene(),re=new Float64Array(w*h),im=new Float64Array(w*h);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)re[y*w+x]=o[y*W+x];
- fft2(re,im,w,h,false);
- return F.map(f=>{
-  const a=new Float64Array(re),b=new Float64Array(im);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const u=(x<w/2?x:x-w)*PX/w,v=(y<h/2?y:y-h)*PX/h,s=Math.hypot(u,v)*f.l*N;
-   const m=(s>=1?0:2/Math.PI*(Math.acos(s)-s*Math.sqrt(1-s*s)))/(w*h);a[y*w+x]*=m;b[y*w+x]*=m}
-  fft2(a,b,w,h,true);
-  const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d'),I=c.createImageData(W,H);
-  const S=[[0,13,24,42],[.35,0,100,164],[.7,56,189,248],[1,241,250,255]];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=Math.min(1,Math.max(0,a[y*w+x])),i=(y*W+x)*4;
-   let j=0;while(j<2&&t>S[j+1][0])j++;const p=S[j],q=S[j+1],z=(t-p[0])/(q[0]-p[0]);
-   for(let n=0;n<3;n++)I.data[i+n]=p[n+1]+(q[n+1]-p[n+1])*z;I.data[i+3]=255}
-  c.putImageData(I,0,0);return k})}
+/* ---- the picture at 24 frequencies, computed in a worker ---- */
+const LEVELS=24;
+function blurWorker(self){
+ const tables={},table=n=>tables[n]??=[Math.cos,Math.sin].map(f=>Float64Array.from({length:n/2},(_,k)=>f(-2*Math.PI*k/n)));
+ function fft(re,im,n){
+  const[co,si]=table(n);
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let L=2;L<=n;L*=2)for(let h=L/2,q=n/L,i=0;i<n;i+=L)for(let k=0;k<h;k++){
+   const a=i+k,b=a+h,c=co[k*q],s=si[k*q],x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
+ function fft2(re,im,w,h){
+  for(let y=0;y<h;y++)fft(re.subarray(y*w,y*w+w),im.subarray(y*w,y*w+w),w);
+  const a=new Float64Array(h),b=new Float64Array(h);
+  for(let x=0;x<w;x++){for(let y=0;y<h;y++){a[y]=re[y*w+x];b[y]=im[y*w+x]}fft(a,b,h);for(let y=0;y<h;y++){re[y*w+x]=a[y];im[y*w+x]=b[y]}}}
+ self.onmessage=({data:{key,echo,ew,eh,w,h,S,N,waves}})=>{
+  const re=new Float64Array(w*h),im=new Float64Array(w*h);
+  for(let y=0;y<eh;y++)re.set(echo.subarray(y*ew,y*ew+ew),y*w);
+  fft2(re,im,w,h);
+  const lens=(l,v)=>{const s=v*l*N;return s<1?2/Math.PI*(Math.acos(s)-s*Math.sqrt(1-s*s)):0};
+  const half=l=>Math.max(0,Math.floor(Math.log2(S*l*N/4.8)));          // a coarser picture needs a coarser grid
+  for(let i=0;i<waves.length;){
+   const k=half(waves[i]),two=i+1<waves.length&&half(waves[i+1])===k,W=w>>k,H=h>>k,a=new Float64Array(W*H),b=new Float64Array(W*H);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const p=x<W/2?x:x-W,q=y<H/2?y:y-H,v=Math.hypot(p/w,q/h)*S,A=lens(waves[i],v),B=two?lens(waves[i+1],v):0;
+    if(!A&&!B)continue;const n=(q<0?q+h:q)*w+(p<0?p+w:p);
+    a[y*W+x]=(re[n]*A-im[n]*B)/(w*h);b[y*W+x]=(im[n]*A+re[n]*B)/(w*h)}
+   fft2(b,a,W,H);                                                     // inverse; two pictures at once, as real and imaginary part
+   const nx=Math.min(W,(ew>>k)+2),ny=Math.min(H,(eh>>k)+2);
+   for(const z of two?[a,b]:[a]){
+    const o=new Uint8Array(nx*ny);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)o[y*nx+x]=Math.round(255*Math.min(1,Math.max(0,z[y*W+x])));
+    self.postMessage({key,i:i++,nx,ny,s:S/2**k,o},[o.buffer])}}}}
 
-const cv=document.getElementById('c'),g=cv.getContext('2d'),say=document.getElementById('say'),rows=document.querySelector('.rows');
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-const img=images();
-let cur=1,prev=-1,pos=.55,target=1,auto=!still.matches,hold=0,phase=0,last=0,drag=false;
-if(still.matches)target=pos;
+/* What the wave meets, 8 samples per millimetre, averaged from a drawing three times as fine. */
+function echoes(L){
+ const S=8,q=3,ew=L.W*S,eh=L.H*S,k=document.createElement('canvas');k.width=ew*q;k.height=eh*q;
+ const g=k.getContext('2d',{willReadFrequently:true}),f=new Path2D(flap(L)),z=S*q,font=n=>{g.font=`700 ${n}px Montserrat,system-ui,sans-serif`};
+ g.scale(z,z);g.fillStyle='#000';g.fillRect(0,0,L.W,L.H);g.fillStyle='#0e0e0e';g.fill(f);g.strokeStyle='#333';g.lineWidth=.5;g.stroke(f);g.stroke(new Path2D(seams(L)));
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';
+ for(const[t,cap,y]of L.text){
+  font(200);const em=200*cap*z/g.measureText('H').actualBoundingBoxAscent,gap=.05*em;font(em);
+  const to=s=>g.measureText(s).width+s.length*gap,full=to(t)-gap,x=(k.width-full)/2;[...t].forEach((c,i)=>g.fillText(c,x+to(t.slice(0,i)),y*z));L.end=[(x+full)/z,y-cap/2]}
+ const d=g.getImageData(0,0,k.width,k.height).data,echo=new Float32Array(ew*eh);
+ for(let y=0;y<k.height;y++)for(let x=0;x<k.width;x++)echo[(y/q|0)*ew+(x/q|0)]+=d[4*(y*k.width+x)]/255/q/q;
+ const pow=n=>2**Math.ceil(Math.log2(n+16));return{echo,ew,eh,S,w:pow(ew),h:pow(eh)}}
 
-const btn=F.map((f,i)=>{const b=document.createElement('button');b.className='f';b.type='button';b.setAttribute('role','radio');
- b.innerHTML=`<div class="o"><i></i></div><div><b>${f.name}</b><span>Finest detail <span style="display:inline;white-space:nowrap">${f.d.toFixed(1)} mm</span></span><span>${f.chip}</span></div>`;
- b.onclick=()=>{touch();pick(i)};
- b.onkeydown=e=>{const s={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!s)return;e.preventDefault();touch();const n=(i+s+3)%3;pick(n);btn[n].focus()};
- rows.append(b);return b});
-function touch(){auto=false;say.setAttribute('aria-live','polite')}
-function pick(i){if(i!==cur){if(pos>.5)prev=cur;else if(prev===i)prev=-1;cur=i;pos=0}else if(pos>.99)pos=0;target=1;if(still.matches)pos=1;hold=0;ui()}
-function ui(){btn.forEach((b,i)=>{b.setAttribute('aria-checked',i===cur);b.tabIndex=i===cur?0:-1});label()}
-function label(){const t=pos<.62?'Scanning a closed parcel.':F[cur].say,u=prev>=0&&pos<.62?'Scanning again, with a new spot size.':t;if(say.textContent!==u)say.textContent=u;
- const p=Math.round(pos*100);cv.setAttribute('aria-valuenow',p);cv.setAttribute('aria-valuetext',p+' percent scanned at '+F[cur].name)}
+let L,key,pics=[],job,ask;                   // pics: one picture per frequency
+function got({data:d}){if(d.key!==key)return;pics[d.i]=d;if(gl)d.tex=upload(d);need=true}
+function here(){const self={postMessage:data=>got({data})};blurWorker(self);ask=data=>self.onmessage({data});if(job)ask(job)}      // workers not allowed: compute in the page
+try{const w=new Worker(URL.createObjectURL(new Blob([`(${blurWorker})(self)`],{type:'text/javascript'})));w.onmessage=got;w.onerror=here;ask=m=>w.postMessage(m)}
+catch{here()}
 
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*.75*d);
- btn.forEach((b,i)=>{const s=Math.max(5,F[i].d*r.width/MM);b.querySelector('i').style.cssText=`width:${s}px;height:${s}px`+(s<9?';border-width:1px':'')});draw()}
-function carton(w,h){ // closed lid, drawn in units of the canvas
- g.fillStyle='#65533f';g.fillRect(0,0,w,h);
- g.fillStyle='#5b4a38';for(let y=0;y<h;y+=h/60)g.fillRect(0,y,w,h/240);
- g.fillStyle='#80705a';g.fillRect(0,h*.43,w,h*.14);
- g.fillStyle='#4a3b2c';g.fillRect(0,h*.498,w,Math.max(1,h*.004));
- g.fillStyle='#c9cdd2';g.fillRect(w*.66,h*.66,w*.27,h*.24);
- g.fillStyle='#59616d';[.18,.13,.21].forEach((l,i)=>g.fillRect(w*.685,h*(.7+i*.035),w*l,h*.011));
- let x=.685;[3,1,2,1,4,1,1,3,2,1,3,1,2,4,1,2].forEach(b=>{g.fillRect(w*x,h*.82,w*b*.0021,h*.055);x+=b*.0021+.0066});
-}
-function tag(t,x,y,al,s){g.font=`600 ${s}px system-ui,sans-serif`;g.textAlign=al;g.textBaseline='alphabetic';g.lineWidth=s*.3;g.strokeStyle='#090e17cc';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle='#f1f5f9';g.fillText(t,x,y)}
+/* ---- drawing ---- */
+const cv=$('cv'),gl=cv.getContext('webgl2',{antialias:false}),flat=gl?null:cv.getContext('2d');
+const VERTEX=`#version 300 es
+in vec2 a;uniform vec2 size;out vec2 p;void main(){p=vec2(a.x,1.-a.y)*size;gl_Position=vec4(a*2.-1.,0,1);}`;
+const FRAGMENT=`#version 300 es
+precision highp float;
+uniform vec2 size,org;uniform float step_,px,dpr,K,head,full,edge,hot,mixAB,sA,sB;uniform sampler2D A,B;in vec2 p;out vec4 o;
+float level(sampler2D t,float s,vec2 q){return texture(t,((q-.0625)*s+.5)/vec2(textureSize(t,0))).r;}
+float echo(vec2 q){return mix(level(A,sA,q),level(B,sB,q),mixAB);}
+vec3 blue(float t){vec3 a=vec3(13,24,42),b=vec3(0,100,164),c=vec3(56,189,248),d=vec3(241,250,255);
+ return(t<.35?mix(a,b,t/.35):t<.7?mix(b,c,(t-.35)/.35):mix(c,d,min(1.,(t-.7)/.3)))/255.;}
+void main(){
+ vec2 i=floor((p-org)/step_+.5),c=org+i*step_;                           // the scan point this pixel belongs to
+ float k=floor(i.x/K),r=clamp(c.y/size.y,0.,1.);if(mod(k,2.)>.5)r=1.-r;  // down one swath, up the next
+ float age=head-k-r;if(p.x>edge||(age<0.&&p.x>full)){o=vec4(0);return;}
+ float cell=step_*px,dots=smoothstep(3.6,7.,cell/dpr),glow=hot*exp(-2.6*max(age,0.));
+ float s=echo(p),b=mix(s,echo(c),.7),rad=mix(.2,.5,sqrt(b))+.12*glow,aa=.8/cell;
+ vec3 warm=vec3(1,.97,.85),lit=mix(blue(b*1.12+.05),warm,glow*.75),smoothly=mix(blue(s),warm,glow*.3);
+ o=vec4(mix(smoothly,mix(blue(s*.55),lit,smoothstep(rad+aa,rad-aa,length(p-c)/step_)),dots),1);}`;
+let at_;                                     // uniform locations
+function startGL(){
+ const pr=gl.createProgram();
+ for(const[t,s]of[[gl.VERTEX_SHADER,VERTEX],[gl.FRAGMENT_SHADER,FRAGMENT]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(pr,x)}
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)&&!gl.isContextLost())throw Error('Shader: '+gl.getProgramInfoLog(pr));
+ gl.useProgram(pr);at_=k=>at_[k]??=gl.getUniformLocation(pr,k);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ gl.uniform1i(at_('B'),1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)}
+function upload(d){
+ const t=gl.createTexture(),T=gl.TEXTURE_2D;gl.bindTexture(T,t);gl.texImage2D(T,0,gl.R8,d.nx,d.ny,0,gl.RED,gl.UNSIGNED_BYTE,d.o);
+ gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(T,k,gl.CLAMP_TO_EDGE);return t}
+if(gl){startGL();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{startGL();pics.forEach(d=>d.tex=upload(d));need=true})}
+
+let mm=1,barW=1;                             // page pixels per millimetre, length of the slider
+let u=0,uTo=0,done=.6,line=REST,lineTo=REST,full=0;                  // slider; scanned part; gold line; part without gaps
+let hot=1,park=0,shown=1,rx=0,ry=0,auto=!still.matches,clock=0,seen=false,need=true,last=0;
+if(still.matches){u=uTo=TX.u;done=line=lineTo=full=.84;park=1;hot=0}
+
+/* Two points per wavelength, painted in swaths about as wide as the spot. */
+function scan(){
+ const st=wave(u)/2,K=Math.max(4,Math.ceil(26/mm/st)),x=((done*L.W-L.W/2)/st+.5)/K,k=Math.floor(x),f=x-k;
+ return{st,K,head:x,x:clamp(((k+.5)*K-.5)*st+L.W/2,0,L.W),y:(Math.abs(k)%2?1-f:f)*L.H}}
 function draw(){
- const w=cv.width,h=cv.height,X=pos*w,u=w/cv.clientWidth,s=(cv.clientWidth<500?13:15)*u,m=12*u;if(!w)return;
- g.imageSmoothingQuality='high';
- if(prev<0)carton(w,h);else g.drawImage(img[prev],0,0,w,h);
- g.save();g.beginPath();g.rect(0,0,X,h);g.clip();g.drawImage(img[cur],0,0,w,h);
- tag(F[cur].name,m,m+s,'left',s);
- const L=10*w/MM;g.fillStyle='#f1f5f9';g.fillRect(m,h-m-2*u,L,2*u);tag('10 mm',m,h-m-8*u,'left',s);g.restore();
- g.save();g.beginPath();g.rect(X,0,w-X,h);g.clip();tag(prev<0?'Closed parcel':F[prev].name,w-m,m+s,'right',s);g.restore();
- const x=Math.min(w-u,Math.max(u,X));g.fillStyle='#ffd200';g.fillRect(x-u*.75,0,u*1.5,h);
- const r=Math.max(3*u,F[cur].d/2*w/MM),y=r+(h-2*r)*(.5-.5*Math.cos(phase));
- g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#ffd20055';g.fill();g.lineWidth=2*u;g.strokeStyle='#ffd200';g.stroke();
-}
-function frame(t){
- const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(!still.matches&&!document.hidden){
-  phase+=dt*7;
-  if(!drag&&pos<target){pos=Math.min(target,pos+dt/(auto?4:2.4));label()}
-  else if(auto&&(hold+=dt)>2.6){hold=0;if(cur===2){cur=0;prev=-1}else{prev=cur;cur++}pos=0;ui()}
-  draw()}
- requestAnimationFrame(frame)}
-function to(p){pos=target=Math.min(1,Math.max(0,p));label();draw()}
-const at=e=>{const r=cv.getBoundingClientRect();to((e.clientX-r.left)/r.width)};
-cv.onpointerdown=e=>{touch();drag=true;cv.setPointerCapture(e.pointerId);at(e)};
-cv.onpointermove=e=>{if(drag)at(e)};cv.onpointerup=cv.onpointercancel=()=>{drag=false};
-cv.onkeydown=e=>{const s={ArrowRight:.03,ArrowUp:.03,ArrowLeft:-.03,ArrowDown:-.03,Home:-1,End:1}[e.key];if(!s)return;e.preventDefault();touch();to(pos+s)};
-still.onchange=()=>{auto=false;draw()};
-new ResizeObserver(size).observe(cv.parentNode);ui();size();requestAnimationFrame(frame);
+ const s=scan(),x=u*(LEVELS-1),i=Math.min(LEVELS-2,Math.floor(x));let a=i,b=i+1;while(!pics[a])a--;if(!pics[b])b=a;
+ cv.style.opacity=shown;
+ if(gl){
+  gl.viewport(0,0,cv.width,cv.height);[a,b].forEach((n,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,pics[n].tex)});
+  gl.uniform2f(at_('size'),L.W,L.H);gl.uniform2f(at_('org'),L.W/2,L.end[1]);      // the grid of points grows around the small print
+  const px=cv.width/L.W;
+  for(const[k,v]of Object.entries({step_:s.st,px,dpr:px/mm,K:s.K,head:s.head,full:full*L.W,edge:line*L.W,hot,mixAB:x-i,sA:pics[a].s,sB:pics[b].s}))gl.uniform1f(at_(k),v);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ else drawFlat(pics[x-i<.5?a:b],s);
+ labels(s)}
+
+/* Without WebGL: the same picture, without the dots. */
+function drawFlat(d,s){
+ if(!d.img){
+  const R=[[0,13,24,42],[.35,0,100,164],[.7,56,189,248],[1,241,250,255]],m=new ImageData(d.nx,d.ny);
+  d.o.forEach((v,n)=>{const t=v/255,j=t<.35?0:t<.7?1:2,z=(t-R[j][0])/(R[j+1][0]-R[j][0]);for(let c=0;c<3;c++)m.data[4*n+c]=R[j][c+1]+(R[j+1][c+1]-R[j][c+1])*z;m.data[4*n+3]=255});
+  d.img=document.createElement('canvas');d.img.width=d.nx;d.img.height=d.ny;d.img.getContext('2d').putImageData(m,0,0)}
+ const g=flat,W=line*L.W,k=Math.floor(s.head),left=((k*s.K)-.5)*s.st+L.W/2,odd=Math.abs(k)%2;
+ g.clearRect(0,0,cv.width,cv.height);g.save();g.scale(cv.width/L.W,cv.height/L.H);
+ g.beginPath();g.rect(-1,-1,Math.min(W,Math.max(left,full*L.W))+1,L.H+2);g.rect(left,odd?s.y:-1,Math.max(0,Math.min(W-left,s.K*s.st)),odd?L.H-s.y+1:s.y+1);g.clip();
+ g.drawImage(d.img,.0625-.5/d.s,.0625-.5/d.s,d.nx/d.s,d.ny/d.s);g.restore()}
+
+function put(id,html){const e=$(id);if(e.last!==html)e.innerHTML=e.last=html}
+function say(e,now,text){if(e.last!==text){e.last=text;e.setAttribute('aria-valuenow',now);e.setAttribute('aria-valuetext',text)}}
+function labels(s){
+ const f=freq(u),width=SPOT*wave(u),r=width/2*mm,k=ease(park),x=rx+(L.end[0]+1.3+width/2-rx)*k,y=ry+(L.end[1]-ry)*k;
+ $('line').setAttribute('transform',`translate(${line*L.W*mm})`);
+ $('beam').setAttribute('transform',`translate(${x*mm} ${y*mm})`);$('beam').style.opacity=shown;
+ $('ring').setAttribute('r',r);$('glow').setAttribute('r',2.37*r);$('glow').style.opacity=1-.55*k;
+ $('spot').setAttribute(phone.matches?'y':'x',phone.matches?r+18:r+9);$('spot').style.opacity=k;
+ $('rule').style.opacity=shown*ease(clamp((done*L.W-18)/6,0,1));
+ const n=L.W*L.H/s.st**2*done*shown,round=10**Math.max(0,Math.floor(Math.log10(n||1))-2);
+ put('nf',f.toFixed(2)+'<i> THz</i>');put('ns',width.toPrecision(2)+'<i> mm</i>');put('np',(Math.round(n/round)*round).toLocaleString('en-US'));
+ $('knob').setAttribute('transform',`translate(${u*barW})`);$('near').setAttribute('gradientTransform',`translate(${u*barW})`);
+ MARKS.forEach(m=>m.b.classList.toggle('on',Math.abs(u-m.u)<.012));
+ const clear=L.text.filter(t=>f>t[3]-.001).map(t=>t[0]).join(' ');
+ say($('bar'),f.toFixed(2),`${f.toFixed(2)} terahertz, spot ${width.toPrecision(2)} millimetres. ${clear?'Readable: '+clear:'Nothing is readable'}.`);
+ say($('pic'),Math.round(line*100),Math.round(line*100)+' percent')}
+
+/* ---- movement ---- */
+const PLAY=[ // seconds, slider, scanned part, picture shown
+ [0,0,.6,1],[1.9,0,REST,1],[2,0,REST,1],[3.1,TX.u,REST,1],[3.8,TX.u,REST,1],[5.4,QU.u,REST,1],[10.4,QU.u,REST,1],
+ [11.6,0,REST,1],[11.8,0,REST,1],[12.5,0,REST,0],[12.51,0,0,0],[12.9,0,0,0],[13,0,0,1],[15.9,0,.6,1]];
+function play(){
+ const t=clock%15.9,i=PLAY.findIndex(p=>p[0]>t)-1,[a,u0,d0,s0]=PLAY[i],[b,u1,d1,s1]=PLAY[i+1],k=(t-a)/(b-a);
+ u=uTo=u0+(u1-u0)*ease(k);done=d0+(d1-d0)*k;shown=s0+(s1-s0)*k}
+function frame(now){
+ requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!seen||!pics[0])return;
+ const before=[u,done,line,hot,park,shown,rx,ry].join();
+ if(auto){clock+=dt;play()}
+ else{ // slider and line glide to their goals; the spot scans up to the line
+  const g=still.matches?1:1-Math.exp(-14*dt);u+=(uTo-u)*g;line+=(lineTo-line)*g;shown=Math.min(1,shown+3*dt);
+  if(Math.abs(uTo-u)<1e-4)u=uTo;if(Math.abs(lineTo-line)<2e-4)line=lineTo;
+  const s=scan();done=still.matches?line:Math.min(line,done+dt*Math.max(6*s.K*s.st/L.W,2*(line-done)))}
+ const run=done<line-1e-4,s=scan(),q=still.matches||auto&&done<.01?1:1-Math.exp(-60*dt),near=!run&&done*L.W>L.end[0]+1.8+SPOT*wave(u)+(phone.matches?0:6);
+ full=run?Math.min(full,done):done;rx+=(s.x-rx)*q;ry+=(s.y-ry)*q;hot+=(+run-hot)*(1-Math.exp(-7*dt));
+ park=still.matches?+near:clamp(park+(near?2.2:-6)*dt,0,1);
+ if(need||before!==[u,done,line,hot,park,shown,rx,ry].join()){need=false;draw()}}
+
+/* A dragged thing follows the pointer and coasts when it is let go. A finger that moves up or down scrolls the page. */
+function drag(el,length,set,stop){
+ let id=null,on,x0,last,when,v;const at=e=>(e.clientX-el.getBoundingClientRect().left)/length();
+ el.addEventListener('pointerdown',e=>{if(id!==null||e.button)return;id=e.pointerId;x0=e.clientX;last=at(e);when=e.timeStamp;v=0;on=e.pointerType==='mouse';if(on){el.setPointerCapture(id);auto=false;set(last)}});
+ el.addEventListener('pointermove',e=>{
+  if(e.pointerId!==id)return;if(!on){if(Math.abs(e.clientX-x0)<6)return;on=true;el.setPointerCapture(id);auto=false}
+  const x=at(e),d=e.timeStamp-when;if(d>0){v+=((x-last)/d-v)*.4;last=x;when=e.timeStamp}set(x)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;if(e.type==='pointercancel'&&!on)return;auto=false;stop(e.type==='pointercancel'?last:at(e)+(on&&e.timeStamp-when<60?v*130:0))};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+function keys(el,get,set){el.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const to={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02,PageUp:.1,PageDown:-.1,Home:-9,End:9}[e.key];if(to){e.preventDefault();auto=false;set(get()+to)}})}
+const pic=$('pic'),bar=$('bar'),setU=x=>{uTo=clamp(x,0,1)},setLine=x=>{lineTo=clamp(x,.03,1)};
+drag(bar,()=>barW,setU,x=>setU(MARKS.find(m=>Math.abs(m.u-x)<.025)?.u??x));keys(bar,()=>uTo,setU);       // the marked frequencies attract
+drag(pic,()=>L.W*mm,setLine,setLine);keys(pic,()=>lineTo,setLine);
+MARKS.forEach(m=>{const b=m.b=document.createElement('button');b.type='button';b.innerHTML=`<b>${m.f} THz</b>${m.t}`;b.onclick=()=>{auto=false;setU(m.u)};$('marks').append(b)});
+
+/* ---- layout ---- */
+const fontReady=document.fonts.load('700 20px Montserrat').catch(()=>{});
+function layout(){
+ const name=phone.matches?'tall':'wide';L=LETTERS[name];const{W,H}=L,d=Math.min(devicePixelRatio||1,3),h=Math.round(pic.clientWidth*H/W);mm=pic.clientWidth/W;barW=bar.clientWidth;
+ pic.style.height=h+'px';cv.style.borderRadius=.9*mm+'px';cv.width=Math.round(W*mm*d);cv.height=Math.round(h*d);
+ $('paper').setAttribute('viewBox',`0 0 ${W} ${H}`);$('paper').setAttribute('preserveAspectRatio','none');
+ $('paper').innerHTML=`<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#b9b09f"/><stop offset="1" stop-color="#9d9484"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#b2a998"/><stop offset="1" stop-color="#c9c0ae"/></linearGradient>
+ <filter id="soft" x="-5%" y="-5%" width="110%" height="125%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="2.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.16"/></filter><clipPath id="cut"><rect width="${W}" height="${H}" rx=".9"/></clipPath></defs>
+ <g clip-path="url(#cut)"><rect width="${W}" height="${H}" fill="url(#g1)"/><path d="M0 ${H}L${W/2-5} ${H*.44}Q${W/2} ${H*.4} ${W/2+5} ${H*.44}L${W} ${H}" fill="#aba292" stroke="#857c6d" stroke-width=".22"/>
+ <path d="${flap(L)}" fill="#141c2a" opacity=".5" filter="url(#soft)" transform="translate(0 1)"/><path d="${flap(L)}" fill="url(#g2)" stroke="#ddd5c5" stroke-width=".2"/><rect width="${W}" height="${H}" filter="url(#grain)" opacity=".2"/></g>`;
+ const y=H*mm/2,airy=[[0,.71],[.21,.6],[.42,.36],[.63,.13],[.84,.02],[1,0]];
+ $('over').innerHTML=`<defs><radialGradient id="air">${airy.map(([o,a])=>`<stop offset="${o}" stop-color="#ffd200" stop-opacity="${a}"/>`).join('')}</radialGradient></defs>
+ <g id="line" fill="none" stroke="#ffd200"><path d="M0 -7V${2*y+7}" stroke-width="1.5"/><path d="M-7 ${y-6}l-6 6l6 6M7 ${y-6}l6 6l-6 6" stroke-width="2"/></g>
+ <g id="rule" transform="translate(${5*mm} ${(H-5)*mm})"><path d="M0 0H${10*mm}" stroke="#f1f5f9" stroke-width="1.5"/><text y="-7" fill="#f1f5f9" font-size="14">10 mm</text></g>
+ <g id="beam"><circle id="glow" fill="url(#air)"/><circle id="ring" fill="none" stroke="#ffd200" stroke-width="2"/><text id="spot" y="5" fill="#f1f5f9" font-size="14" text-anchor="${phone.matches?'middle':'start'}">spot</text></g>`;
+ // the slider is the wave itself, at every place as long as it is there, to the scale of the letter
+ const mid=bar.clientHeight/2,a=2*Math.PI*barW/(wave(0)*mm*Math.LN10);let p='';for(let f=0,x=0;x<barW-2.5;f+=Math.PI/8,x=barW*Math.log10(1+f/a))p+=(f?'L':'M')+x.toFixed(2)+' '+(mid-6*Math.sin(f)).toFixed(2);
+ $('wave').innerHTML=`<defs><linearGradient id="near" gradientUnits="userSpaceOnUse" x1="-110" x2="110" y1="0" y2="0"><stop stop-color="#38bdf8" stop-opacity="0"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+ <g fill="none"><path d="${p}" stroke="#33455f" stroke-width="1.25"/><path d="${p}" stroke="url(#near)" stroke-width="1.5"/><path d="${[TX,QU].map(m=>`M${m.u*barW} ${mid+13}v8`).join('')}" stroke="#ffd200" stroke-width="1.5"/></g><g id="knob"><circle cy="${mid}" r="12" fill="#ffd200" stroke="#090e17" stroke-width="4"/><path d="M-3 ${mid-3.5}l-3.5 3.5l3.5 3.5M3 ${mid-3.5}l3.5 3.5l-3.5 3.5" fill="none" stroke="#090e17" stroke-width="1.75"/></g>`;
+ LOW.b.style.left=0;Object.assign(TX.b.style,{left:TX.u*barW+'px',transform:'translateX(-50%)',textAlign:'center'});Object.assign(QU.b.style,{right:0,textAlign:'right'});
+ if(key!==name){if(gl)pics.forEach(d=>gl.deleteTexture(d.tex));key=name;pics=[];fontReady.then(()=>{if(key===name)ask(job={key,...echoes(L),N,waves:Array.from({length:LEVELS},(_,i)=>wave(i/(LEVELS-1)))})})}
+ need=true}
+layout();new ResizeObserver(()=>{if(Math.abs(pic.clientWidth-L.W*mm)>.5||bar.clientWidth!==barW)layout()}).observe(pic);
+new IntersectionObserver(([e])=>{seen=e.intersectionRatio>.3},{threshold:[0,.31]}).observe(pic);
+still.addEventListener('change',()=>{auto=false;need=true});
+requestAnimationFrame(frame);
 </script></body></html>

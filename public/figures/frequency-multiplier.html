@@ -1,143 +1,447 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bend the curve, multiply the frequency</title>
 <style>
-*{box-sizing:border-box}:root{color-scheme:dark}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1160px;margin:0 auto;padding:22px 20px 18px}
-h1{font:700 30px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 6px}
-p{margin:0}.how,.note{color:#b6c2d3}.note{font-size:14px;margin-top:12px}
-.fig{display:grid;grid-template-columns:1.12fr 1fr;gap:0 44px;margin-top:14px}
-.pane{position:relative;min-width:0}
-canvas{display:block;width:100%;height:440px}
-#knob{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;cursor:grab;touch-action:none;border-radius:50%}
-#knob:active{cursor:grabbing}
-#knob::after{content:"";position:absolute;inset:15px;border-radius:50%;background:#ffd200;box-shadow:0 0 0 4px #090e17}
-.row{display:flex;align-items:center;gap:14px;min-height:44px;margin-top:6px}
-.row input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:#ffd200;cursor:pointer}
-fieldset{border:0;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;min-height:44px}
-legend{float:left;padding:0;margin:0}
-fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-input[type=radio]{accent-color:#ffd200;width:18px;height:18px;margin:0}
-input:focus-visible{outline:2px solid #f1f5f9;outline-offset:3px}
-.say{margin-top:8px;min-height:3em;font-size:18px}
-@media(max-width:760px){main{padding:16px 16px 14px}h1{font-size:20px}.how{font-size:15px;line-height:1.4}.fig{grid-template-columns:1fr;gap:4px;margin-top:8px}
-canvas{height:236px}#right{height:244px}.row,fieldset{margin-top:0}fieldset{gap:0 20px}.long{display:none}.say{font-size:15px;line-height:1.4;min-height:5.6em;margin-top:2px}.note{margin-top:4px;font-size:13px;line-height:1.4}}
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:dark;--ink:#f1f5f9;--sec:#b6c2d3;--gold:#ffd200;--line:#2a3648}
+*{box-sizing:border-box}
+html,body{margin:0;background:#090e17}
+body{color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+h1,p{margin:0}
+main{position:relative;max-width:1160px;margin:0 auto;padding:12px 16px 10px}
+h1{font:700 22px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:-.005em}
+.how{margin-top:4px;font-size:15px;line-height:1.4;color:var(--sec)}
+.stage{position:relative;margin:0 -16px}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas.near{cursor:grab}canvas.held{cursor:grabbing}
+.tag{position:absolute;pointer-events:none;white-space:nowrap;color:var(--sec);font-size:14px;line-height:1.2}
+.tag b{color:var(--ink);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.out{right:16px;top:2px}
+.out b{font-size:36px}.out i{font:600 18px/1 system-ui,sans-serif;color:var(--ink);margin-left:5px}
+.in b{font-size:22px}.in i{font:600 15px/1 system-ui,sans-serif;color:var(--ink);margin-left:4px}
+.out span,.in span{margin-right:9px}
+.dev{color:var(--gold)}
+b.new{animation:new .22s ease-out}@keyframes new{from{opacity:.25;transform:translateY(5px)}}
+.out b{display:inline-block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(4,1fr)}
+fieldset label{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;cursor:pointer;color:var(--sec);font-weight:600;font-size:16px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;border-radius:6px;outline:0;cursor:pointer}
+fieldset svg{width:44px;height:28px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+fieldset label:hover{color:var(--ink)}
+fieldset input:checked~*{color:var(--gold)}
+fieldset input:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
+.lab,.note{text-wrap:pretty}h1{text-wrap:balance}
+.lab{font-size:15px;line-height:1.4;min-height:4.2em;margin:4px 0 8px;transition:opacity .15s}
+.lab em{font-style:normal;color:var(--gold)}
+.note{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--sec)}
+@media(max-width:349.98px){.out span{display:none}}
+@media(min-width:600px) and (max-width:899.98px){
+ main{padding:16px 24px 12px}.stage{margin:0 -24px}h1{font-size:26px}.how{font-size:16px}
+ .side{display:grid;grid-template-columns:270px 1fr;gap:0 28px}fieldset{margin:0 0 0 -14px}.lab{margin:4px 0 0;font-size:16px;min-height:4.3em}
+ .note{margin-top:0}.out{right:24px}.out b{font-size:52px}.out i{font-size:24px}.in b{font-size:28px}
+}
+@media(min-width:900px){
+ main{height:clamp(600px,100vh,680px);padding:0;overflow:hidden}
+ h1{position:absolute;z-index:1;left:28px;top:22px;font-size:clamp(26px,2.9vw,30px)}
+ .how{position:absolute;z-index:1;left:28px;top:64px;margin:0;font-size:17px}
+ .stage{position:absolute;inset:0;margin:0}
+ .side{position:absolute;z-index:1;left:28px;top:170px;bottom:22px;width:288px;display:flex;flex-direction:column;align-items:flex-start}
+ fieldset{width:276px;margin-left:-14px}fieldset label{font-size:18px;padding:8px 0 6px}fieldset svg{width:48px;height:32px}
+ .lab{font-size:18px;line-height:1.45;min-height:7.4em;margin:18px 0 0}
+ .note{margin-top:auto;font-size:13px;line-height:1.5}
+ .tag{font-size:16px}.out{right:28px;top:18px}.out b{font-size:clamp(58px,6.55vw,76px);line-height:1}.out i{font-size:clamp(27px,2.93vw,34px);margin-left:8px}.out span{margin-right:16px}
+ .in b{font-size:36px}.in i{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){b.new{animation:none}.lab{transition:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>Bend the curve, multiply the frequency</h1>
-<p class="how">Drag the gold dot to bend the transistor’s curve, then choose which harmonic the filter keeps.</p>
-<div class="fig">
- <div class="pane"><canvas id="left" role="img" aria-label="A smooth 232 GHz wave enters a transistor curve from below and leaves to the right, bent out of shape."></canvas><div id="knob" aria-hidden="true"></div>
-  <div class="row"><label for="bend">Bend</label><input id="bend" type="range" min="0" max="10" step="0.1" value="5"></div></div>
- <div class="pane"><canvas id="right" role="img" aria-label="Bars show the strength of each harmonic. A filter keeps one and the kept wave is drawn below."></canvas>
-  <fieldset><legend>Filter keeps</legend>
-   <label><input type="radio" name="n" value="2">2nd<span class="long">harmonic</span></label>
-   <label><input type="radio" name="n" value="4" checked>4th<span class="long">harmonic</span></label></fieldset></div>
+<p class="how">Drag the gold curve. Each bend adds a wave.</p>
+<div class="stage"><canvas id="c" role="img"></canvas>
+ <p class="tag out"><span>wave out</span><b id="fo">464</b><i>GHz</i></p>
+ <p class="tag in" id="in"><span>wave in</span><b>232</b><i>GHz</i></p>
+ <p class="tag dev" id="dev">Transistor’s curve</p></div>
+<div class="side">
+ <fieldset id="pick"><legend class="vh">Frequency multiple</legend></fieldset>
+ <p class="lab" id="lab"></p>
+ <p class="note">Computed from ideal current-voltage curves, without loss. In our doubler and quadrupler, two transistors in opposite phase bend the wave, and the circuit around them lets one harmonic out.</p>
 </div>
-<p class="say" id="say"></p>
-<p class="note">Computed: the bent wave and every bar, from the exponential transistor law. Illustrated: an ideal filter, no losses, and an enlarged output wave.</p>
 </main>
 <script>
-/* MODEL. Memoryless exponential device, I = Is exp(V/VT) (Gray, Hurst, Lewis, Meyer, "Analysis and
-   Design of Analog Integrated Circuits", ch. 1), driven by V = A cos(t); bend b = A/VT.
-   Curve scaled so that -1..1 maps to -1..1 at every b:  y(u) = (exp(b u) - cosh b) / sinh b.
-   Jacobi-Anger, exp(b cos t) = I0(b) + 2 sum In(b) cos(n t)  (Abramowitz & Stegun 9.6.34),
-   so harmonic n has amplitude 2 In(b) / sinh b; at b -> 0 only n = 1 is left, with amplitude 1.
-   Left out: device capacitance, transit time, matching, loss. This is not the lab's Volterra-Wiener model.
-   Lab numbers (site data): quadrupler 920-944 GHz, transistor gain ends near 280 GHz; doubler 430-510 GHz. */
-const $=i=>document.getElementById(i), F0=232, INK='#f1f5f9', SEC='#b6c2d3', BLUE='#38bdf8', GOLD='#ffd200', LINE='#2a3648';
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-let b=5, n=4, filt=4, auto=!still.matches, th=.9, t0=0, last=0, L={}, R={};
-const curve=(u,b)=>b<1e-3?u:(Math.exp(b*u)-Math.cosh(b))/Math.sinh(b);
-function besselI(n,x){let t=1;for(let k=1;k<=n;k++)t*=x/2/k;let s=t;for(let k=1;k<60;k++){t*=x*x/4/(k*(k+n));s+=t}return s}
-const amp=(n,b)=>b<1e-3?(n===1?1:0):2*besselI(n,b)/Math.sinh(b);
-const KU=.6;                                  // the gold dot sits at 0.6 of the input swing
-function bendFor(y){let lo=0,hi=10;for(let i=0;i<30;i++){const m=(lo+hi)/2;curve(KU,m)>y?lo=m:hi=m}return lo}
-function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);
- if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return[g,r.width,r.height]}
-function path(g,f,N,col,w,dash){g.beginPath();for(let i=0;i<=N;i++){const p=f(i/N);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.setLineDash(dash||[]);g.stroke();g.setLineDash([])}
-function seg(g,a,b,c,d,col,w,dash){path(g,t=>[a+(c-a)*t,b+(d-b)*t],1,col,w,dash)}
-function dot(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()}
-function text(g,s,x,y,col,al,size,wt){g.font=(wt||400)+' '+(size||14)+'px system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(s,x,y)}
-const CYC=2;                                  // input periods on screen
-function drawLeft(){
- const [g,w,h]=fit($('left')),ph=w<440,s=ph?66:Math.min(w*.17,h*.27),cx=s+(ph?6:10),cy=s+28,
-  ox=cx+s+(ph?22:36),ow=w-ox-6,iy=cy+s+(ph?14:24),ih=h-iy-8;
- L={cx,cy,s};
- // axes
- seg(g,cx-s,cy,cx+s,cy,LINE,1);seg(g,cx,cy-s,cx,cy+s,LINE,1);seg(g,ox,cy,ox+ow,cy,LINE,1);seg(g,cx,iy,cx,iy+ih,LINE,1);
- path(g,t=>[cx-s+2*s*t,cy+s-2*s*t],1,'#4a5a72',1.5,[4,5]);
- const T=2*Math.PI*CYC,ux=Math.cos(th),y=curve(ux,b),yi=iy+ih*th/T,xo=ox+ow*th/T;
- // guide of the moving point: up from the input, across to the output
- seg(g,cx+s*ux,yi,cx+s*ux,cy-s*y,SEC,1,[2,4]);seg(g,cx+s*ux,cy-s*y,xo,cy-s*y,SEC,1,[2,4]);
- path(g,t=>[cx+s*Math.cos(t*T),iy+ih*t],160,SEC,2.5);
- path(g,t=>[ox+ow*t,cy-s*curve(Math.cos(t*T),b)],400,BLUE,3);
- path(g,t=>[cx-s+2*s*t,cy-s*curve(2*t-1,b)],160,INK,3.5);
- dot(g,cx+s*ux,yi,5,INK);dot(g,cx+s*ux,cy-s*y,5,INK);dot(g,xo,cy-s*y,5,INK);
- text(g,'Transistor curve',cx-s,14,INK,'left',14,600);text(g,'What comes out',ox,14,BLUE,'left',14,600);
- text(g,'Smooth wave in',ox,iy+ih*.42,INK,'left',14,600);text(g,F0+' GHz',ox,iy+ih*.42+(ph?26:34),SEC,'left',ph?22:28,600);
- const k=$('knob');k.style.left=cx+s*KU+'px';k.style.top=cy-s*curve(KU,b)+'px';
+/* MODEL. The wave in moves a point left and right, x = cos p. The curve gives the height of the point,
+   y = cos(n acos x). For n = 1, 2, 3, 4 that is the Chebyshev polynomial Tn, a curve with n - 1 bends, and
+   Tn(cos p) = cos np (NIST DLMF 18.5.1): one swing in, exactly n waves out and no other frequency. Values of
+   n in between occur only while the curve is being bent; then several multiples come out at once.
+   WHY A CHIP CAN DO THIS. Two exponential transistors in opposite phase add up to exp(bx) + exp(-bx), a valley
+   with even multiples only (DLMF 10.35.2). Block its doubled wave, as the quadrupler does, and what is left
+   follows T4 with a correlation of 0.98 or more for drives up to b = 5 (checked by FFT). The model has no memory:
+   capacitance, delay and loss are left out. The measured loss is 16.2 dB (doubler) and 25.3 dB (quadrupler).
+   LAB NUMBERS, as measured. Doubler: 230-240 GHz in, 460-480 GHz out, doi 10.1109/ESSCIRC.2016.7598318.
+   Quadrupler: 920-944 GHz, peak at 928 GHz, f_max 280 GHz, doi 10.1109/JSSC.2016.2627547.
+   Dual-band radar: 23-27 GHz and its third harmonic, 69-81 GHz, doi 10.1109/TMTT.2026.3682175. */
+'use strict';
+const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+const F0 = 232, MAX = 4;                       // GHz in; largest multiple
+const SWING = 3, LAG = .28;                    // seconds per swing; seconds a new bend needs to run along the wall
+const STEP = TAU / 240;                        // samples per swing of the drawn waves
+const PLAN = [[1, 1.3], [2, 3.2], [3, .6], [4, 6.5]];   // by itself: multiple, seconds of rest
+const GOLD = '#ffd200', INK = '#f1f5f9', SEC = '#b6c2d3', LINE = '#2a3648', DEEP = [0, 100, 164], SKY = [56, 189, 248];
+const LINES = {
+  1: 'A straight curve lets the wave through unchanged.',
+  2: 'One bend, two waves for each one in. Our doubler chip turned 230~240_GHz into <em>460~480_GHz</em>.',
+  3: 'Two bends, three waves. Our dual-band radar chip goes from 25 to <em>75_GHz</em> with this step.',
+  4: 'Three bends, four waves. Our chip radiates at <em>920~944_GHz</em>, though its transistors stop amplifying near 280_GHz.',
+};
+const between = n => `In between, mostly ${F0 * n} and ${F0 * (n + 1)}_GHz come out together. Real transistors always give several at once; the circuit around them picks one.`;
+const keep = t => t.replace(/_/g, '\u00a0').replace(/~/g, '\u2060\u2013\u2060');   // no line break inside a number
+
+const cv = $('c'), g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+let C = {}, W = 0, H = 0;                                   // camera and canvas size
+let clock = 0, th = still.matches ? 2.05 : 5.76;            // time; phase of the swing, set so that the first bend lifts the point
+let nu = still.matches ? MAX : 1, vel = 0, goal = nu;       // bend: multiple now, its speed, where it is going
+let past = [{ t: 0, n: nu }];                               // recent bends, for the wave already on the wall
+let auto = !still.matches, ready = false, leg = 0, rest = 0, from = 1, move = 1;
+let held = null, near = false, hinted = false, loose = 1;   // hand; damping after it lets go
+let shown = 0, told = 0, mixed = 0, landed = nu;            // words
+let running = false, seen = true, raf = 0, last = 0, pulse = 0;
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fold = p => { p = ((p % TAU) + TAU) % TAU; return p > Math.PI ? TAU - p : p; };   // acos(cos p)
+const height = (p, n) => Math.cos(n * fold(p));
+const gripX = n => n <= 1 ? -1 : Math.cos(Math.PI / n);     // the lowest point of the first bend
+const rgb = x => DEEP.map((v, i) => Math.round(v + (SKY[i] - v) * (x + 1) / 2)).join();
+const colour = (x, a = 1) => `rgba(${rgb(x)},${a})`;
+
+/** Strength of multiple k in the wave out (cosine series of cos(n acos x)); used for the big number. */
+function part(n, k) {
+  if (Math.abs(n - k) < 1e-6) return 1;
+  return 2 * n * Math.sin(n * Math.PI) * (k % 2 ? -1 : 1) / (Math.PI * (n * n - k * k));
 }
-function drawRight(){
- const [g,w,h]=fit($('right')),ph=w<440,H=6,top=30,base=Math.round(h*.52),bh=base-top-8,st=w/H,bw=ph?20:30;
- R={st,base};
- text(g,'Harmonics inside it',0,14,INK,'left',14,600);
- // filter window: an ideal pass band
- const fx=st*(filt-.5),fw=st*.4;
- g.fillStyle='rgba(255,210,0,.10)';g.fillRect(fx-fw,top-6,2*fw,base-top+6);
- path(g,t=>[[fx-fw,base],[fx-fw,top-6],[fx+fw,top-6],[fx+fw,base]][Math.round(t*3)],3,GOLD,2);
- seg(g,0,base,w,base,LINE,1);
- for(let i=1;i<=H;i++){const a=amp(i,b),x=st*(i-.5),on=i===n;g.fillStyle=on?GOLD:BLUE;g.globalAlpha=on?1:.55;
-  const hh=Math.max(a*bh,1.5);g.fillRect(x-bw/2,base-hh,bw,hh);g.globalAlpha=1;
-  text(g,String(F0*i),x,base+19,on?GOLD:SEC,'center',ph?13:14,on?700:400)}
- text(g,'GHz',w,14,SEC,'right',13);
- // kept wave, on the same time axis as the left side
- const y0=base+36,oh=h-y0,cy=y0+oh*.62,A=Math.min(amp(n,b)/.5,1)*oh*.33,T=2*Math.PI*CYC,wv=ph?w-6:w*.62,tx=ph?w:w;
- text(g,'After the filter',0,y0+14,GOLD,'left',14,600);
- path(g,t=>[wv*t,cy-oh*.33*Math.cos(t*T)],200,'#53637c',1.5,[4,5]);
- path(g,t=>[wv*t,cy-A*Math.cos(n*t*T)],500,GOLD,3);
- dot(g,wv*th/T,cy-A*Math.cos(n*th),5,INK);
- const gc=amp(n,b)<.01?'#53637c':GOLD;      // no harmonic yet: the number stays grey
- if(ph)text(g,F0*n+' GHz',tx,y0+17,gc,'right',22,700);
- else{text(g,F0*n,wv+28,cy+6,gc,'left',54,700);text(g,'GHz out',wv+30,cy+32,SEC,'left',16)}
+function strongest(n) {
+  let best = 1;
+  for (let k = 2; k <= MAX; k++) if (Math.abs(part(n, k)) > Math.abs(part(n, best))) best = k;
+  return best;
 }
-let said='';
-function say(){
- const s=b<.4?'A straight curve makes nothing new. The filter has nothing to keep.'
-  :n===4&&amp(4,b)<.04?'A slight bend makes the 2nd harmonic first. Bend more to raise the 4th.'
-  :n===4?'Four waves out for each wave in. Our quadrupler chip reaches 920 to 944 GHz this way, though its transistors stop amplifying near 280 GHz.'
-  :'Two waves out for each wave in. Our doubler chip covers 430 to 510 GHz this way.';
- if(s!==said)$('say').textContent=said=s}
-function draw(){drawLeft();drawRight();say()}
-function frame(t){
- const dt=Math.min((t-last)/1000,.05);last=t;
- if(auto){t0+=dt;const c=9,p=t0%(2*c);          // 9 s per harmonic, bend swings out and back
-  b=4.2-4.2*Math.sin(2*Math.PI*t0/c+Math.PI);b=Math.max(0,Math.min(9.9,b));setN(p<c?4:2);$('bend').value=b}
- filt+=(n-filt)*Math.min(1,dt*9);
- th=(th+dt*1.7)%(2*Math.PI*CYC);
- draw();if(!still.matches)requestAnimationFrame(frame)}
-function setN(v){if(v===n)return;n=v;document.querySelector('[name=n][value="'+v+'"]').checked=true;if(still.matches)filt=n}
-function touched(){auto=false;if(still.matches)draw()}
-$('bend').addEventListener('pointerdown',()=>auto=false);
-$('bend').addEventListener('input',e=>{b=+e.target.value;touched()});
-document.querySelectorAll('[name=n]').forEach(r=>r.addEventListener('change',()=>{setN(+r.value);touched()}));
-document.addEventListener('focusin',()=>{auto=false});
-const k=$('knob');
-k.addEventListener('pointerdown',e=>{k.setPointerCapture(e.pointerId);auto=false;e.preventDefault()});
-k.addEventListener('pointermove',e=>{if(!k.hasPointerCapture(e.pointerId))return;
- const y=(L.cy-(e.clientY-$('left').getBoundingClientRect().top))/L.s;b=bendFor(y);$('bend').value=b;touched()});
-$('right').addEventListener('click',e=>{const r=$('right').getBoundingClientRect();if(e.clientY-r.top>R.base+26)return;
- setN((e.clientX-r.left)/R.st<3?2:4);touched()});
-addEventListener('resize',draw);
-still.addEventListener('change',()=>{auto=false;if(!still.matches)requestAnimationFrame(frame)});
-draw();if(!still.matches)requestAnimationFrame(t=>{last=t;frame(t)});
+/** The bend as it was `age` seconds ago. */
+function nuAt(age) {
+  const t = clock - age;
+  let i = past.length - 1;
+  while (i > 0 && past[i].t > t) i--;
+  const a = past[i], b = past[i + 1];
+  return b ? a.n + (b.n - a.n) * clamp((t - a.t) / (b.t - a.t), 0, 1) : a.n;
+}
+
+/* ---------- camera: the curve stands on the back wall, the wave in lies on the floor, the wave out hangs on the side wall ---------- */
+function layout() {
+  const st = cv.parentElement, wide = innerWidth >= 900, small = innerWidth < 600;
+  W = st.clientWidth;
+  const k = wide ? clamp((W - 376) / 5.5, 90, 142) : clamp(W * .214, 62, 94);           // half the size of the curve
+  const bx = wide ? W - 28 - 5.5 * k : small ? 18 : 27, by = wide ? 146 : small ? 64 : 88;
+  const far = wide ? 1.75 : 1.7;                                                        // how much larger the near end is
+  const xw = bx + 2.2 * k, yf = by + 2.2 * k, right = W + (wide ? 46 : 16), bottom = yf + 1.75 * k;
+  st.style.height = wide ? '' : Math.round(bottom - (small ? 6 : 10)) + 'px';
+  H = st.clientHeight;
+  const vx = xw - (right - xw) / (far - 1), vy = yf - (bottom - yf) / (far - 1);        // vanishing point
+  const per = wide ? 2.6 : small ? 1.55 : 2.2, s1 = 1 - 1 / far, base = Math.min(H, bottom - 20);
+  const d = Math.min(devicePixelRatio || 1, 3, Math.sqrt(8e6 / (W * H)));
+  const pw = Math.round(W * d), ph = Math.round(H * d);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  C = { k, bx, by, xw, yf, vx, vy, s1, far, per, p: s1 / per, d, wide, base, w: Math.max(2.4, k * .025) };
+  place(wide, small);
+  draw();
+}
+function place(wide, small) {
+  const pin = (id, x, side, y) => { $(id).style.cssText = `${side}:${x}px;top:${y}px`; }, margin = small ? 16 : 24;
+  if (!wide) { pin('in', margin, 'left', H - (small ? 24 : 34)); pin('dev', margin, 'left', C.by - 34); return; }
+  const y = C.base - 70, edge = C.vx + (C.bx - C.vx) * (y - C.vy) / (C.yf - C.vy);       // left edge of the floor at that height
+  if (edge > 540) pin('in', W - edge + 30, 'right', y - 26); else pin('in', C.bx, 'left', C.base);
+  pin('dev', W - C.bx + 14, 'right', C.by - 14);
+}
+const X = x => C.bx + C.k * (1 + x), Y = y => C.by + C.k * (1 - y);                      // swing and height to pixels on the back wall
+const Q = (x, y, m) => [C.vx + (x - C.vx) * m, C.vy + (y - C.vy) * m];                    // the same place, m times nearer to you
+
+/* ---------- drawing ---------- */
+const GLOW = [[9.4, .009], [8.4, .011], [7.4, .012], [6.4, .014], [5.5, .016], [4.7, .019], [3.9, .022], [3.2, .027], [2.6, .034], [2, .046], [1.5, .06]];   // thin layers, so the light has no edge
+
+/** Points of a wave from the back wall towards you: [x, y, magnification, phase]. They keep fixed phases, so crests never flicker. */
+function track(dir, at) {
+  const out = [], end = C.per * TAU, i0 = th / STEP;
+  const add = q => { const m = 1 / (1 - q / TAU * C.p); out.push([...at(th + dir * q, m, q / end), m, th + dir * q]); };
+  add(0);
+  for (let q = (dir > 0 ? Math.ceil(i0) - i0 : i0 - Math.floor(i0)) * STEP; q < end; q += STEP) if (q > 1e-6) add(q);
+  add(end);
+  return out;
+}
+/** Colour along a wave: every point keeps the colour of the side of the swing that made it. */
+function tint(pts, axis) {
+  const a = pts[0][axis], b = pts[pts.length - 1][axis];
+  const gr = axis ? g.createLinearGradient(0, a, 0, b) : g.createLinearGradient(a, 0, b, 0);
+  for (let j = 0; j < pts.length; j += 6) gr.addColorStop(clamp((pts[j][axis] - a) / (b - a), 0, 1), colour(Math.cos(pts[j][3])));
+  return gr;
+}
+function trace(pts, i, e, stride) {               // path through every `stride`-th point from i to e
+  g.beginPath(); g.moveTo(pts[i][0], pts[i][1]);
+  for (let j = i + stride; j < e; j += stride) g.lineTo(pts[j][0], pts[j][1]);
+  g.lineTo(pts[e][0], pts[e][1]);
+}
+function ribbon(pts, style, w, lit) {
+  const end = pts.length - 1;
+  g.strokeStyle = colour(0); g.lineJoin = g.lineCap = 'round';                             // plain colour: browsers dither gradients, and many layers of that show as a mesh
+  for (const [f, a] of GLOW) { g.globalAlpha = a * (1 + 1.6 * lit); g.lineWidth = w * 1.25 * f; trace(pts, 0, end, 3); g.stroke(); }
+  g.globalAlpha = 1; g.strokeStyle = style;
+  for (let i = 0; i < end; i += 24) { const e = Math.min(end, i + 24); g.lineWidth = w * (1 + .3 * lit) * pts[(i + e) >> 1][2]; trace(pts, i, e, 1); g.stroke(); }
+}
+/** Light under the wave out, brighter towards the top; every tenth sample hangs a thread. Runs first: it erases what it thins out. */
+function curtain(pts, col, lit) {
+  const a = pts[0], b = pts[pts.length - 1], at = (l, m) => C.vy + (Y(l) - C.vy) * m, N = 28;
+  g.fillStyle = g.strokeStyle = col; g.lineWidth = 1; g.lineCap = 'butt';
+  g.globalAlpha = .27 * (1 + .8 * lit); trace(pts, 0, pts.length - 1, 2); g.lineTo(b[0], at(-1, b[2])); g.lineTo(a[0], at(-1, a[2])); g.fill();
+  g.globalAlpha = .2 * (1 + .8 * lit); g.beginPath();
+  for (const q of pts) if (Math.round(q[3] / STEP) % 10 === 0) { g.moveTo(q[0], at(-1, q[2])); g.lineTo(q[0], q[1]); }
+  g.stroke();
+  g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;                        // lines of equal height meet far away, so fade in narrow strips
+  const snap = i => Math.round((C.xw - 1 + (W - C.xw + 1) * i / N) * C.d) / C.d;
+  for (let i = 0; i < N; i++) {
+    const x = snap(i), w = snap(i + 1) - x, m = (x + w / 2 - C.vx) / (C.xw - C.vx), hi = at(1, m), lo = at(-1, m), gr = g.createLinearGradient(0, hi, 0, lo);
+    for (const u of [0, .2, .4, .6, .8, 1]) gr.addColorStop(u, `rgba(0,0,0,${1 - (1 - u) ** 1.5})`);
+    g.fillStyle = gr; g.fillRect(x, hi - 4, w, lo - hi + 12);
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+/** A count beside a crest. One fixed font, scaled by the canvas: a new font size every frame would halve the frame rate on a phone. */
+function number(text, q, m, dx, dy, first) {
+  g.save(); g.translate(q[0] + dx * m, q[1] + dy * m); g.scale(m ** .8, m ** .8);
+  g.fillStyle = first ? INK : SEC; g.fillText(text, 0, 0); g.restore();
+}
+function sideWall(pts, col, lit) {
+  ribbon(pts, col, C.w, lit);
+  const n = Math.round(nu), sure = clamp(1 - Math.abs(nu - n) * 9, 0, 1);                 // count the waves of each swing: 1, 2, 3, 4
+  g.textAlign = 'center';
+  for (let j = Math.floor(th * n / TAU); sure; j--) {
+    const s = (th - j * TAU / n) / TAU * C.p, m = 1 / (1 - s), no = ((-j % n) + n) % n + 1;
+    if (s > C.s1 * .97) break;
+    g.globalAlpha = sure * clamp(s / C.s1 * 30, 0, 1);
+    number(no, Q(C.xw, Y(1), m), m, 0, -11, no === 1);
+  }
+  g.globalAlpha = 1;
+}
+function floor() {
+  const pts = track(1, (p, m) => Q(X(Math.cos(p)), C.yf, m));
+  ribbon(pts, tint(pts, 1), C.w, 0);
+  g.textAlign = 'left';
+  for (let j = Math.ceil(th / TAU); ; j++) {
+    const s = (j * TAU - th) / TAU * C.p, m = 1 / (1 - s);
+    if (s > C.s1 * .97) break;
+    g.globalAlpha = clamp(s / C.s1 * 30, 0, 1);
+    number(1, Q(X(1), C.yf, m), m, 9, 4.6, true);
+  }
+  g.globalAlpha = 1;
+}
+function room() {
+  const left = X(-1), f = C.far;
+  g.strokeStyle = LINE; g.lineWidth = 1; g.beginPath();
+  for (const [a, b] of [[[left, C.yf], [C.xw, C.yf]], [[C.xw, Y(1)], [C.xw, C.yf]], [[C.xw, C.yf], Q(C.xw, C.yf, f)], [[left, C.yf], Q(left, C.yf, f)]]) { g.moveTo(...a); g.lineTo(...b); }
+  g.stroke();
+}
+function curve() {
+  const w = C.w * 1.65;
+  g.lineJoin = g.lineCap = 'round'; g.strokeStyle = GOLD; g.beginPath();
+  for (let i = 0; i <= 220; i++) { const p = Math.PI * i / 220; g.lineTo(X(Math.cos(p)), Y(Math.cos(nu * p))); }
+  for (const [f, a] of GLOW) { g.lineWidth = w * f * .72; g.globalAlpha = a; g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = w; g.stroke();
+}
+/** Threads from the wave in up to the point and across to the wave out, now and for the last half second. */
+function threads() {
+  for (let i = 16; i >= 0; i--) {
+    const lag = i * .065, p = th - lag, x = X(Math.cos(p)), y = Y(height(p, nuAt(lag * SWING / TAU)));
+    g.strokeStyle = i ? colour(Math.cos(p), .3 * (1 - i / 17) ** 2) : 'rgba(241,245,249,.75)';
+    g.lineWidth = i ? 1 : 1.3; g.beginPath(); g.moveTo(x, C.yf); g.lineTo(x, y); g.lineTo(C.xw, y); g.stroke();
+  }
+}
+function halo(x, y, r, c, a) {
+  const h = g.createRadialGradient(x, y, 0, x, y, r);
+  h.addColorStop(0, `rgba(${c},${a})`); h.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = h; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+function disc(x, y, r, col) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = col; g.fill(); }
+function grip() {
+  const x = X(gripX(nu)), y = Y(nu < 1 ? Math.cos(nu * Math.PI) : -1), r = (C.wide ? 10 : 9) + (held ? 2 : near ? 1 : 0);
+  halo(x, y, r * 3.4, '255,210,0', held || near ? .38 : .22);
+  disc(x, y, r + 3.5, '#090e17'); disc(x, y, r, GOLD);
+  if (hinted) return;
+  g.strokeStyle = GOLD; g.lineWidth = 2.4;                                                // little arrows until the first touch
+  for (const s of [-1, 1]) {
+    if (s < 0 ? nu < 1.4 : nu > MAX - .4) continue;
+    const a = x + s * (r + 11);
+    g.beginPath(); g.moveTo(a, y - 5.5); g.lineTo(a + s * 5.5, y); g.lineTo(a, y + 5.5); g.stroke();
+  }
+}
+function point() {
+  const s = Math.cos(th), x = X(s), y = Y(height(th, nu));
+  disc(x, C.yf, 3.6, INK); disc(C.xw, y, 3.6, INK);
+  halo(x, y, 40, rgb(s), .85); halo(x, y, 20, '255,255,255', .55); disc(x, y, C.wide ? 8.5 : 7, '#fff');
+}
+/** Let the picture run out softly on the right and at the bottom. */
+function fade() {
+  const a = C.wide ? 90 : 30, b = C.wide ? 80 : 26;
+  g.globalCompositeOperation = 'destination-out';
+  for (const [gr, box] of [[g.createLinearGradient(W - a, 0, W, 0), [W - a, 0, a, H]], [g.createLinearGradient(0, C.base - b, 0, C.base), [0, C.base - b, W, H - C.base + b]]]) {
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(...box);
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+function draw() {
+  g.setTransform(C.d, 0, 0, C.d, 0, 0); g.clearRect(0, 0, W, H);
+  g.font = C.wide ? '700 13.5px system-ui,sans-serif' : '700 12px system-ui,sans-serif';
+  const lit = pulse, wall = track(-1, (p, m, u) => Q(C.xw, Y(height(p, nuAt(u * LAG))), m)), col = tint(wall, 0);
+  curtain(wall, col, lit); room(); floor(); sideWall(wall, col, lit); curve(); threads(); grip(); point(); fade();
+}
+
+/* ---------- words ---------- */
+function say(key, text) {
+  if (key === told) return;
+  const first = !told, put = () => { if (told === key) { $('lab').innerHTML = keep(text); $('lab').style.opacity = 1; } };
+  told = key;
+  if (first || still.matches) { put(); return; }
+  $('lab').style.opacity = 0; setTimeout(put, 150);
+}
+function show(n) {
+  const b = $('fo');
+  shown = n; b.textContent = F0 * n; b.classList.remove('new'); void b.offsetWidth; b.classList.add('new');
+  document.querySelector(`[name=n][value="${n}"]`).checked = true;
+  cv.setAttribute('aria-label', `A wave of ${F0} GHz runs along the floor and moves a point left and right on the transistor\u2019s curve, which has ${n - 1} bend${n === 2 ? '' : 's'}. The height of the point leaves along the side wall as a wave of ${F0 * n} GHz, ${n} for each wave in.`);
+}
+function words(dt = 0) {
+  const n = strongest(nu), off = Math.abs(nu - n);
+  if (n !== shown) show(n);
+  if (off < .1) {
+    mixed = 0;
+    if (landed !== n) { landed = n; pulse = .5; }                                          // a breath of light when a shape is reached
+    if (!auto || PLAN[leg][0] === n && PLAN[leg][1] > 1) say(n, LINES[n]);                 // a stop too short to read keeps the old line
+  } else {
+    if (off > .2) landed = 0;
+    if (held && off > .2 && (mixed += dt) > .4) { const k = clamp(Math.floor(nu), 1, MAX - 1); say(k + .5, between(k)); }
+  }
+}
+
+/* ---------- motion ---------- */
+function self(dt) {                              // by itself: glide to the next shape, rest, go on
+  const to = PLAN[leg][0];
+  if (move < 1) { move = Math.min(1, move + dt / (.55 + .35 * Math.abs(to - from))); nu = from + (to - from) * move ** 3 * (10 - 15 * move + 6 * move * move); return; }
+  rest += dt;
+  if (rest > PLAN[leg][1]) { rest = 0; from = nu; leg = (leg + 1) % PLAN.length; move = 0; }
+}
+function spring(dt) {                            // close to the finger while held; settles with a little swing when let go
+  const w = held ? 42 : 15, z = held ? 1 : loose, k = Math.ceil(dt / .004), h = dt / k;
+  for (let i = 0; i < k; i++) { vel += (w * w * (goal - nu) - 2 * z * w * vel) * h; nu += vel * h; }
+}
+function frame(t) {
+  raf = requestAnimationFrame(frame);
+  const dt = clamp((t - last) / 1000, .001, .05);
+  last = t; pulse *= Math.exp(-dt * 3.2);
+  if (still.matches) pulse = 0;
+  else {
+    clock += dt; th = (th + dt * TAU / SWING) % (TAU * 60);
+    if (!auto) spring(dt); else if (ready) self(dt);
+    past.push({ t: clock, n: nu });
+    while (past.length > 2 && past[1].t < clock - .6) past.shift();
+  }
+  words(dt); draw();
+}
+function wake() {                                // rest when out of view and with reduced motion
+  const go = seen && !document.hidden && !still.matches;
+  if (go === running) return;
+  running = go;
+  if (go) { last = performance.now(); raf = requestAnimationFrame(frame); } else { cancelAnimationFrame(raf); }
+}
+function jump() { nu = goal; past = [{ t: 0, n: nu }]; words(); draw(); }                  // reduced motion: no glide
+function settle(n) {
+  auto = false; goal = clamp(n, 1, MAX); loose = Math.abs(goal - nu) < .7 ? .34 : .75; $('lab').setAttribute('aria-live', 'polite');
+  if (still.matches) jump();
+}
+
+/* ---------- hand: the curve sticks to the pointer. A held point has phase f = n acos x, so n = f / acos x. ---------- */
+function find(e) {                               // where on the curve is the pointer?
+  const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, touch = e.pointerType === 'touch', n = clamp(nu, 1, MAX);
+  const inside = px > C.bx - 34 && px < C.xw + 8 && py > C.by - 22 && py < C.yf + 16;
+  let best = 1e9, f = Math.PI;
+  for (let i = 1; i <= 240; i++) { const q = n * Math.PI * i / 240, d = Math.hypot(X(Math.cos(q / n)) - px, Y(Math.cos(q)) - py); if (d < best) { best = d; f = q; } }
+  const gold = Math.hypot(X(gripX(n)) - px, Y(-1) - py) < (touch ? 40 : 24);
+  if (gold || best > 60) f = Math.PI;                                                      // the gold point, also for a press beside the curve
+  return { px, py, f, n, touch, hit: inside && (touch || gold || best < 34) };
+}
+function hold(e) {
+  const o = find(e);
+  if (!o.hit || e.button) return;
+  cv.setPointerCapture(e.pointerId);
+  const was = { auto, hinted, nu };
+  auto = false; hinted = true;
+  const x0 = Math.min(.9, Math.cos(o.f / o.n)), m = Math.round(o.f / Math.PI);
+  const turn = m > 0 && Math.abs(o.f - m * Math.PI) < .3;                                  // held at the top or bottom of a bend, or at the end?
+  const up = x0 < -.9 ? m === 1 : (m + 1) * Math.PI / Math.acos(x0) <= MAX + .5;           // then pulling adds bends if there is room, else removes them
+  held = { ...o, was, id: e.pointerId, x0, y0: Math.cos(o.f), m, turn, up, k: Math.floor(o.f / Math.PI) };
+  goal = nu; cv.classList.add('held');
+}
+function phaseFor(h, dy) {                       // phase whose height is under the pointer
+  if (h.turn) return h.m * Math.PI + (h.up ? 1 : -1) * Math.acos(1 - clamp((h.m % 2 ? dy : -dy) - .14, 0, 2));
+  const a = Math.acos(clamp(h.y0 + dy, -1, 1));
+  return h.k * Math.PI + (h.k % 2 ? Math.PI - a : a);
+}
+function pull(e) {
+  if (!held) { if (e.pointerType === 'mouse') { near = find(e).hit; cv.classList.toggle('near', near); } return; }
+  if (e.pointerId !== held.id) return;
+  const r = cv.getBoundingClientRect(), dx = (e.clientX - r.left - held.px) / C.k, dy = held.touch ? 0 : (held.py - e.clientY + r.top) / C.k;
+  let n = phaseFor(held, dy) / Math.acos(clamp(held.x0 + dx, -1, .9));
+  if (n < 1) n = 1 - .06 * Math.tanh((1 - n) * 3);                                         // soft ends
+  if (n > MAX) n = MAX + .16 * Math.tanh((n - MAX) * 2);
+  goal = n - .1 * Math.sin(TAU * n);                                                       // leans towards whole numbers
+  if (still.matches) jump();
+}
+function drop(e) {
+  if (!held || e.pointerId !== held.id) return;
+  held = null; cv.classList.remove('held');
+  settle(Math.round(nu + clamp(vel * .07, -.6, .6)));
+}
+function cancel(e) {                             // the page took the finger to scroll: go on as if nothing had happened
+  if (!held || e.pointerId !== held.id) return;
+  const was = held.was;
+  if (!was.auto || Math.abs(nu - was.nu) > .4) { drop(e); return; }
+  held = null; cv.classList.remove('held');
+  auto = true; hinted = was.hinted; from = nu; move = vel = 0;
+}
+
+/* ---------- the four curves to choose from ---------- */
+function choices() {
+  for (let n = 1; n <= MAX; n++) {
+    let d = '';
+    for (let i = 0; i <= 48; i++) { const p = Math.PI * i / 48; d += `${i ? 'L' : 'M'}${(24 + 21 * Math.cos(p)).toFixed(1)} ${(16 - 13 * Math.cos(n * p)).toFixed(1)}`; }
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="radio" name="n" value="${n}" aria-label="times ${n}, ${F0 * n} gigahertz out"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="${d}"/></svg><span aria-hidden="true">×${n}</span>`;
+    l.firstChild.addEventListener('change', () => { hinted = true; settle(n); });
+    $('pick').append(l);
+  }
+}
+
+/* ---------- start ---------- */
+choices();
+cv.addEventListener('pointerdown', hold); cv.addEventListener('pointermove', pull);
+cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', cancel);
+cv.addEventListener('pointerleave', () => { if (!held) { near = false; cv.classList.remove('near'); } });
+$('pick').addEventListener('focusin', () => { if (auto) settle(strongest(nu)); });
+new IntersectionObserver(all => {                 // the waves run as soon as they are in view, the first bend waits until half the picture is
+  const e = all[all.length - 1]; seen = e.isIntersecting; ready = ready || e.intersectionRatio >= .5; wake();
+}, { threshold: [.05, .5] }).observe(cv);
+document.addEventListener('visibilitychange', wake);
+still.addEventListener('change', () => { settle(strongest(nu)); layout(); wake(); });
+addEventListener('resize', layout);
+layout(); words(); wake();
 </script>
 </body>
 </html>

@@ -1,133 +1,379 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Turn the knob, bend the wave</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn the knob, squeeze the wave</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#090e17;color:#f1f5f9;font-family:system-ui,sans-serif}
-main{max-width:1160px;margin:0 auto;padding:22px 20px 16px}
-h1{font:700 28px/1.15 Montserrat,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-p{margin:0;color:#b6c2d3;font-size:16px;line-height:1.45}
-.stage{display:grid;grid-template-columns:250px 1fr 1fr;grid-template-areas:"knob wave wave" "noise spec shots";gap:20px 28px;margin:16px 0 12px}
-.knob{grid-area:knob;text-align:center}.wave{grid-area:wave}.noise{grid-area:noise;align-self:center}.spec{grid-area:spec}.shots{grid-area:shots}
-.stage>*{min-width:0}
-canvas{display:block;width:100%}.wave canvas{height:226px}.spec canvas,.shots canvas{height:222px}
-h2{font:600 15px/1.3 system-ui,sans-serif;margin:0 0 4px;color:#f1f5f9}h2 span{color:#b6c2d3;font-weight:400}
-#knob{width:218px;height:218px;touch-action:none;cursor:grab;border-radius:50%;outline:none;display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
-#knob:active{cursor:grabbing}#knob:focus-visible{outline:2px solid #f1f5f9;outline-offset:2px}
-label{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
-input{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;touch-action:pan-y}
-input::-webkit-slider-runnable-track{height:4px;background:#33445c;border-radius:2px}
-input::-moz-range-track{height:4px;background:#33445c;border-radius:2px}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#ffd200;border:0}
-input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffd200;border:0}
-input:focus-visible{outline:2px solid #f1f5f9;border-radius:4px}
-.ends{display:flex;justify-content:space-between;color:#b6c2d3;font-size:14px}
-.note{font-size:14px;border-top:1px solid #1e2b3e;padding-top:10px}
-@media(max-width:760px){
-main{padding:14px 16px}h1{font-size:23px}p{font-size:15px}.note{font-size:13px}
-.stage{grid-template-columns:148px 1fr;grid-template-areas:"wave wave" "knob noise" "spec spec" "shots shots";gap:10px 18px;margin:10px 0}
-.wave canvas{height:120px}.spec canvas{height:150px}.shots canvas{height:120px}#knob{width:148px;height:148px}h2{font-size:14px}}
+/* Montserrat Bold, subset. Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1, openfontlicense.org */
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{position:relative;max-width:1160px;height:100vh;height:100svh;min-height:660px;max-height:780px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+header{position:absolute;left:28px;top:24px;width:318px;z-index:1;pointer-events:none}
+h1{font:700 32px/1.14 Montserrat,system-ui,sans-serif;letter-spacing:-.015em;margin:0 0 12px}
+header p{margin:0;color:#b6c2d3}
+header b{color:#f1f5f9;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{margin:0;padding:12px 28px 16px;color:#b6c2d3;font-size:13px;line-height:1.45}
+.grip,#line{position:absolute;left:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.grip{top:0;border-radius:50%;outline:none;touch-action:none}
+.grip:focus-visible{outline:2px solid #f1f5f9;outline-offset:-8px}
+#knob{cursor:grab}
+#knob.held{cursor:grabbing}
+#lift{width:56px;height:56px;cursor:ns-resize}
+#lift:focus-visible{outline-offset:-6px}
+#line{right:0;cursor:ew-resize;touch-action:pan-y}
+@media(max-width:979px){
+header{right:28px;top:20px;width:auto}
+h1{font-size:clamp(23px,3.9vw,28px);margin-bottom:8px}
+h1 br{display:none}}
+@media(max-width:639px){
+main{min-height:700px;max-height:800px}
+header{left:16px;right:16px;top:14px}
+h1{font-size:23px;margin-bottom:7px;padding-right:0}
+h1 br{display:inline}
+header p{font-size:14.5px;line-height:1.4}
+.note{padding:8px 16px 12px;font-size:12px;line-height:1.4}
 </style></head><body><main>
-<h1>Turn the knob, bend the wave</h1>
-<p>Turn the big knob to set the frequency, then add noise and watch the timing slip.</p>
-<div class="stage">
-<div class="knob"><svg id="knob" viewBox="-110 -110 220 220" role="slider" tabindex="0" aria-label="Control voltage" aria-valuemin="0" aria-valuemax="100"></svg></div>
-<div class="wave"><h2>The wave <span>against a perfect one, in grey</span></h2><canvas id="wave" role="img" aria-label="Running wave"></canvas></div>
-<div class="noise"><label for="noise">Noise</label><input id="noise" type="range" min="0" max="100" step="1" value="8"><div class="ends"><span>clean</span><span>noisy</span></div></div>
-<div class="spec"><h2>Its spectrum <span id="sLab"></span></h2><canvas id="spec" role="img" aria-label="Spectrum of the wave"></canvas></div>
-<div class="shots"><h2>Its timing <span id="tLab"></span></h2><canvas id="shots" role="img" aria-label="Forty snapshots of the wave laid over each other"></canvas></div>
+<div id="stage">
+<canvas id="rings" aria-hidden="true"></canvas>
+<canvas id="ink" role="img" aria-label="Rings of a wave leave a knob. Below, the spectrum of the wave is one thin line that grows skirts when noise is added, until a faint signal beside it drowns."></canvas>
+<header><h1>Turn the knob,<br> squeeze the wave</h1>
+<p><b><span id="rate">203</span> billion</b> rings a second, <b><span id="gap">1.48</span> mm</b> apart in air, slowed down 100 billion times.</p></header>
+<div id="line"></div>
+<div id="knob" class="grip" role="slider" tabindex="0" aria-label="Voltage, sets the frequency" aria-valuemin="174" aria-valuemax="232"></div>
+<div id="lift" class="grip" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Noise" aria-valuemin="0" aria-valuemax="55"></div>
 </div>
-<p class="note">Computed: wave, spectrum and timing, all from one random-phase model. Illustrated: the noise, far stronger than on a real chip, and the tuning curve between 174 and 232 GHz, the two ends of our published oscillator.</p>
+<p class="note">Computed: rings and line (95 dB tall, 0.2 GHz slots), from a wave whose phase drifts at random, white noise only, averaged over many tries. Measured on our chip: the range, tuned with several voltages, and noise 1×, its best point, about −100 dBc/Hz at 10 MHz offset. Illustrated: more noise, the faint signal, and rings in air, as the chip has no antenna.</p>
 </main><script>
-/* MODEL  (units: ps, THz inside phase; GHz for display)
- 1 Tuning: f = 1/(2 pi sqrt(L C)), varactor C(V) = C0/(1+V/phi)^m, phi = 0.7 V.
-   B. Razavi, RF Microelectronics, 2nd ed., ch. 8 (LC VCOs, varactors).
-   V = 0..3 V is an example; m is chosen so that f runs from 174 to 232 GHz, the published
-   tuning range of the lab's oscillator (site data: papers.ts, 174-232-ghz-vco).
- 2 Phase noise from white noise: v = cos(2 pi f t + theta), theta a random walk with
-   var[theta(t+tau)-theta(t)] = 2 pi W tau, which gives a Lorentzian line of full width W
-   at half power (skirts fall 20 dB per decade). A. Demir, A. Mehrotra, J. Roychowdhury,
-   "Phase noise in oscillators", IEEE Trans. Circuits Syst. I, 47(5), 2000. No 1/f noise here.
- 3 Spectrum trace: share of the power in a band B = 1 GHz wide,
-   P(d) = [atan((d+B/2)/(W/2)) - atan((d-B/2)/(W/2))]/pi.
- 4 rms timing error after tau: sqrt(2 pi W tau)/(2 pi f). */
-const F0=174,F1=232,VM=3,PHI=.7,M=2*Math.log(F1/F0)/Math.log(1+VM/PHI);
-const freq=x=>F0*Math.pow(1+x*VM/PHI,M/2), width=n=>.01*Math.pow(400,n); // GHz
-const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)');
-let x=.15,n=.08,auto=!still.matches,phone=false;
-const BLUE='#38bdf8',INK='#f1f5f9',SEC='#b6c2d3',GOLD='#ffd200',LINE='#1e2b3e',TAU=2*Math.PI;
-const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(TAU*Math.random());
+/* MODEL. Frequencies in GHz, time in ps.
+ 1 Wave. The knob sets f, linearly from 174 to 232 GHz, the measured range of the lab's oscillator (H. Aghasi et al.,
+   IEEE JSSC 60(6), 2025, doi 10.1109/JSSC.2024.3494538; site data: chips.ts). The chip covers it with a varactor voltage
+   and a changing bias; one knob stands for them here. The rings are a wave of that frequency in air, crests c/f apart,
+   shown at 10 ps of signal per second of watching.
+ 2 Noise. White noise turns the phase of an oscillator into a random walk with variance 2 pi W tau after a time tau, and
+   its spectrum into a Lorentzian of full width W: D. Ham, A. Hajimiri, IEEE JSSC 38(3), 407-418, 2003, eqs. (2)-(5), with
+   D = pi W; A. Demir, A. Mehrotra, J. Roychowdhury, IEEE Trans. Circuits Syst. I 47(5), 655-674, 2000.
+   Far from the carrier L(df) = W / (2 pi df^2). L = -100 dBc/Hz at 10 MHz, the best measured point of the chip (abstract
+   of the paper), gives W1 = 62.8 kHz: "noise 1x". Flicker noise, which real chips add near the carrier, is left out, so
+   the model is tied to the chip at this one offset and says nothing about its line width.
+ 3 Rings with noise. All tries are in step at the knob now. A crest ((1 + cos p) / 2)^CREST has the harmonics harm[k];
+   the mean over all tries multiplies harmonic k by exp(-k^2 pi W tau).
+ 4 Line. Share of the power inside a slot of 0.2 GHz at the offset d: the Lorentzian integrated over the slot. */
+const F0 = 174, F1 = 232, W1 = 6.2832e-5, DECADES = 5.5, SLOT = .2, SLOW = 10, LIGHT = 299.7; // LIGHT: mm GHz, in air
+const LO = 156, HI = 250, SPAN = 95, FAINT = 164, FAINT_DB = -60, LIFT_AT = 245;              // the axis, GHz and dB
+const TAU = 2 * Math.PI, INK = '#f1f5f9', SOFT = '#b6c2d3', GOLD = '#ffd200', BLUE = '#38bdf8', DARK = '#090e17', RAIL = '#33445c';
+const $ = id => document.getElementById(id), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const freq = x => F0 + (F1 - F0) * clamp(x), width = n => W1 * 10 ** (DECADES * n), dB = p => 10 * Math.log10(p);
+const share = (d, w) => Math.atan2(SLOT * w / 2, w * w / 4 + d * d - SLOT * SLOT / 4) / Math.PI;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = $('stage'), knob = $('knob'), lift = $('lift'), line = $('line');
+let x = .3, n = 0;                                  // the two controls, 0 to 1: knob (frequency) and lift (noise)
+let auto = !still.matches, running = false, seen = true;
 
-// phase history of the running wave, one sample each DT ps, newest last
-const DT=.1,N=720,hist=new Float64Array(N),pure=new Float64Array(N);let head=0,frac=0,phase=0,ideal=0;
-function step(){const d=TAU*freq(x)*1e-3*DT;ideal+=d;phase+=d+Math.sqrt(TAU*width(n)*1e-3*DT)*gauss();head=(head+1)%N;hist[head]=phase;pure[head]=ideal}
-const back=(t,q=hist)=>{const k=t/DT,i=Math.floor(k),a=q[(head-i+2*N)%N],b=q[(head-i-1+2*N)%N];return a+(b-a)*(k-i)};
-for(let i=0;i<N;i++)step();
+/* The phase of the wave at the knob, one sample each DT ps, newest at "head"; now lies "part" samples later. */
+const DT = .1, N = 2048, past = new Float64Array(N);
+let head = 0, part = 0;
+function advance(ps, f) {
+  for (part += ps / DT; part >= 1; part--) { const p = past[head]; head = head + 1 & N - 1; past[head] = p + TAU * f * 1e-3 * DT; }
+}
+function phaseAt(ps, f) {                           // ps: how long ago
+  const q = ps / DT - part;
+  if (q < 0) return past[head] - TAU * f * 1e-3 * q * DT;
+  const j = Math.floor(q), a = past[head - j & N - 1], b = past[head - j - 1 & N - 1];
+  return a + (b - a) * (q - j);
+}
 
-// snapshots: unit random walks, scaled by the present noise
-const SH=40,TW=45,SN=150,walks=[];
-const walk=()=>{const w=new Float32Array(SN+1);for(let i=1;i<=SN;i++)w[i]=w[i-1]+gauss();return w};
-for(let i=0;i<SH;i++)walks.push(walk());let slot=0,last=0;
+/* Geometry, in CSS pixels. "fade" keeps the rings away from the edges; "clear" holds three corners for the text, each as
+   x, y and the directions in which the corner opens. */
+const ink = $('ink'), g = ink.getContext('2d');
+let W, H, D, wide, M, cx, cy, R, rim, pxps, axis, tall, fade, clear;
+const X = f => M + (f - LO) / (HI - LO) * (W - 2 * M), Y = v => axis - (SPAN + clamp(v, -SPAN, 0)) / SPAN * tall;
+function layout() {
+  const s = stage.getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect();
+  W = s.width; H = s.height; wide = W >= 640; M = wide ? 28 : 16;
+  const beside = W >= 980, top = beside ? 0 : h.bottom - s.top;
+  D = Math.min(devicePixelRatio || 1, wide ? 2 : 3);
+  axis = H - (wide ? 30 : 26); tall = wide ? clamp(H * .3, 150, 200) : clamp(H * .26, 130, 170);
+  cx = W / 2; cy = top + (axis - tall - top) * .53;
+  R = wide ? clamp(H * .165, 84, 112) : clamp(W * .18, 58, 96); rim = R + (wide ? 13 : 10); pxps = wide ? 7.3 : 4.1;
+  fade = [wide ? 120 : 46, beside ? 60 : 10, axis - tall + (wide ? 64 : 44), wide ? 110 : 70];
+  clear = [beside ? [h.right - s.left - 34, h.bottom - s.top - 14, -1, -1] : [W, top - 4, -1, -1], [W, -1, 1, -1],
+    [X(LIFT_AT) - (wide ? 6 : 14), axis - tall, 1, 1]];
+  for (const c of [ink, $('rings')]) { c.width = Math.round(W * D); c.height = Math.round(H * D); }
+  Object.assign(knob.style, { width: 2 * R + 'px', height: 2 * R + 'px', transform: `translate(${cx - R}px,${cy - R}px)` });
+  Object.assign(line.style, { top: axis - tall - 10 + 'px', height: H - axis + tall + 10 + 'px' });
+  paint.size();
+}
 
-function ctx(id){const c=$(id),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
- if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.lineJoin='round';g.font='13px system-ui,sans-serif';return[g,r.width,r.height]}
-function line(g,x0,y0,x1,y1,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
+/* The rings: brightness along the radius, one value per device pixel, spun around by the graphics card. */
+const CREST = 30, harm = [], LEN = 2048, prof = new Float32Array(LEN);
+{ let c = 1; for (let i = 1; i <= CREST; i++) c *= (CREST + i) / i;
+  for (let k = 0; k <= CREST; k++) { harm[k] = c / 4 ** CREST * (k ? 2 : 1); c *= (CREST - k) / (CREST + k + 1); } }
+function profile(f, w) {
+  for (let i = 0; i < LEN; i++) {
+    const ps = i / (D * pxps), c = Math.cos(phaseAt(ps, f)), q = Math.exp(-Math.PI * w * 1e-3 * ps), q2 = q * q;
+    let sum = harm[0], before = 1, now = c, e = q, s = q * q2;                  // now = cos(k phase), e = q^(k^2)
+    for (let k = 1; k <= CREST; k++) {
+      sum += harm[k] * e * now;
+      const next = 2 * c * now - before; before = now; now = next; e *= s; s *= q2;
+    }
+    prof[i] = sum;
+  }
+}
+const SHADER = `#version 300 es
+precision highp float;
+uniform sampler2D prof; uniform vec4 geo, fade, clear[3]; uniform vec2 res; out vec4 o;
+#define near(d, w) smoothstep(0., w, d)
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+  float r = max(distance(p, geo.xy) - geo.z, 0.), i = floor(r);
+  float v = max(mix(texelFetch(prof, ivec2(i, 0), 0).r, texelFetch(prof, ivec2(i + 1., 0), 0).r, r - i), 0.);
+  v *= near(p.x, fade.x) * near(res.x - p.x, fade.x) * near(p.y, fade.y) * near(fade.z - p.y, fade.w) * near(r, geo.w);
+  for (int k = 0; k < 3; k++) v *= near(length(max((clear[k].xy - p) * clear[k].zw, 0.)), fade.x);
+  v = pow(v, .7);
+  vec3 a = vec3(9, 14, 23), b = vec3(0, 100, 164), c = vec3(56, 189, 248), col = v < .45 ? mix(a, b, v / .45) : mix(b, c, (v - .45) / .55);
+  o = vec4((col + fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255., 1);
+}`;
+function shaded(c, gl) {
+  const pr = gl.createProgram(), full = '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}';
+  for (const [type, code] of [[gl.VERTEX_SHADER, full], [gl.FRAGMENT_SHADER, SHADER]]) {
+    const o = gl.createShader(type); gl.shaderSource(o, code); gl.compileShader(o); gl.attachShader(pr, o);
+  }
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('The ring shader does not compile: ' + gl.getProgramInfoLog(pr));
+  gl.useProgram(pr); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, LEN, 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const set = (name, ...v) => gl['uniform' + v.length + 'f'](gl.getUniformLocation(pr, name), ...v), px = a => a.map(v => v * D);
+  return {
+    size() {
+      gl.viewport(0, 0, c.width, c.height); set('res', c.width, c.height); set('geo', ...px([cx, cy, rim, 14])); set('fade', ...px(fade));
+      clear.forEach((q, k) => set(`clear[${k}]`, q[0] * D, q[1] * D, q[2], q[3]));
+    },
+    draw() { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LEN, 1, gl.RED, gl.FLOAT, prof); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+  };
+}
+/* Without WebGL2: the same rings point by point, one point per CSS pixel. */
+function plain(c) {
+  const q = c.getContext('2d'), near = (d, w) => { const t = clamp(d / w); return t * t * (3 - 2 * t); };
+  const colour = Uint32Array.from({ length: 1025 }, (_, i) => {
+    const v = (i / 1024) ** .7, low = v < .45, t = low ? v / .45 : (v - .45) / .55, m = (a, b) => Math.round(a + (b - a) * t);
+    return (low ? 255 << 24 | m(23, 164) << 16 | m(14, 100) << 8 | m(9, 0) : 255 << 24 | m(164, 248) << 16 | m(100, 189) << 8 | m(0, 56)) >>> 0;
+  });
+  let image, dots, radius, mask;
+  return {
+    size() {
+      const w = c.width = Math.round(W), h = Math.ceil(fade[2]); c.height = Math.round(H);
+      image = q.createImageData(w, h); dots = new Uint32Array(image.data.buffer); radius = new Float32Array(w * h); mask = new Float32Array(w * h);
+      for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
+        const r = Math.max(0, Math.hypot(k + .5 - cx, j + .5 - cy) - rim); radius[i] = r * D;
+        mask[i] = 1024 * near(k, fade[0]) * near(w - k, fade[0]) * near(j, fade[1]) * near(fade[2] - j, fade[3]) * near(r, 14)
+          * clear.reduce((m, c) => m * near(Math.hypot(Math.max((c[0] - k) * c[2], 0), Math.max((c[1] - j) * c[3], 0)), fade[0]), 1);
+      }
+    },
+    draw() {
+      for (let i = 0; i < dots.length; i++) {
+        const r = radius[i], j = r | 0, v = (prof[j] + (prof[j + 1] - prof[j]) * (r - j)) * mask[i];
+        dots[i] = colour[v > 0 ? v | 0 : 0];
+      }
+      q.putImageData(image, 0, 0);
+    },
+  };
+}
+let paint;
+{ const c = $('rings'), gl = c.getContext('webgl2', { antialias: false, alpha: false });
+  paint = gl ? shaded(c, gl) : plain(c);
+  c.addEventListener('webglcontextlost', () => { const k = c.cloneNode(); c.replaceWith(k); paint = plain(k); refresh(); }); }
 
-function drawWave(){const[g,W,H]=ctx('wave'),m=H/2,A=H*.38,T=phone?28:58;
- line(g,0,m,W,m,LINE);
- // grey: the same wave without the random walk, in step with the real one at the gold dot
- const t0=frac*DT,off=back(t0)-back(t0,pure);
- for(const real of[false,true]){g.strokeStyle=real?BLUE:'#8291a8';g.lineWidth=real?(phone?2.5:3):1.5;g.beginPath();
-  for(let p=0;p<=W-8;p+=1){const t=t0+p/W*T,y=m-A*Math.sin(real?back(t):back(t,pure)+off);p?g.lineTo(p+7,y):g.moveTo(p+7,y)}g.stroke()}
- const y0=m-A*Math.sin(back(frac*DT));g.fillStyle=GOLD;g.beginPath();g.arc(7,y0,6,0,TAU);g.fill()}
+function rod(x0, y0, x1, y1, colour, w) { g.strokeStyle = colour; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+function say(words, px, py, colour, font, align = 'center') {
+  g.fillStyle = colour; g.textAlign = align; g.font = font + ' system-ui,-apple-system,"Segoe UI",sans-serif'; g.fillText(words, px, py);
+}
+function drawKnob(f) {
+  const from = -.75 * Math.PI, a = from + 1.5 * Math.PI * x, r = R * .86, z = R * .52, up = t => t - Math.PI / 2;
+  g.save(); g.translate(cx, cy); g.lineCap = 'round'; g.lineWidth = wide ? 5 : 4;
+  g.strokeStyle = '#24334a'; g.beginPath(); g.arc(0, 0, R, up(from), up(-from)); g.stroke();
+  g.strokeStyle = GOLD; g.beginPath(); g.arc(0, 0, R, up(from), up(Math.max(a, from + .001))); g.stroke();
+  g.fillStyle = '#0f1929'; g.strokeStyle = RAIL; g.lineWidth = 1.25; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
+  g.rotate(a); g.strokeStyle = '#4a607f'; g.beginPath();
+  for (let i = 0; i < 72; i++) { const s = Math.sin(i * TAU / 72), c = Math.cos(i * TAU / 72); g.moveTo(s * r * .985, c * r * .985); g.lineTo(s * r * .94, c * r * .94); }
+  g.stroke(); rod(0, -r * .87, 0, -r * .75, GOLD, wide ? 6 : 5); g.restore();
+  g.fillStyle = INK; g.textAlign = 'center'; g.font = `700 ${z}px Montserrat,system-ui,sans-serif`;
+  [...String(Math.round(f))].forEach((d, i) => g.fillText(d, cx + (i - 1) * z * .645, cy + R * .15));
+  say('GHz', cx, cy + R * .4, SOFT, Math.round(R * .17) + 'px'); say('voltage', cx, cy + R + 5, SOFT, wide ? '14px' : '13px');
+}
+/* Offsets at which the line is computed: growing steps, tied to its centre, so that it stays sharp while it moves. */
+const AWAY = [0, SLOT / 2 - 1e-4, SLOT / 2 + 1e-4, .13];
+while (AWAY[AWAY.length - 1] < HI - LO) AWAY.push(AWAY[AWAY.length - 1] * 1.09);
+function drawLine(f, w) {
+  const over = M * (HI - LO) / (W - 2 * M), lo = LO - over, hi = HI + over, at = p => Y(dB(p)), level = d => at(share(d, w));
+  const side = (s, end) => [...AWAY.filter(d => d < Math.abs(end - f)).map(d => [X(f + s * d), level(d)]), [X(end), level(end - f)]];
+  const path = [...side(-1, lo).reverse(), ...side(1, hi).slice(1)];
+  const water = g.createLinearGradient(0, axis - tall, 0, axis); water.addColorStop(0, 'rgba(0,100,164,.85)'); water.addColorStop(1, 'rgba(0,100,164,.3)');
+  g.beginPath(); g.moveTo(0, axis); for (const [a, b] of path) g.lineTo(a, b); g.lineTo(W, axis); g.closePath(); g.fillStyle = water; g.fill();
+  g.beginPath(); path.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.lineJoin = 'round'; g.strokeStyle = BLUE; g.lineWidth = 2.6; g.stroke();
+  rod(0, axis + .5, W, axis + .5, RAIL, 1); softenSides(wide ? 110 : 34);
+  // the faint signal, as far as it stands out: the power of both, above the power of our skirts
+  const own = share(FAINT - f, w), low = at(own), high = at(own + 10 ** (FAINT_DB / 10)), fx = X(FAINT), lost = low - high < 4;
+  g.lineCap = 'butt'; if (low - high > .3) rod(fx, low, fx, high, INK, 2.5);
+  const words = lost ? ['drowned'] : wide ? ['a faint signal'] : ['signal', 'a faint'];
+  words.forEach((t, i) => say(t, fx, high - 10 - 16 * i, lost ? SOFT : INK, '13px'));
+  // in gold, the measured range
+  rod(X(F0), axis + 1, X(F1), axis + 1, GOLD, 3);
+  say('174', X(F0), axis + 20, GOLD, '600 13px'); say('232 GHz', X(F1), axis + 20, GOLD, '600 13px'); say(W < 350 ? 'our chip' : 'the range of our chip', cx, axis + 20, SOFT, '13px');
+  drawLift(X(LIFT_AT), level(LIFT_AT - f), W - M);
+}
+function drawLift(lx, ly, right) {
+  rod(lx, axis - tall + 34, lx, axis, RAIL, 2);
+  g.fillStyle = DARK; g.beginPath(); g.arc(lx, ly, 14, 0, TAU); g.fill(); g.fillStyle = GOLD; g.beginPath(); g.arc(lx, ly, 11, 0, TAU); g.fill();
+  g.strokeStyle = DARK; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath();
+  for (const s of [-1, 1]) { g.moveTo(lx - 3.4, ly + s * 2.6); g.lineTo(lx, ly + s * 6); g.lineTo(lx + 3.4, ly + s * 2.6); }
+  g.stroke();
+  say('noise', right, axis - tall + 6, SOFT, '14px', 'right'); say(times(n), right, axis - tall + 25, GOLD, '700 16px', 'right');
+  lift.style.transform = `translate(${lx - 28}px,${ly - 28}px)`;
+}
+/* Lets everything drawn so far dissolve towards the left and right edge. */
+function softenSides(reach) {
+  const mask = g.createLinearGradient(0, 0, W, 0);
+  for (let i = 0; i <= 8; i++) for (const t of [reach / W * i / 8, 1 - reach / W * i / 8]) mask.addColorStop(t, `rgba(0,0,0,${(i / 8) ** 2 * (3 - i / 4)})`);
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = mask; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+}
+const times = v => { const t = 10 ** (DECADES * v), e = 10 ** Math.floor(Math.log10(t) + 1e-9); return (Math.round(t / e) * e).toLocaleString('en-US') + '×'; };
+let told = '';
+function tell(f) {
+  const ghz = Math.round(f), key = ghz + times(n) + W;
+  if (key === told) return;
+  told = key; $('rate').textContent = ghz; $('gap').textContent = (LIGHT / ghz).toFixed(2);
+  knob.setAttribute('aria-valuenow', ghz); knob.setAttribute('aria-valuetext', ghz + ' gigahertz');
+  lift.setAttribute('aria-valuenow', Math.round(n * 10 * DECADES)); lift.setAttribute('aria-valuetext', times(n) + ' the noise of our chip at its best');
+}
+function draw() {
+  const f = freq(x), w = width(n);
+  profile(f, w); paint.draw(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); drawLine(f, w); drawKnob(f); tell(f);
+}
+function refresh() { if (stage.clientWidth) { layout(); draw(); } }                             // a hidden frame has no width yet
 
-function drawSpec(){const[g,W,H]=ctx('spec'),f=freq(x),w=width(n),lo=158,hi=248,b=H-24,t=8,FL=-45,X=q=>(q-lo)/(hi-lo)*W;
- const P=d=>10*Math.log10((Math.atan((d+.5)/(w/2))-Math.atan((d-.5)/(w/2)))/Math.PI),Y=v=>t+(b-t)*Math.max(FL,Math.min(0,v))/FL;
- line(g,0,b,W,b,'#33445c');g.fillStyle=SEC;g.textAlign='left';g.fillText('power, 45 dB tall',0,16);g.textAlign='center';
- for(const e of[F0,F1]){line(g,X(e),b,X(e),b+5,GOLD,2);g.fillStyle=SEC;g.fillText(e+' GHz',X(e),H-4)}
- line(g,X(F0),b,X(F1),b,GOLD,2);
- const N2=Math.round(W*2);g.beginPath();g.moveTo(0,b);
- for(let i=0;i<=N2;i++){const q=lo+(hi-lo)*i/N2;g.lineTo(i/2,Y(P(q-f)))}
- g.lineTo(W,b);g.fillStyle='rgba(56,189,248,.2)';g.fill();
- g.beginPath();for(let i=0;i<=N2;i++){const q=lo+(hi-lo)*i/N2,y=Y(P(q-f));i?g.lineTo(i/2,y):g.moveTo(0,y)}
- g.strokeStyle=BLUE;g.lineWidth=2.5;g.stroke();
- $('sLab').textContent=n<.35?'one sharp line':n<.7?'the line grows skirts':'power leaks to its neighbours'}
+/* The knob has weight: it follows the hand through a stiff spring and spins on when let go. */
+let v = 0, aim = null, held = false, liftAim = null, lifting = false;
+function move(dt) {
+  const steps = Math.ceil(dt * 240), h = dt / steps;
+  for (let i = 0; i < steps; i++) {
+    if (aim !== null) { const k = held ? 55 : 11; v += (k * k * (aim - x) - 2 * k * v) * h; } else v *= Math.exp(-h / .42);
+    x += v * h;
+    if (!held && x < 0) { x *= -.4; v = Math.abs(v) * .22; }
+    if (!held && x > 1) { x = 1 - (x - 1) * .4; v = -Math.abs(v) * .22; }
+  }
+  if (!held && Math.abs(v) < .002 && Math.abs((aim ?? x) - x) < 2e-4) { x = aim ?? x; aim = null; v = 0; }
+  if (liftAim !== null) { n += (liftAim - n) * (1 - Math.exp(-dt / .05)); if (!lifting && Math.abs(liftAim - n) < 1e-4) { n = liftAim; liftAim = null; } }
+}
+/* Until somebody touches it, it plays: first the knob alone, then the noise alone. [second, knob, lift] */
+const PLAY = [[0, .28, 0], [2, .94, 0], [4.2, .06, 0], [5.7, .5, 0], [6, .5, 0], [9, .5, 1], [10, .5, 1], [12, .5, 0], [12.8, .5, 0], [14, .28, 0]];
+let clock = .4;
+function play(dt) {
+  clock = (clock + dt) % 14;
+  const i = PLAY.findIndex(p => p[0] > clock), a = PLAY[i - 1], b = PLAY[i], t = (clock - a[0]) / (b[0] - a[0]), e = t * t * (3 - 2 * t);
+  x = a[1] + (b[1] - a[1]) * e; n = a[2] + (b[2] - a[2]) * e;
+}
+/* After that, the control nobody has tried yet stirs once, to show that it moves too. */
+const tried = new Set(), STIR = 1.6;
+let idle = 0, stir = 0, base = 0;
+function take(which) {
+  if (auto && which === 'knob') liftAim = 0;
+  if (stir > 0 && stir < STIR && tried.has(which)) { if (which === 'knob') liftAim = base; else aim = base; }
+  if (stir) stir = STIR;
+  auto = false; idle = 0; tried.add(which);
+}
+function hint(dt) {
+  if (tried.size !== 1 || stir >= STIR || held || lifting) return;
+  const other = tried.has('knob') ? 'lift' : 'knob';
+  if (!stir) { idle += dt; if (idle < 3) return; base = other === 'lift' ? n : x; }
+  stir = Math.min(STIR, stir + dt); const s = Math.sin(Math.PI * stir / STIR) ** 2;
+  if (other === 'lift') n = clamp(base + .35 * s); else x = base + (base < .5 ? .12 : -.12) * s;
+}
+let last = 0;
+function frame(now) {
+  if (!running) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (dt > 0) { if (auto) play(dt); else { move(dt); hint(dt); } advance(dt * SLOW, freq(x)); draw(); }
+  requestAnimationFrame(frame);
+}
+function wake() {
+  const go = seen && !document.hidden && !still.matches, start = go && !running;
+  running = go;
+  if (start) { last = performance.now(); requestAnimationFrame(frame); }
+}
+/* Without motion every change is drawn at once, with the rings the wave has when the knob rests. */
+function rest() {
+  if (!still.matches) return;
+  x = clamp(aim ?? x); n = liftAim ?? n; v = 0; if (!held) aim = null; if (!lifting) liftAim = null;
+  advance(N * DT, freq(x)); refresh();
+}
 
-function drawShots(){const[g,W,H]=ctx('shots'),b=H-24,m=b/2,A=b*.36,f=freq(x)*1e-3,s=Math.sqrt(TAU*width(n)*1e-3*TW/SN);
- line(g,0,m,W,m,LINE);g.strokeStyle='rgba(56,189,248,.24)';g.lineWidth=1.6;
- for(const w of walks){g.beginPath();for(let p=0;p<=W;p+=2){const u=p/W*SN,i=Math.min(SN-1,Math.floor(u)),th=w[i]+(w[i+1]-w[i])*(u-i),y=m-A*Math.sin(TAU*f*p/W*TW+s*th);p?g.lineTo(p,y):g.moveTo(0,y)}g.stroke()}
- // where each snapshot crosses zero upward, near its last full cycle
- const k=Math.floor(f*TW-.6),tc=k/f,sig=Math.sqrt(TAU*width(n)*1e-3*tc)/(TAU*f),xc=tc/TW*W,h=Math.max(1.5,sig/TW*W);
- line(g,xc-h,b+1,xc+h,b+1,INK,3);line(g,xc,m-A-4,xc,b,'rgba(241,245,249,.55)');
- g.fillStyle=INK;g.textAlign='right';g.fillText('after '+k+' cycles: ±'+sig.toFixed(2)+' ps rms',W,H-4);
- g.fillStyle=SEC;g.textAlign='left';g.fillText('same start',0,H-4);
- $('tLab').textContent=phone?'40 snapshots, one start':'40 snapshots from the same start'}
+/* Hands. A press that moves less than 4 px is a tap. "slop": how far a finger goes sideways before the control follows,
+   so that a scroll that starts there changes nothing. */
+function grab(el, slop, { down, go, end, tap }) {
+  let id = null, px, py, way, going;
+  el.addEventListener('pointerdown', e => {
+    if (e.button || id !== null) return;
+    id = e.pointerId; el.setPointerCapture(id); px = e.clientX; py = e.clientY; way = 0; going = !slop; if (going) down();
+  });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    if (!going) { way = Math.abs(dx); if (way < slop) return; going = true; down(); } else way += Math.hypot(dx, dy);
+    go(e, dx, dy); px = e.clientX; py = e.clientY; rest();
+  });
+  const stop = e => {
+    if (e.pointerId !== id) return;
+    id = null; const up = e.type === 'pointerup'; if (going) end(up && way >= 4); if (up && way < 4) tap(e); rest();
+  };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, stop);
+}
+let trail = [];
+const mark = () => { const t = performance.now(); trail = trail.filter(p => t - p[0] < 90); trail.push([t, aim]); };
+const flick = () => {                               // speed of the hand over the last 90 ms, if it was still moving
+  const a = trail[0], b = trail[trail.length - 1], t = (b[0] - a[0]) / 1000;
+  return t > .008 && performance.now() - b[0] < 80 ? clamp((b[1] - a[1]) / t, -5, 5) : 0;
+};
+const hold = () => { take('knob'); held = true; v = 0; aim = clamp(x); trail = []; mark(); knob.classList.add('held'); };
+const pull = d => { aim = clamp(aim + d, -.03, 1.03); mark(); };
+const release = moved => {                           // a flick spins the knob on; otherwise it settles where the hand left it
+  held = false; knob.classList.remove('held');
+  const s = moved ? flick() : 0; if (Math.abs(s) > .2) { v = s; aim = null; } else aim = clamp(aim);
+};
+const glide = to => { take('knob'); v = 0; aim = clamp(to); };
+const fromKnob = e => { const b = knob.getBoundingClientRect(); return [e.clientX - b.left - R, e.clientY - b.top - R]; };
+grab(knob, 0, {
+  down: hold, end: release,
+  go(e, dx, dy) {                                   // on the rim the hand turns the knob; near the middle it pushes it, right or up
+    const [a, b] = fromKnob(e), inner = R * .35;
+    let t = (dx - dy) / R;
+    if (Math.hypot(a, b) > inner && Math.hypot(a - dx, b - dy) > inner) { t = Math.atan2(a, -b) - Math.atan2(a - dx, dy - b); t -= TAU * Math.round(t / TAU); }
+    pull(t / (1.5 * Math.PI));
+  },
+  tap(e) { const [a, b] = fromKnob(e), t = Math.atan2(a, -b); if (Math.hypot(a, b) > R * .84 && Math.abs(t) < 2.6) glide(t / (1.5 * Math.PI) + .5); },
+});
+const perPx = () => (HI - LO) / (W - 2 * M) / (F1 - F0);
+grab(line, 4, {
+  down: hold, end: release, go(e, dx) { pull(dx * perPx()); },
+  tap(e) { glide((e.clientX - stage.getBoundingClientRect().left - X(F0)) * perPx()); },
+});
+grab(lift, 0, {
+  down() { take('lift'); lifting = true; liftAim = n; }, end() { lifting = false; }, tap() {},
+  go(e, dx, dy) { liftAim = clamp(liftAim - dy * SPAN / tall / (10 * DECADES)); },
+});
+const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -99, End: 99 };
+knob.addEventListener('keydown', e => { const s = KEYS[e.key]; if (!s) return; e.preventDefault(); take('knob'); aim = clamp((aim ?? x) + s / (F1 - F0)); rest(); });
+lift.addEventListener('keydown', e => { const s = KEYS[e.key]; if (!s) return; e.preventDefault(); take('lift'); liftAim = clamp((liftAim ?? n) + s * .04); rest(); });
 
-function drawKnob(){const a=-135+270*x,pol=(r,d)=>{const q=d*Math.PI/180;return(r*Math.sin(q)).toFixed(2)+' '+(-r*Math.cos(q)).toFixed(2)};
- const arc=(d,c)=>`<path d="M${pol(98,-135)}A98 98 0 ${d+135>180?1:0} 1 ${pol(98,d)}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
- $('knob').innerHTML=arc(135,'#24334a')+arc(Math.max(a,-134.9),GOLD)+`<circle r="82" fill="#142033" stroke="#33445c" stroke-width="1.5"/><path d="M${pol(60,a)}L${pol(76,a)}" stroke="${GOLD}" stroke-width="8" stroke-linecap="round"/><text y="10" text-anchor="middle" fill="${INK}" font-size="42" font-weight="700" font-family="Montserrat,system-ui">${Math.round(freq(x))}</text><text y="33" text-anchor="middle" fill="${SEC}" font-size="17" font-family="system-ui">GHz</text><text y="100" text-anchor="middle" fill="${SEC}" font-size="15" font-family="system-ui">voltage</text>`;
- const k=$('knob');k.setAttribute('aria-valuenow',Math.round(x*100));k.setAttribute('aria-valuetext',Math.round(freq(x))+' gigahertz')}
-function draw(){phone=innerWidth<=760;drawKnob();drawWave();drawSpec();drawShots()}
-function changed(){auto=false;if(still.matches){for(let i=0;i<N;i++)step();draw()}}
-
-const k=$('knob');let grab=null;
-const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
-const setX=v=>{x=Math.max(0,Math.min(1,v));changed()};
-k.addEventListener('pointerdown',e=>{k.setPointerCapture(e.pointerId);const r=k.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;
- if(d>.36&&Math.abs(ang(e))<=140)setX((ang(e)+135)/270);else changed();grab=ang(e)});
-k.addEventListener('pointermove',e=>{if(grab===null)return;const a=ang(e);let d=a-grab;d=((d+540)%360)-180;grab=a;setX(x+d/270)});
-for(const t of['pointerup','pointercancel'])k.addEventListener(t,()=>grab=null);
-k.addEventListener('keydown',e=>{const s={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02,PageUp:.1,PageDown:-.1,Home:-1,End:1}[e.key];if(s){e.preventDefault();setX(x+s)}});
-$('noise').addEventListener('input',e=>{n=e.target.value/100;changed()});
-$('noise').addEventListener('pointerdown',()=>auto=false);
-addEventListener('resize',draw);still.addEventListener('change',()=>{auto=false;draw();if(!still.matches)requestAnimationFrame(loop)});
-
-let prev=0,clock=0;
-function loop(now){if(still.matches)return;const dt=Math.min(.05,(now-prev)/1000||0);prev=now;
- if(auto){clock+=dt;x=.5-.42*Math.cos(clock*.9);n=.08+.8*Math.pow(Math.max(0,Math.sin(clock*.45)),1.5);$('noise').value=Math.round(n*100)}
- frac+=dt*13/DT;while(frac>=1){step();frac--}
- if(now-last>70){walks[slot]=walk();slot=(slot+1)%SH;last=now}
- draw();requestAnimationFrame(loop)}
-if(still.matches){x=.45;n=.6;$('noise').value=60;for(let i=0;i<N;i++)step()}
-draw();if(!still.matches)requestAnimationFrame(loop);
+/* Start in the middle of a turn, with the rings of the turns before it. */
+if (still.matches) { x = .5; n = .75; advance(N * DT, freq(x)); }
+else for (let i = N; i > 0; i--) advance(DT, freq(.5 + .44 * Math.sin((clock - i * DT / SLOW) * 1.9 - .86)));
+refresh(); wake();
+new ResizeObserver(refresh).observe(stage);
+new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }).observe(stage);
+document.addEventListener('visibilitychange', wake);
+still.addEventListener('change', () => { auto = false; wake(); rest(); });
+document.fonts.ready.then(refresh);
 </script></body></html>

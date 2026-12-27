@@ -1,145 +1,321 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How far can an amplifier push?</title><link rel="icon" href="data:,">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How hard can you push an amplifier?</title><link rel="icon" href="data:,">
 <style>
+/* Montserrat Bold, only the letters used here. Copyright 2011 The Montserrat Project Authors, SIL Open Font License 1.1 */
+@font-face{font-family:Montserrat;font-weight:700;src:url(data:font/woff2;base64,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) format('woff2')}
 *{box-sizing:border-box}
-body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif}
-main{max-width:1120px;margin:0 auto;padding:20px 20px 16px}
+body{margin:0;background:#090e17;color:#f1f5f9;font:16px/1.45 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1160px;margin:0 auto;padding:14px 20px 10px}
 h1{font:700 28px/1.2 Montserrat,system-ui,sans-serif;margin:0 0 4px;text-wrap:balance}
 p{margin:0;color:#b6c2d3}
-canvas{display:block;width:100%}
-#scene{height:200px;margin-top:6px}
-.two{display:grid;grid-template-columns:1fr 250px;gap:36px;margin-top:8px}
-h2{font:600 14px/1.3 system-ui,sans-serif;margin:0 0 4px;color:#b6c2d3}
-#wave,#iq{height:226px}
-.ctl{display:grid;grid-template-columns:1fr 250px;gap:36px;margin-top:10px;align-items:end}
-#curve{height:84px;cursor:ew-resize;touch-action:pan-y}
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
-input::-webkit-slider-runnable-track{height:3px;background:#334258}
-input::-moz-range-track{height:3px;background:#334258}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-11px;border-radius:50%;background:#ffd200;border:0}
-input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#ffd200;border:0}
-.lab{display:flex;justify-content:space-between;font-size:14px;color:#b6c2d3}
+#fig{position:relative;margin-top:8px}
+canvas{display:block;width:calc(100% + 16px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#drive{position:absolute;left:0;bottom:0;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
+footer{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:start;margin-top:6px}
 fieldset{border:0;margin:0;padding:0;display:flex;gap:22px}
-legend{font-size:14px;color:#b6c2d3;padding:0;margin-bottom:2px}
-fieldset button{font:600 17px system-ui,sans-serif;background:none;border:0;border-bottom:3px solid #334258;color:#b6c2d3;padding:8px 2px;min-height:44px;cursor:pointer}
-fieldset button[aria-pressed=true]{color:#ffd200;border-color:#ffd200}
-:focus-visible{outline:2px solid #38bdf8;outline-offset:3px}
-.note{font-size:13px;margin-top:12px}
-@media(max-width:700px){
- main{padding:14px 16px}h1{font-size:23px}p{font-size:15px}
- #scene{height:172px}.two{grid-template-columns:1fr 138px;gap:14px}#wave,#iq{height:138px}h2{font-size:13px;min-height:34px}
- .ctl{grid-template-columns:1fr;gap:8px}#curve{height:74px}.note{font-size:12px;margin-top:10px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:600 16px/1 system-ui,sans-serif;background:none;border:0;border-bottom:3px solid #26344a;color:#b6c2d3;padding:0 1px;height:40px;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{color:#f1f5f9}
+button[aria-pressed=true]{color:#ffd200;border-color:#ffd200}
+button:focus-visible{outline:2px solid #38bdf8;outline-offset:4px}
+#note{font-size:13px;line-height:1.45;padding-top:4px}
+@media(max-width:640px){
+ main{padding:10px 16px 8px}h1{font-size:24px;margin-bottom:3px}p{font-size:15px;line-height:1.35}#fig{margin-top:4px}
+ footer{grid-template-columns:1fr;gap:6px;margin-top:0}#note{font-size:12px;line-height:1.33;padding-top:0}
 }
 </style></head><body><main>
-<h1>Push the amplifier, but not too hard</h1>
-<p>Drag the yellow dot and find the drive that reaches the farthest receiver.</p>
-<canvas id="scene" role="img" aria-label="An amplifier and antenna on the left, receivers at growing distance on the right"></canvas>
-<div class="two">
- <div><h2>The wave leaving one output</h2><canvas id="wave" role="img" aria-label="The output wave between two limits. Hard drive flattens it at the limits."></canvas></div>
- <div><h2 id="iqh">What the receiver at 150 m gets</h2><canvas id="iq" role="img" aria-label="Constellation of sixteen symbols"></canvas></div>
+<h1>How hard can you push an amplifier?</h1>
+<p>Drag the yellow dot. Blue shows how far away the message can still be read.</p>
+<div id="fig">
+ <canvas id="c" role="img" aria-label="A field of dots, each a received symbol. To the right the amplifier is pushed harder, upward the receiver is farther away. The blue region, where the message can be read, rises to about 290 metres and then breaks off. Below it, the wave that is sent grows until its peaks are cut off at the limit of the amplifier. With one output instead of four the blue region is half as high."></canvas>
+ <input id="drive" type="range" min="-20" max="5" step="0.5" aria-label="How hard the amplifier is pushed">
 </div>
-<div class="ctl">
- <div><canvas id="curve" aria-hidden="true"></canvas>
- <input id="drive" type="range" min="-16" max="7" step="0.1" value="-6" aria-label="Drive of the amplifier">
- <div class="lab"><span>Gentle drive</span><span>Hard drive</span></div></div>
- <fieldset><legend>Outputs added together</legend><button id="b1" type="button">One</button><button id="b4" type="button">Four, like our chip</button></fieldset>
-</div>
-<p class="note">Computed at 120 GHz with a standard amplifier model: clipping, symbols and distance (readable: about one wrong bit in 1000). The 19 dBm limit is our chip's measured peak. Assumed: 28 dBi antennas, 2 GHz bandwidth, 10 dB receiver noise figure, lossless adding. The wave is drawn with far fewer cycles than a real one.</p>
+<footer>
+ <fieldset><legend>Outputs added together</legend><button id="b1" type="button">One output</button><button id="b4" type="button">Four, like our chip</button></fieldset>
+ <p id="note">Each dot is one received 64-QAM symbol, six bits; a wrong one turns white in the light. Computed for 120 GHz and 3.6 Gbit/s with an amplifier that saturates like our chip: 13.7 dBm at 1 dB compression, 19 dBm (80 mW) at most. Assumed: 3 cm dishes (30 dBi), 10 dB receiver noise figure, clear air, adding without loss. Readable: at most one wrong bit in 1000.</p>
+</footer>
 </main><script>
 'use strict';
 /* MODEL
- 1. Amplifier: Rapp solid-state model, amplitude only, A = r / (1 + r^(2p))^(1/2p), p = 2, r = envelope / saturation.
-    C. Rapp, Proc. 2nd European Conf. on Satellite Communications, 1991. p = 2 is a generic value, not fitted to the chip.
- 2. Signal: 16-QAM, root-raised-cosine pulse, roll-off 0.25, matched filter (Proakis, Digital Communications, ch. 9).
- 3. Link: free space (Friis; ITU-R P.525), Pr = Pt + Gt + Gr - 20 log10(4 pi d f / c); noise kTB + NF.
-    Air loss is left out: ITU-R P.676 gives a few dB/km at most at 120 GHz, under about 1 dB over these distances.
- 4. Readable: 1/(1/SNR + 1/SDR) >= 16.5 dB, the Es/N0 at which uncoded Gray 16-QAM has a bit error rate near 1e-3
-    (Proakis). Distortion is counted as if it were noise.
- 5. Four outputs: Psat = 19 dBm (lab chip, 120 GHz). One output = a quarter of it, 13 dBm: ideal combiner. x4 power = x2 distance. */
-const F=120e9,C=299792458,PSAT4=19,G=28,NF=10,BW=2e9,NOISE=-174+10*Math.log10(BW)+NF,NEED=10**1.65,LOOK=150,DMAX=400;
-const N=512,OS=8,SP=8,B=.25,P=2;
+ 1. Amplifier: Rapp's solid-state model, amplitude only: out = in / (1 + in^2p)^(1/2p), 1 = the limit. C. Rapp, Proc. 2nd European
+    Conf. on Satellite Communications, ESA SP-332, 1991, pp. 179-184. p = 1.178 puts the 1 dB compression point 5.3 dB below the
+    limit, as measured on the lab's chip (13.7 and 19 dBm, 10.1109/JSSC.2026.3659771). Phase shift with drive is left out.
+ 2. Signal: 64-QAM, 600 million symbols a second, root-raised-cosine pulses with roll-off 0.35, matched filter, best single gain.
+ 3. Link: free space (ITU-R P.525) plus 1.52 dB/km of clear air at 120 GHz (ITU-R P.676-13, 15 C, 7.5 g/m3 of water vapour).
+ 4. Readable: bit error rate at most 1e-3, exact for Gray-coded QAM (Cho and Yoon, 10.1109/TCOMM.2002.800818), averaged over the
+    smeared symbols. Error correction mends that many: the common 7 % hard-decision code works up to 3.8e-3.
+ LINK holds the result for 131072 symbols, from _src/power-amplifier/model.py: push in dB (0 = the average wave would be as strong
+ as the limit), the wanted power left minus the signal-to-noise ratio needed (null: unreadable at any distance), and the average
+ output, both in dB from the limit. */
+const LINK=[[-20,-42.56,-20.03],[-19,-41.57,-19.04],[-18,-40.59,-18.05],[-17,-39.61,-17.06],[-16,-38.63,-16.08],[-15,-37.67,-15.1],[-14,-36.72,-14.14],[-13,-35.78,-13.18],[-12,-34.88,-12.23],[-11,-34.01,-11.3],[-10,-33.21,-10.38],[-9,-32.49,-9.49],[-8.75,-32.33,-9.27],[-8.5,-32.18,-9.05],[-8.25,-32.04,-8.84],[-8,-31.91,-8.62],[-7.75,-31.8,-8.41],[-7.5,-31.7,-8.2],[-7.25,-31.61,-7.99],[-7,-31.55,-7.79],[-6.75,-31.51,-7.58],[-6.5,-31.49,-7.38],[-6.25,-31.51,-7.19],[-6,-31.56,-6.99],[-5.75,-31.64,-6.8],[-5.5,-31.78,-6.61],[-5.25,-31.98,-6.42],[-5,-32.25,-6.24],[-4.75,-32.61,-6.05],[-4.5,-33.1,-5.87],[-4.5,-33.1,-5.87],[-4.42,-33.3,-5.82],[-4.34,-33.51,-5.76],[-4.26,-33.75,-5.71],[-4.18,-34.01,-5.65],[-4.1,-34.31,-5.6],[-4.02,-34.65,-5.54],[-3.94,-35.04,-5.49],[-3.86,-35.5,-5.43],[-3.78,-36.03,-5.38],[-3.7,-36.67,-5.32],[-3.62,-37.45,-5.27],[-3.54,-38.47,-5.22],[-3.46,-39.88,-5.16],[-3.38,-42.08,-5.11],[-3.3,-47.2,-5.06],[-3.283,-50.17,-5.05],[-3.271,-55.37,-5.04],[-3,null,-4.87],[-2,null,-4.26],[-1,null,-3.71],[0,null,-3.21],[1,null,-2.76],[2,null,-2.37],[3,null,-2.02],[4,null,-1.72],[5,null,-1.45]];
+const PSAT=19,P=1.178,GAIN=30,NF=10,RATE=600e6,AIR=1.52,FREQ=120e9,LIGHT=299792458,BEST=-6.5,CLIFF=-3.268,ONE=-20*Math.log10(2);
+const dB=v=>10*Math.log10(v);
+/** Limit to receiver noise without the distance, in dB: spreading loss at 1 m, both antennas, noise. */
+const BUDGET=PSAT+2*GAIN-2*dB(4*Math.PI*FREQ/LIGHT)-(dB(1.380649e-23*290*1000*RATE)+NF);
+function table(db,column){
+ let i=1;while(i<LINK.length-1&&LINK[i][0]<db)i++;
+ const a=LINK[i-1],b=LINK[i];return a[column]+(b[column]-a[column])*(db-a[0])/(b[0]-a[0]);
+}
+/** Metres at which the message is just still readable. amp: 0 dB for the whole chip, -6 dB for one of its four outputs. */
+function reach(db,amp){
+ if(db>=CLIFF)return 0;
+ const room=BUDGET+amp+table(db,1);let d=10**(room/20);
+ for(let i=0;i<5;i++)d=10**((room-AIR*d/1000)/20);
+ return d;
+}
+
+/* ---------- the test message: 512 symbols, each of the 64 kinds eight times ---------- */
+const N=512,OS=8,SPAN=8*OS,ROLL=.35,NORM=Math.sqrt(42),LEN=N*OS,WRAP=LEN-1;
 let seed=20261;const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
-const gau=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd());
-function rrc(t){if(Math.abs(t)<1e-9)return 1-B+4*B/Math.PI;
- if(Math.abs(Math.abs(4*B*t)-1)<1e-9)return B/Math.SQRT2*((1+2/Math.PI)*Math.sin(Math.PI/4/B)+(1-2/Math.PI)*Math.cos(Math.PI/4/B));
- return(Math.sin(Math.PI*t*(1-B))+4*B*t*Math.cos(Math.PI*t*(1+B)))/(Math.PI*t*(1-(4*B*t)**2))}
-const T=SP*OS,h=[];for(let k=-T;k<=T;k++)h.push(rrc(k/OS));
-const L=N*OS,si=[],sq=[],ni=[],nq=[],xi=new Float64Array(L),xq=new Float64Array(L);
-for(let n=0;n<N;n++){si.push((2*Math.floor(rnd()*4)-3)/Math.sqrt(10));sq.push((2*Math.floor(rnd()*4)-3)/Math.sqrt(10));ni.push(gau()/Math.SQRT2);nq.push(gau()/Math.SQRT2)}
-for(let n=0;n<N;n++)for(let k=-T;k<=T;k++){const m=(n*OS+k+L)%L;xi[m]+=si[n]*h[k+T];xq[m]+=sq[n]*h[k+T]}
-let pw=0;for(let m=0;m<L;m++)pw+=xi[m]**2+xq[m]**2;pw=Math.sqrt(pw/L);for(let m=0;m<L;m++){xi[m]/=pw;xq[m]/=pw}
-const comp=r=>1/(1+r**(2*P))**(1/(2*P));
-const yi=new Float64Array(L),yq=new Float64Array(L);
-function run(db){ // db: average drive relative to saturation
- const g=10**(db/20);let po=0;
- for(let m=0;m<L;m++){const a=xi[m]*g,b=xq[m]*g,c=comp(Math.hypot(a,b));yi[m]=a*c;yq[m]=b*c;po+=yi[m]**2+yq[m]**2}
- po/=L;const ri=[],rq=[];let num=0,den=0;
- for(let n=0;n<N;n++){let a=0,b=0;for(let k=-T;k<=T;k++){const m=(n*OS+k+L)%L;a+=yi[m]*h[k+T];b+=yq[m]*h[k+T]}
-  ri.push(a);rq.push(b);num+=a*si[n]+b*sq[n];den+=si[n]**2+sq[n]**2}
- const gain=num/den;let e=0;for(let n=0;n<N;n++){ri[n]/=gain;rq[n]/=gain;e+=(ri[n]-si[n])**2+(rq[n]-sq[n])**2}
- return{ri,rq,back:10*Math.log10(po),sdr:den/e}}
-const psat=k=>PSAT4-(k===4?0:10*Math.log10(4));
-const dist=(r,k)=>{const q=1/NEED-1/r.sdr;if(q<=0)return 0;return C/(4*Math.PI*F)*10**((psat(k)+r.back+2*G-NOISE+10*Math.log10(q))/20)};
-const snrAt=(r,k,d)=>10**((psat(k)+r.back+2*G-NOISE-20*Math.log10(4*Math.PI*d*F/C))/10);
-const LO=-16,HI=7,grid=[];for(let i=0;i<=240;i++){const d=LO+(HI-LO)*i/240,r=run(d);grid.push({d,r1:dist(r,1),r4:dist(r,4)})}
-const $=i=>document.getElementById(i),drive=$('drive');
-let db=-6,k=4,auto=true,cur,clock=0;
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function ctx(c){const w=c.clientWidth,H=c.clientHeight,r=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*r)||c.height!==Math.round(H*r)){c.width=Math.round(w*r);c.height=Math.round(H*r)}
- const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,H);return[x,w,H]}
-const INK='#f1f5f9',SEC='#b6c2d3',BL='#38bdf8',AU='#ffd200',DIM='#334258',BAD='#fb7185';
-const line=(x,...p)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()};
-function scene(){const[x,w,H]=ctx($('scene')),ph=w<600,x0=ph?84:170,gy=H-26,cy=gy-52,R=dist(cur,k),px=d=>x0+(w-x0-(ph?14:24))*d/DMAX,rx=px(R);
- x.font=(ph?13:14)+'px system-ui';x.textBaseline='alphabetic';
- // lanes
- const ys=k===4?[-36,-12,12,36]:[0],ax=ph?18:46,s=ph?8:10;x.lineWidth=2;
- for(const o of ys){x.strokeStyle=AU;x.fillStyle=AU;line(x,[ax-14,cy+o],[ax,cy+o]);x.beginPath();x.moveTo(ax,cy+o-s);x.lineTo(ax+s*1.8,cy+o);x.lineTo(ax,cy+o+s);x.fill();line(x,[ax+s*1.8,cy+o],[x0-(ph?30:60),cy+o],[x0-(ph?18:36),cy],[x0-14,cy])}
- x.fillStyle=INK;x.beginPath();x.moveTo(x0-14,cy-4);x.lineTo(x0,cy-14);x.lineTo(x0,cy+14);x.lineTo(x0-14,cy+4);x.fill();
- // beam
- const hw=d=>12+(ph?26:34)*Math.min(1,(d-x0)/(w-x0));
- if(R>4){x.save();x.beginPath();x.moveTo(x0,cy-12);x.lineTo(rx,cy-hw(rx));x.lineTo(rx,cy+hw(rx));x.lineTo(x0,cy+12);x.closePath();x.fillStyle='rgba(56,189,248,.13)';x.fill();x.clip();
-  x.lineWidth=2;const gap=ph?16:22;for(let q=x0+(clock*50)%gap;q<rx;q+=gap){x.strokeStyle=`rgba(56,189,248,${.75-.5*(q-x0)/(w-x0)})`;x.beginPath();x.ellipse(q-8,cy,8,hw(q),0,-Math.PI/2,Math.PI/2);x.stroke()}x.restore()}
- // ground, receivers
- x.strokeStyle=DIM;x.lineWidth=1;line(x,[0,gy],[w,gy]);x.textAlign='center';
- for(let d=50;d<DMAX;d+=50){const q=px(d),ok=R>=d,look=d===LOOK;x.strokeStyle=x.fillStyle=ok?INK:'#5b6b82';x.lineWidth=2;line(x,[q,gy],[q,cy]);
-  x.beginPath();x.arc(q+3,cy,ph?8:11,Math.PI/2,Math.PI*1.5);x.lineWidth=3;x.stroke();x.beginPath();x.arc(q+3,cy,2.5,0,7);x.fill();
-  if(!ph||d%100===0||look){if(!(ph&&(d===100||d===200))){x.fillStyle=look?INK:SEC;x.fillText(d+' m',q,H-8)}}
-  if(look){x.beginPath();x.fillStyle=INK;x.moveTo(q-5,gy+1);x.lineTo(q+5,gy+1);x.lineTo(q,gy-6);x.fill()}}
- // readout
- x.textAlign='left';x.font=`700 ${ph?18:24}px Montserrat,system-ui`;x.fillStyle=R>4?INK:BAD;const hd=R>4?`Readable up to ${Math.round(R/5)*5} m`:'Too hard: nobody can read it';x.fillText(hd,x0,ph?20:26);
- x.font=(ph?13:14)+'px system-ui';x.fillStyle=k===4?AU:SEC;x.fillText(k===4?ph?'Limit 19 dBm (80 mW), our chip':'Limit 19 dBm (80 mW), our chip at 120 GHz':'Limit 13 dBm (20 mW)',x0,ph?38:46)}
-function wave(){const[x,w,H]=ctx($('wave')),cy=H/2,u=H*.27,g=10**(db/20);
- x.strokeStyle=SEC;x.lineWidth=1.5;x.setLineDash([6,5]);line(x,[0,cy-u],[w,cy-u]);line(x,[0,cy+u],[w,cy+u]);x.setLineDash([]);
- const sps=w<400?26:34,off=clock*1.1+40;
- const env=t=>{const m=((t*OS)%L+L)%L,a=Math.floor(m),f=m-a,b=(a+1)%L;return[xi[a]*(1-f)+xi[b]*f,xq[a]*(1-f)+xq[b]*f]};
- const path=(clip)=>{x.beginPath();for(let p=0;p<=w;p+=.5){const t=p/sps+off,[a,b]=env(t),c=clip?comp(g*Math.hypot(a,b)):1,v=g*c*(a*Math.cos(2*Math.PI*2*t)-b*Math.sin(2*Math.PI*2*t));p?x.lineTo(p,cy-u*v):x.moveTo(p,cy-u*v)}x.stroke()};
- x.strokeStyle='rgba(251,113,133,.6)';x.lineWidth=1.2;path(false);x.strokeStyle=BL;x.lineWidth=2.2;path(true);
- const lab=(s,y,c)=>{x.font='13px system-ui';x.textAlign='left';const m=x.measureText(s).width;x.fillStyle='rgba(9,14,23,.88)';x.fillRect(0,y-13,m+8,18);x.fillStyle=c;x.fillText(s,2,y)};
- lab('Limit of the amplifier',cy-u-6,SEC);if(db>-4)lab(w<400?'Red: cut off':'Red: what the drive asks for, cut off',H-4,BAD)}
-function iq(){const[x,w,H]=ctx($('iq')),S=Math.min(w,H-20),cx=S/2,cy=S/2,u=S/8.6,q=Math.sqrt(10),sn=Math.sqrt(1/snrAt(cur,k,LOOK));let bad=0;
- x.strokeStyle='#223047';x.lineWidth=1;for(const v of[-4,-2,0,2,4]){line(x,[cx+v*u,cy-4*u],[cx+v*u,cy+4*u]);line(x,[cx-4*u,cy+v*u],[cx+4*u,cy+v*u])}
- const dec=v=>Math.max(-3,Math.min(3,2*Math.floor(v/2)+1));
- for(let n=0;n<N;n++){const a=(cur.ri[n]+ni[n]*sn)*q,b=(cur.rq[n]+nq[n]*sn)*q,er=dec(a)!==Math.round(si[n]*q)||dec(b)!==Math.round(sq[n]*q);if(er)bad++;
-  if(Math.abs(a)>4.3||Math.abs(b)>4.3)continue;x.fillStyle=er?BAD:BL;x.globalAlpha=er?1:.65;x.beginPath();x.arc(cx+a*u,cy-b*u,er?2:1.5,0,7);x.fill()}
- x.globalAlpha=1;x.font='13px system-ui';x.fillStyle=bad?BAD:SEC;x.textAlign='left';x.fillText(`${bad} of ${N} ${w<200?'wrong':'symbols read wrong'}`,cx-4*u,H-4)}
-function curve(){const[x,w,H]=ctx($('curve')),X=d=>12+(w-24)*(d-LO)/(HI-LO),Y=r=>H-3-(H-22)*r/DMAX;
- for(const m of[1,4]){x.strokeStyle=m===k?BL:'#475a75';x.lineWidth=m===k?2.5:1.5;x.beginPath();grid.forEach((p,i)=>{const y=Y(p['r'+m]);i?x.lineTo(X(p.d),y):x.moveTo(X(p.d),y)});x.stroke()}
- x.font='13px system-ui';x.fillStyle=SEC;x.textAlign='left';x.fillText('Distance reached',0,12);x.textAlign='right';for(const m of[1,4]){x.fillStyle=m===k?BL:'#8595ad';x.fillText(m===1?'One':'Four',X(-9),Y(dist(run(-9),m))+(m===4?-7:w<400?12:15))}x.textAlign='left';
- const y=Y(dist(cur,k));x.strokeStyle='rgba(255,210,0,.5)';x.lineWidth=1;line(x,[X(db),y],[X(db),H]);x.fillStyle=AU;x.beginPath();x.arc(X(db),y,6,0,7);x.fill()}
-function draw(){cur=run(db);scene();wave();iq();curve();drive.setAttribute('aria-valuetext',`Readable up to ${Math.round(dist(cur,k))} metres`)}
-function setK(v){k=v;$('b1').setAttribute('aria-pressed',v===1);$('b4').setAttribute('aria-pressed',v===4)}
-const take=()=>{auto=false};
-drive.addEventListener('pointerdown',take);drive.addEventListener('input',()=>{take();db=+drive.value;if(still)draw()});
-for(const v of[1,4])$('b'+v).onclick=()=>{take();setK(v);draw()};
-const cv=$('curve'),move=e=>{const b=cv.getBoundingClientRect();take();db=Math.max(LO,Math.min(HI,LO+(HI-LO)*(e.clientX-b.left-12)/(b.width-24)));drive.value=db;draw()};
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))move(e)};
-addEventListener('resize',draw);
-// self-play: a slow sweep, the number of outputs changes at the gentle end
-let last=0,ph=1.47,lap=0;const CYC=15;
-function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;
- if(auto){ph+=dt*2*Math.PI/CYC;const n=Math.floor(ph/(2*Math.PI));if(n!==lap){lap=n;setK(k===4?1:4)}db=(LO+HI)/2-(HI-LO)/2*Math.cos(ph);drive.value=db}
- draw();requestAnimationFrame(tick)}
-setK(4);db=-3;drive.value=db;draw();if(!still){ph=Math.acos(((LO+HI)/2-db)/((HI-LO)/2));requestAnimationFrame(tick)}
+function pulse(t){
+ const q=4*ROLL*t,w=Math.PI/4/ROLL;
+ if(Math.abs(t)<1e-9)return 1-ROLL+4*ROLL/Math.PI;
+ if(Math.abs(Math.abs(q)-1)<1e-9)return ROLL/Math.SQRT2*((1+2/Math.PI)*Math.sin(w)+(1-2/Math.PI)*Math.cos(w));
+ return(Math.sin(Math.PI*t*(1-ROLL))+q*Math.cos(Math.PI*t*(1+ROLL)))/(Math.PI*t*(1-q*q));
+}
+const taps=Float64Array.from({length:2*SPAN+1},(_,k)=>pulse((k-SPAN)/OS)),unit=Math.hypot(...taps);
+taps.forEach((v,k)=>{taps[k]=v/unit});
+const kinds=Array.from({length:N},(_,n)=>n&63),places=Array.from({length:64},()=>[]);
+for(let n=N-1;n>0;n--){const j=Math.floor(rnd()*(n+1));[kinds[n],kinds[j]]=[kinds[j],kinds[n]]}
+kinds.forEach((v,n)=>places[v].push(n));
+const si=kinds.map(v=>(2*(v>>3)-7)/NORM),sq=kinds.map(v=>(2*(v&7)-7)/NORM);
+const xi=new Float64Array(LEN),xq=new Float64Array(LEN),envelope=new Float64Array(LEN);
+for(let n=0;n<N;n++)for(let k=-SPAN;k<=SPAN;k++){const m=(n*OS+k)&WRAP;xi[m]+=si[n]*taps[k+SPAN];xq[m]+=sq[n]*taps[k+SPAN]}
+{const e=Math.sqrt((xi.reduce((a,v)=>a+v*v,0)+xq.reduce((a,v)=>a+v*v,0))/LEN);
+ for(let m=0;m<LEN;m++){xi[m]/=e;xq[m]/=e;envelope[m]=Math.hypot(xi[m],xq[m])}}
+const squeeze=a=>(1+a**(2*P))**(-1/(2*P));
+/** Sends the message at a push of db. ei, eq: how far each symbol lands from its place, in dot spacings. wanted: power left in it. */
+function send(db){
+ const g=10**(db/20),yi=new Float64Array(LEN),yq=new Float64Array(LEN),ei=new Float32Array(N),eq=new Float32Array(N);
+ for(let m=0;m<LEN;m++){const s=g*squeeze(g*envelope[m]);yi[m]=xi[m]*s;yq[m]=xq[m]*s}
+ let num=0,den=0;
+ for(let n=0;n<N;n++){
+  let a=0,b=0;for(let k=-SPAN;k<=SPAN;k++){const m=(n*OS+k)&WRAP;a+=yi[m]*taps[k+SPAN];b+=yq[m]*taps[k+SPAN]}
+  ei[n]=a;eq[n]=b;num+=a*si[n]+b*sq[n];den+=si[n]**2+sq[n]**2;
+ }
+ const gain=num/den;
+ for(let n=0;n<N;n++){ei[n]=(ei[n]/gain-si[n])*NORM/2;eq[n]=(eq[n]/gain-sq[n])*NORM/2}
+ return{ei,eq,wanted:dB(gain*gain/OS)};
+}
+
+/* ---------- state and geometry ---------- */
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),drive=$('drive');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const LO=-20,HI=5,ROW=10,INK='#f1f5f9',SOFT='#b6c2d3',GOLD='#ffd200',GROUND='#090e17',DISPLAY='Montserrat,system-ui,sans-serif';
+let db=-14,speed=0,goal=null,drag=null,auto=true,outs=4,amp=0,clock=0,tour=0;
+let ball=0,fall=0,squash=0,seenTo=db,g={},dots=[],cols=[];
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+const mix=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join()})`;
+const X=d=>g.x0+g.w*(d-LO)/(HI-LO),Y=m=>g.yb-m/ROW*g.p,push=c=>LO+(HI-LO)*(c+.5)/g.n,middle=c=>g.x0+(c+.5)*g.p;
+const gap=(b,px,py)=>Math.hypot(Math.max(b[0]-px,0,px-b[2]),Math.max(b[1]-py,0,py-b[3]));
+function layout(){
+ const inner=$('fig').clientWidth,W=inner+16,ph=W<616,x0=ph?46:54,w=inner-x0-(ph?2:4),n=ph?32:8*Math.round(w/71),p=w/n,rows=ph?34:40;
+ const u=ph?26:33,yb=6+rows*p,sy=yb+(ph?33:36)+u,H=Math.ceil(sy+u*1.42+(ph?27:32)),r=Math.min(devicePixelRatio||1,3);
+ g={inner,W,H,ph,x0,w,n,p,rows,u,yb,sy,x1:x0+w,y0:6,beam:p*(ph?3:4)};
+ g.fade=Array.from({length:rows},(_,k)=>{const d=(k+.5)*ROW;return d*10**(AIR*d/20000)});
+ cv.style.height=H+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(r,0,0,r,0,0);
+ cols=Array.from({length:n},(_,c)=>{const known=push(c)<=seenTo?1:0;return{...send(push(c)),due:known,seen:known}});
+ const best=reach(BEST,0),four=[`${ph?'Four':'Four outputs'}: ${Math.round(best/10)*10} m`];
+ g.notes=[note(['Too weak:','the noise wins'],x0+(ph?4:26),ph?Y(278):62,()=>1),
+  note(ph?['Too hard:','the peaks','are cut off']:['Too hard:','the peaks are cut off'],X(ph?-2.6:-1.5),ph?Y(200):62,()=>ease(CLIFF,CLIFF+2,seenTo)),
+  note(four,X(BEST),Y(best)-9,()=>ease(.6,1,amp/ONE),true)];
+ plant();
+}
+/** Words among the dots. due: how much they should show, 0 to 1. gold: one centred line in the lab's colour. */
+function note(lines,left,top,due,gold=false){
+ const size=g.ph||gold?14:17;x.font=`600 ${size}px system-ui`;const wide=Math.max(...lines.map(s=>x.measureText(s).width));
+ if(gold)left-=wide/2;
+ return{lines,size,left,top,due,gold,on:0,box:[left-5,top-size,left+wide+5,top+(lines.length-1)*size*1.3+5]};
+}
+/** One dot for every column and row. Its place in the 8 by 8 block is the symbol that was sent. a, w, t: size, pace, phase of its noise. */
+function plant(){
+ seed=77;dots=[];const size=()=>Math.sqrt(-2*Math.log(rnd())),pace=()=>.7+1.5*rnd(),phase=()=>6.283*rnd();
+ for(let c=0;c<g.n;c++)for(let k=0;k<g.rows;k++)dots.push({i:c&7,q:k&7,at:places[(c&7)*8+(k&7)],turn:rnd()*8,ax:size(),ay:size(),
+  wx:pace(),wy:pace(),tx:phase(),ty:phase(),
+  near:g.notes.map((t,j)=>[j,1-ease(0,14,gap(t.box,middle(c),g.yb-(k+.5)*g.p))]).filter(([,h])=>h>0)});
+}
+
+/* ---------- drawing ---------- */
+const FAR=[44,59,82],FARLIT=[128,146,174],WRONG=[241,245,249],NEAR=[14,96,156],NEARLIT=[96,212,255],LEVELS=9,KINDS=6;
+/** Brightness of the light around the dot, 0 to 1. */
+const glow=px=>Math.exp(-(((px-X(db))/g.beam)**2));
+function drawDots(number){
+ const bins=new Array(LEVELS*KINDS).fill(null);
+ for(let c=0;c<g.n;c++){
+  const col=cols[c],far=reach(push(c),amp),mid=middle(c),lit=glow(mid),level=Math.round(lit*(LEVELS-1));
+  const quiet=NORM/2*Math.SQRT1_2*10**(-(BUDGET+amp+col.wanted)/20),close=mid>number.box[0]-40&&mid<number.box[2]+40;
+  for(let k=0;k<g.rows;k++){
+   const o=dots[c*g.rows+k],read=(k+.5)*ROW<=far&&col.seen>.5,noise=lerp(.8,quiet*g.fade[k],col.seen);
+   const t=clock/3+o.turn,i=Math.floor(t),f=ease(.9,1,t-i),a=o.at[i*3&7],b=o.at[i*3+3&7];
+   const ex=lerp(col.ei[a],col.ei[b],f)*col.seen+noise*o.ax*Math.cos(o.wx*clock+o.tx);
+   const ey=lerp(col.eq[a],col.eq[b],f)*col.seen+noise*o.ay*Math.cos(o.wy*clock+o.ty);
+   const px=mid+ex*g.p,py=g.yb-(k+.5+ey)*g.p;
+   let r=(read?2.2+.5*lit*(1+.7*Math.sin(.9*k-7*clock)):1.8+.45*lit)*g.p/9*clamp(Math.min(px-g.x0,g.x1-px,py-g.y0,g.yb-py)/6+1);
+   if(close)r*=ease(0,12,gap(number.box,px,py));
+   for(const[j,h]of o.near)r*=1-g.notes[j].on*h;
+   if(r<.15)continue;
+   const wrong=level&&col.seen>.5&&(ex>.5&&o.i<7||ex<-.5&&o.i>0||ey>.5&&o.q<7||ey<-.5&&o.q>0);
+   const bin=level*KINDS+(wrong?5:read?Math.min(3,Math.floor(k*5/g.rows)):4),path=bins[bin]||(bins[bin]=new Path2D());
+   path.moveTo(px+r,py);path.arc(px,py,r,0,6.284);
+  }
+ }
+ bins.forEach((path,bin)=>{if(path){x.fillStyle=shade(Math.floor(bin/KINDS)/(LEVELS-1),bin%KINDS);x.fill(path)}});
+}
+/** kind 0 to 3: readable, from near to far; 4: not readable; 5: read as a wrong symbol, shown only in the light. */
+function shade(lit,kind){
+ const over=ease(CLIFF-.3,CLIFF+.3,db);
+ if(kind<4)return mix(NEAR,NEARLIT,clamp(.42-.1*kind+(.62+.05*kind)*lit));
+ return kind===4?mix(FAR,FARLIT,lit*(.4+.6*over)):mix(FAR,WRONG,lit*(.72+.28*over));
+}
+/** Soft light between the ground and the edge of the blue region. */
+function drawLight(bx){
+ if(db>=CLIFF)return;
+ const s=2*g.beam,top=reach(db,amp),reachOut=s/g.w*(HI-LO),from=Math.max(LO,db-reachOut),to=Math.min(CLIFF,db+reachOut),fill=x.createLinearGradient(bx-s,0,bx+s,0);
+ for(let i=0;i<=8;i++){const v=i/2-2;fill.addColorStop(i/8,`rgba(56,189,248,${(.2*(Math.exp(-v*v)-.018)).toFixed(3)})`)}
+ x.beginPath();x.moveTo(X(from),g.yb);
+ for(let i=0;i<=40;i++){const d=lerp(from,to,i/40),edge=reach(d,amp);x.lineTo(X(d),Y(d>seenTo?Math.min(edge,top*glow(X(d))**.5):edge))}
+ x.lineTo(X(to),g.yb);x.fillStyle=fill;x.fill();
+}
+/** Reach against push, drawn as far as the dot has been. With one output the edge of all four stays as a faint trace. */
+function drawEdge(){
+ const line=(power,style,width)=>{
+  x.beginPath();x.moveTo(X(LO),Y(reach(LO,power)));
+  for(let d=LO;d<Math.min(seenTo,CLIFF);d+=.05)x.lineTo(X(d),Y(reach(d,power)));
+  if(seenTo>=CLIFF)x.lineTo(X(CLIFF),g.yb);
+  if(power===amp&&seenTo>=CLIFF)x.lineTo(X(seenTo),g.yb);
+  x.strokeStyle=style;x.lineWidth=width;x.stroke();
+ };
+ if(amp<-.05)line(0,`rgba(255,210,0,${.42*clamp(amp/ONE)})`,1.2);
+ line(amp,'rgba(125,211,252,.55)',1.3);
+}
+/** The wave as bars, one under each column of dots: bright is what is sent, faint is what the push asks for. */
+function drawWave(){
+ const u=g.u*10**(amp/20),top=g.sy-g.u*1.42,h=g.u*2.84,asked=new Path2D(),sent=Array.from({length:LEVELS},()=>new Path2D());
+ for(let c=0;c<g.n;c++){
+  const m=((clock*4-c/2)*OS%LEN+LEN)%LEN,i=Math.floor(m),a=10**(push(c)/20)*lerp(envelope[i],envelope[i+1&WRAP],m-i),b=a*squeeze(a),px=middle(c);
+  asked.moveTo(px,g.sy-a*u);asked.lineTo(px,g.sy+a*u+.01);
+  const path=sent[Math.round(glow(px)*(LEVELS-1))];path.moveTo(px,g.sy-b*u);path.lineTo(px,g.sy+b*u+.01);
+ }
+ const fade=x.createLinearGradient(0,top,0,top+h);
+ for(const[s,a]of[[0,0],[.16,.42],[.84,.42],[1,0]])fade.addColorStop(s,`rgba(135,155,185,${a})`);
+ x.save();x.beginPath();x.rect(g.x0-3,top,g.w+6,h);x.clip();x.lineCap='round';x.lineWidth=g.p*.5;
+ x.strokeStyle=fade;x.stroke(asked);sent.forEach((path,i)=>{x.strokeStyle=mix(NEAR,NEARLIT,.4+.6*i/(LEVELS-1));x.stroke(path)});x.restore();
+ x.setLineDash([5,5]);x.strokeStyle='rgba(255,210,0,.75)';x.lineWidth=1.2;x.beginPath();
+ for(const s of[-u,u]){x.moveTo(g.x0,g.sy+s);x.lineTo(g.x1,g.sy+s)}
+ x.stroke();x.setLineDash([]);
+ x.textAlign='left';x.fillStyle=GOLD;x.font=`600 ${g.ph?13:14}px system-ui`;
+ x.fillText(outs===4?'80 mW, the limit of our chip':'20 mW, the limit of one output',g.x0,g.sy-u-7);
+}
+function drawWords(){
+ const edge=g.x0-(g.ph?8:12);x.font=`${g.ph?12:13}px system-ui`;x.textAlign='right';x.fillStyle=SOFT;
+ for(let m=0;m<=g.rows*ROW;m+=100)x.fillText(m+' m',edge,Y(m)+(m?4:1));
+ x.fillText('wave',edge,g.sy+4);x.textAlign='left';
+ for(const t of g.notes){x.globalAlpha=t.on;t.lines.forEach((s,i)=>{x.font=`${i?400:600} ${t.size}px system-ui`;x.fillStyle=t.gold?GOLD:i?SOFT:INK;x.fillText(s,t.left,t.top+i*t.size*1.3)})}
+ x.globalAlpha=1;
+}
+/** The reach, riding above the dot. */
+function topNumber(bx,by,top){
+ const text=Math.round(top/10)*10+' m',size=g.ph?30:42;x.font=`700 ${size}px ${DISPLAY}`;
+ const half=x.measureText(text).width/2,cx=clamp(bx,g.x0+half,g.x1-half),y=by-(g.ph?19:23);
+ return{text,size,cx,y,box:[cx-half-5,y-size*.76,cx+half+5,y+4]};
+}
+/** What is sent, at the foot of the light. */
+function footNumber(bx){
+ const mw=10**((PSAT+amp+table(db,2))/10),text=(mw<10?mw.toFixed(1):Math.round(mw))+' mW',big=`700 ${g.ph?18:22}px ${DISPLAY}`,small=`${g.ph?15:17}px system-ui`;
+ x.font=big;const a=x.measureText(text+' ').width;x.font=small;const b=x.measureText('on average').width,left=clamp(bx-(a+b)/2,g.x0,g.x1-a-b),y=g.H-6;
+ x.textAlign='left';x.fillStyle=SOFT;x.fillText('on average',left+a,y);x.fillStyle=INK;x.font=big;x.fillText(text,left,y);
+ return text;
+}
+function drawBall(bx,by){
+ const r=drag?11.5:10,flat=squash-clamp((-fall-300)/7000,0,.12),low=by+10*Math.max(0,flat);
+ x.fillStyle=GROUND;x.beginPath();x.ellipse(bx,low,(r+3.5)*(1+flat),(r+3.5)*(1-flat),0,0,7);x.fill();
+ x.fillStyle=GOLD;x.beginPath();x.ellipse(bx,low,r*(1+flat),r*(1-flat),0,0,7);x.fill();
+ if(drive.matches(':focus-visible')){x.strokeStyle='#38bdf8';x.lineWidth=2;x.beginPath();x.arc(bx,by,17,0,7);x.stroke()}
+}
+function draw(){
+ const top=reach(db,amp),bx=X(db),by=Y(ball),number=topNumber(bx,by,top);
+ for(const t of g.notes){const a=number.box,b=t.box;t.on=t.due()*ease(0,12,Math.max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3]))}
+ x.clearRect(0,0,g.W,g.H);
+ drawLight(bx);drawDots(number);drawEdge();drawWave();drawWords();drawBall(bx,by);
+ x.textAlign='center';x.fillStyle=INK;x.strokeStyle=GROUND;x.lineWidth=9;x.lineJoin='round';x.font=`700 ${number.size}px ${DISPLAY}`;
+ x.strokeText(number.text,number.cx,number.y);x.fillText(number.text,number.cx,number.y);
+ const say=`${footNumber(bx).replace('mW','milliwatts')} on average, readable up to ${number.text.replace('m','metres')}`;
+ if(drive.getAttribute('aria-valuetext')!==say)drive.setAttribute('aria-valuetext',say);
+}
+
+/* ---------- motion ---------- */
+/** Self-play: time in s, push in dB, outputs. Up to the best point, over the cliff, then the same with one output and with four. */
+const TOUR=[[0,-14,4],[2.4,-6.5,4],[3.1,-6.5,4],[4.9,3,4],[6.1,3,4],[8,-14,1],[10.4,-6.5,1],[11.5,-6.5,1],[11.6,-6.5,4],[13.9,-6.5,4],[15.7,3,4],[17,3,4],[19,-14,4]];
+function guide(dt){
+ tour=(tour+dt)%TOUR[TOUR.length-1][0];let i=1;while(TOUR[i][0]<tour)i++;
+ const a=TOUR[i-1],b=TOUR[i];setOuts(b[2]);db=lerp(a[1],b[1],ease(a[0],b[0],tour));
+}
+/** The dot has weight: a spring pulls it to the finger, and when let go it glides on. */
+function glide(dt){
+ if(goal===null)speed*=Math.exp(-2.6*dt);else speed+=(500*(goal-db)-44*speed)*dt;
+ db+=speed*dt;
+ if(goal!==null&&!drag&&Math.abs(goal-db)<.01&&Math.abs(speed)<.05){goal=null;speed=0}
+ if(goal===null&&Math.abs(speed)<.02)speed=0;
+ if(db<LO||db>HI){db=clamp(db,LO,HI);speed*=-.3}
+}
+/** It rides on the edge of the blue region, falls when the edge drops away, and bounces on the ground. */
+function drop(dt){
+ const floor=reach(db,amp);fall-=2600*dt;ball+=fall*dt;squash*=Math.exp(-13*dt);
+ if(ball>floor)return;
+ if(floor<1&&fall<-200)squash=Math.min(.34,-fall/3000);
+ fall=floor<1&&fall<-90?-.32*fall:0;ball=floor;
+}
+/** The light settles the columns of dots it touches, and they stay settled. */
+function settle(dt){
+ seenTo=Math.max(seenTo,db);
+ cols.forEach((c,i)=>{c.due=Math.max(c.due,clamp(1.5*glow(middle(i))));c.seen+=(c.due-c.seen)*(1-Math.exp(-14*dt))});
+}
+function step(dt){
+ for(let left=dt;left>1e-4;left-=.008){const h=Math.min(.008,left);auto?guide(h):glide(h);drop(h);settle(h)}
+ clock+=dt;amp+=((outs===4?0:ONE)-amp)*(1-Math.exp(-5*dt));
+}
+let frame=0,last=0,inView=false;
+function tick(t){
+ const dt=last?Math.min(.05,(t-last)/1000):0;last=t;step(dt);draw();
+ if((drag||goal===null)&&Math.abs(drive.value-db)>.25)drive.value=db;
+ frame=requestAnimationFrame(tick);
+}
+/** Runs only in view. With reduced motion it is a still picture that answers to the hand. */
+function run(){
+ const go=inView&&!calm.matches;
+ if(go&&!frame){last=0;frame=requestAnimationFrame(tick)}
+ if(!go&&frame){cancelAnimationFrame(frame);frame=0}
+ if(calm.matches)still();
+}
+function still(){
+ if(goal!==null)db=goal;
+ goal=null;speed=squash=0;amp=outs===4?0:ONE;ball=reach(db,amp);seenTo=HI;cols.forEach(c=>{c.due=c.seen=1});drive.value=db;draw();
+}
+
+/* ---------- hands ---------- */
+function setOuts(k){if(outs!==k||!$('b4').hasAttribute('aria-pressed')){outs=k;$('b1').setAttribute('aria-pressed',k===1);$('b4').setAttribute('aria-pressed',k===4)}}
+function aim(v){auto=false;goal=clamp(v,LO,HI);if(calm.matches)still()}
+const under=e=>LO+(HI-LO)*(e.clientX-cv.getBoundingClientRect().left-g.x0)/g.w;
+cv.addEventListener('pointerdown',e=>{
+ if(e.button)return;
+ const here=under(e),held=Math.abs(X(db)-X(here))<30;
+ drag={id:e.pointerId,from:e.clientX,off:held?db-here:0,live:e.pointerType!=='touch'};
+ if(drag.live){cv.setPointerCapture(e.pointerId);aim(here+drag.off)}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id||!drag.live&&Math.abs(e.clientX-drag.from)<5)return;
+ drag.live=true;aim(under(e)+drag.off);
+});
+cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(drag.live)goal=null;else aim(under(e));drag=null}});
+cv.addEventListener('pointercancel',()=>{if(drag&&drag.live)goal=null;drag=null});
+drive.addEventListener('input',()=>aim(+drive.value));
+for(const k of[1,4])$('b'+k).addEventListener('click',()=>{auto=false;setOuts(k);if(calm.matches)still()});
+for(const name of['focus','blur'])drive.addEventListener(name,()=>{if(!frame)draw()});
+new ResizeObserver(()=>{if($('fig').clientWidth!==g.inner){layout();if(!frame)calm.matches?still():draw()}}).observe($('fig'));
+new IntersectionObserver(e=>{inView=e[e.length-1].isIntersecting;run()},{threshold:.15}).observe(cv);
+calm.addEventListener('change',run);document.fonts.ready.then(()=>{if(!frame)draw()});
+if(calm.matches)db=-9;
+setOuts(4);layout();settle(1);ball=reach(db,amp);drive.value=db;calm.matches?still():draw();
 </script></body></html>
