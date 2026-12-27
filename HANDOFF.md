@@ -33,6 +33,7 @@
 
 ## Tried and failed
 
+- A pinned scene driven by scrolling on Home (3.5 screens): in the way of everyone who wants to read on.
 - Taking ΔΦ as an electrical phase times 12: the best step came out at 6.8° instead of the paper's 7.2°.
 - Camera aiming with Blender's `to_track_quat`: up to 3 px of jerk near vertical. `kit.py` builds the rotation itself.
 - The sea-level absorption ridge in front of the corridor hid all the others; it now stands at the back.

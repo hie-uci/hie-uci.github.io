@@ -9,7 +9,7 @@ import WaveformDivider from '@/components/WaveformDivider';
 import SectionHeader from "@/components/SectionHeader";
 import ChipMarquee from '@/components/ChipMarquee';
 import FilmBand from '@/components/FilmBand';
-import SpectrumRide from '@/components/spectrum/SpectrumRide';
+import SpectrumTour from '@/components/spectrum/SpectrumTour';
 import ResearchVisual from '@/components/ResearchVisual';
 import { labNews } from '@/data/news';
 import NewsPanel from '@/components/NewsPanel';
@@ -189,7 +189,7 @@ export default function HomePage() {
   const pct = (v?: number) => (v === undefined ? undefined : `${v}%`);
 
   return (
-    <main className="overflow-clip bg-background text-foreground transition-colors duration-500 relative">
+    <main className="overflow-hidden bg-background text-foreground transition-colors duration-500 relative">
       
       {/* Dot grid (static; the hero's motion now lives in the 3D die field) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(rgba(0,100,164,0.16)_1.2px,transparent_1.8px)] bg-[size:55px_55px] dark:bg-[radial-gradient(rgba(56,189,248,0.38)_1.2px,transparent_1.8px)]" />
@@ -430,9 +430,9 @@ export default function HomePage() {
       {/* ═══════ FREQUENCY AXIS ═══════ */}
       <section id="frequency-axis" className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">
         <div className="mx-auto max-w-7xl px-4 pt-20 pb-4 sm:px-6 lg:px-8 lg:pt-24">
-          <SectionHeader title="From 1 GHz to 1 THz" subtitle="Scroll along the frequency axis: each chip stands at the frequency where it works." />
+          <SectionHeader title="From 1 GHz to 1 THz" subtitle="Each chip stands at the frequency where it works. Drag to travel along the axis." />
         </div>
-        <SpectrumRide />
+        <SpectrumTour />
         <div className="bg-[#020409] pb-12 text-center">
           <Link href="/spectrum" className="text-sm font-semibold text-[#ffffff]/85 underline decoration-current/40 underline-offset-4 hover:decoration-current">
             Everything on the axis, with its papers

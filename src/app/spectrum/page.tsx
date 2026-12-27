@@ -8,7 +8,7 @@ export default function SpectrumPage() {
   return (
     <PageWrapper>
       <PageHero title="From 1 GHz to 1 THz" subtitle="Our chips, antennas and radars, each at the frequency where it works." pattern="thz-waves" />
-      <SpectrumCorridor />
+      <SpectrumCorridor works={spectrumWorks} />
       <p className="mx-auto max-w-3xl px-4 pt-6 text-center text-sm leading-relaxed text-gray-600 sm:px-6">
         The landscape is the absorption of clear air by oxygen and water vapour, from the line-by-line model of ITU-R P.676-13: sea level at the back, then one ridge for every
         kilometre up to 15 km in front. Height and frequency are logarithmic. The chips are not to scale.

@@ -6,7 +6,7 @@ Last updated: 2026-12-27
 > checked). It added chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF
 > tool and resized images, and brought titles, authors, years and links in line with the published papers.
 
-> **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home, driven by scrolling; a page per paper and per
+> **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home; a page per paper and per
 > topic; search titles, structured data and share cards. Google has read the new sitemap: 107 pages, before 11.
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
@@ -139,8 +139,8 @@ line in `ToolView.tsx` (the type checker asks for it).
   the paper; ΔΦ turns the 75 GHz pattern, Fig. 11b).
 - `src/components/spectrum/` — the corridor on `/spectrum`: `corridorScene.ts` (three.js), `SpectrumMap` (SVG). The
   landscape is ITU-R P.676-13 absorption from sea level to 15 km, made by `scripts/atmosphere.py`.
-- `SpectrumRide` (Home) is a tall box with a pinned stage; scrolling through it moves the same `CorridorScene` past the 13 chips.
-  Sticky needs every ancestor free of `overflow: hidden`: Home's `<main>` uses `overflow-clip`.
+- `SpectrumTour` (Home) is `SpectrumCorridor` in a one-screen box that travels by itself until the visitor drags, clicks or
+  pauses. A version driven by scrolling was live for a few hours on 2026-12-27: the maintainer found it too long to scroll past.
 - Search: `src/lib/metadata.ts` builds titles, share cards (`/img/share`, made by the images script) and paper records;
   paper pages carry Google Scholar's `citation_` tags; `searchName` in `tools.ts` is a tool's title in search results.
   `public/facultydev.sites.uci.edu/…` forwards an address of the old site that search engines still list.
