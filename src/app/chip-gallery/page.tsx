@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import JustifiedRows from '@/components/JustifiedRows';

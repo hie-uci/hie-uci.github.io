@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { toolPath, type Tool } from './tools';
 
 /** Tools as rows of one panel: the name, then what it does. */

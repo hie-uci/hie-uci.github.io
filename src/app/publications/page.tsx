@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import { serializeJsonLd, SITE_URL } from '@/lib/metadata';

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import PageHero from '@/components/PageHero';
 import PageWrapper from '@/components/PageWrapper';

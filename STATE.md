@@ -2,9 +2,9 @@
 
 Last updated: 2026-12-27
 
-> **Branch `feature/site-upgrade`, not deployed (2026-12-27).** Waiting for the maintainer's look and word. It adds
-> chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF tool, and
-> resized images; it brings titles, authors, years and links in line with the published papers. Live is still `0500adb`.
+> **2026-12-27: the site upgrade is live** (`feature/site-upgrade`, fast-forwarded into `main` at `e3c0cae`; every CDN node
+> checked). It added chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF
+> tool and resized images, and brought titles, authors, years and links in line with the published papers.
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
@@ -174,7 +174,7 @@ line in `ToolView.tsx` (the type checker asks for it).
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
   14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), 1 logo.
 
-## Quality gates — green on `feature/site-upgrade`, 2026-12-27
+## Quality gates — green as of 2026-12-27
 
 | | |
 |---|---|

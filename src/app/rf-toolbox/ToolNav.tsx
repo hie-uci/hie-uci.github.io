@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { CATEGORIES, toolPath, toolsIn, type Tool } from './tools';
 
 const itemClass = 'block border-l-2 py-1.5 pl-3 text-sm leading-snug';

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { chips, type Chip } from '@/data/chips';
 
 const half = Math.ceil(chips.length / 2);

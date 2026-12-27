@@ -2,7 +2,7 @@
 
 ## Current state
 
-- Everything is on branch `feature/site-upgrade` in this repo, committed, **not pushed and not deployed**. Live is `0500adb`.
+- The December upgrade is **live** on https://hie.eng.uci.edu since 2026-12-27 (`e3c0cae`), checked on all four CDN nodes.
 - New: a page per chip (14) with a die explorer and specs from its paper; four path-traced films (Home, three chip pages);
   `/spectrum`; the ghost-target experiment on the 25/75 GHz radar's page; 26 RF tool pages with shareable parameters;
   resized images; one page banner; uncropped captioned Research figures; a 404 page; three papers on Home.
@@ -11,13 +11,12 @@
 
 ## Important context
 
-- The maintainer previews first and says when to deploy. Then: `git push` the branch into `main` as the `hie-uci` account.
+- The maintainer previews every visual change and says when to deploy; push as the `hie-uci` account (`STATE.md`, Deployment).
 - Films are rendered offline, not live. Re-render with `films/README.md`; keep heavy encodes in the background.
 - No AI-for-Circuit demo content here.
 
 ## Next steps
 
-- [ ] Maintainer's look at the preview, then deploy and check every CDN node (gotcha in `STATE.md`).
 - [ ] Real phone and Safari.
 - [ ] Offered, not started: comparison with the state of the art, citations over time, all chips at one scale, page-specific
       share cards, an alumni section on Positions, moving the RF Toolbox audit table out of `STATE.md`.
