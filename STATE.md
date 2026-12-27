@@ -195,15 +195,16 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | Where | What | Code |
 |---|---|---|
 | Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
-| Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipScene.ts`, `studioLight.ts`; geometry in `lib/chipModel.ts` (tested); models in `public/chips3d/<slug>.json` |
+| Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipStage.ts` (motion, camera), `chipScene.ts`, `studioLight.ts`; outlines in `lib/chipModel.ts`, framing in `lib/fitView.ts` (both tested); models in `public/chips3d/<slug>.json` |
 | Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts` (motion, input), `fingertipPaint.ts` (WebGL 2), paths and pace in `lib/zoomPath.ts` (tested), sizes in `data/fingertip.ts` (tested against `chips.ts`); `public/fingertip/print.webp` is computed, nobody's: alpha holds the ridges, colour the ink |
-| `/spectrum` | 7,772 papers by year and by the frequency in their titles | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` |
+| `/spectrum` | 7,753 papers by year and by the frequency in their titles, our chips as gold stars | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` (tested: whole titles, none of ours) |
 | Everywhere | the new logo, chosen by the maintainer from ten (2026-12-27); two more ideas are kept in `archive/images/logo/ideas/` | `components/Logo.tsx`, `app/icon.svg` |
-| Topic pages | one playable figure each | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
+| Topic pages | one playable figure each, silent | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
 
 - **3D chips come from the published die photos only.** Heights are display levels. Layout databases and process data stay out;
   `chipModel.test.ts` fails on such words. Each file lists what is imagined.
 - **A new paper needs a news line:** `papers.test.ts` fails when a journal or conference paper since 2026 is not in `news.ts`.
+- Each added part sits in `components/Contained.tsx`: if its file does not load or its shader fails, the page stays and only the part is missing.
 - Papers named under a research thrust: `src/data/thrustPapers.ts`, linked to their own pages.
 
 ## Quality gates — green as of 2026-12-27
@@ -211,7 +212,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **112 tests, 0 fail** (node:test over `src/lib/*.test.ts`) |
+| `npm test` | **133 tests, 0 fail** on the branch (node:test over `src/lib/*.test.ts`) |
 | `npm run build` | 113 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
 
@@ -320,7 +321,8 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - [ ] Decide on UCI's official colours, `#255799` / `#fecc07` (brand.uci.edu, verified
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
-- [ ] Before the branch above goes live: everything once on a real phone.
+- [ ] Before the branch above goes live: the maintainer's yes, and everything once on a real phone. Still open for them: the cats on
+      `/topics/terahertz/`, and whether the game on `/topics/ai-circuit-design/` counts as an AI demo (Boundaries, rule 1).
 - [ ] To confirm by the lab: months of Hedayat's defense and of the NSF CAREER award (not in the news); the July 2023 MWTL item (the paper
       is from 2025) and the two TCAS-I VCO items; the 2019 items on the Applied Physics Reviews article, which appeared in 2020.
 - [ ] The 50–60 GHz radar and the 4-channel TIA have no paper in our records, so their pages carry no specs.

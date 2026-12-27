@@ -1,36 +1,60 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { chips } from '../data/chips';
-import { FINGERTIP } from '../data/fingertip';
+import { FINGERTIP, NAMES, type FingertipChip } from '../data/fingertip';
+import records from '../data/paperRecords.json';
 import { flight, glide, zoomPath, type View } from './zoomPath';
 
-test('the dies are drawn at the size their papers give', () => {
+const chipOf = (slug: string) => chips.find((c) => c.slug === slug)!;
+const heightOf = (f: FingertipChip) => f.mm * (f.ratio ?? chipOf(f.slug).height / chipOf(f.slug).width);
+const numbers = (text: string) => (text.match(/[\d.]+/g) ?? []).map(Number);
+/** The size as the paper prints it, where chips.ts has none or gives that of another part of the die. */
+const PRINTED: Record<string, string> = {
+  '110-142-ghz-power-amplifier': records['jssc26-pa'].abstract.match(/core area of ([\d.]+× [\d.]+) mm/)![1],
+  '76-82-ghz-vco': '1 × 1', // about, from the coil's published size and the pads
+};
+
+test('the sizes on the page are those of the papers', () => {
+  for (const f of FINGERTIP) assert.deepEqual(numbers(f.size), numbers(PRINTED[f.slug] ?? chipOf(f.slug).dieSize ?? ''), f.slug);
+});
+
+test('the dies are drawn at that size: as wide as printed, and as wide and high as the 3D model says', () => {
   for (const f of FINGERTIP) {
-    const chip = chips.find((c) => c.slug === f.slug);
-    assert.ok(chip, f.slug);
-    const printed = chip.dieSize?.match(/^([\d.]+) mm × [\d.]+ mm$/); // "core …" and "… with pads" are parts of the photo
-    if (printed) assert.equal(f.mm, Number(printed[1]), f.slug);
+    const [width] = numbers(f.size);
+    if (!f.size.startsWith('core')) assert.ok(Math.abs(f.mm / width - 1) < 0.01, `${f.slug}: drawn ${f.mm} mm, printed ${width} mm`);
+    const { mm } = JSON.parse(readFileSync(`public/chips3d/${f.slug}.json`, 'utf8')) as { mm: [number, number] };
+    assert.ok(Math.abs(f.mm / mm[0] - 1) < 0.06, `${f.slug}: ${f.mm} mm here, ${mm[0]} mm in 3D`);
+    assert.ok(Math.abs(heightOf(f) / f.mm / (mm[1] / mm[0]) - 1) < 0.03, `${f.slug}: proportions`);
   }
 });
 
-test('no two dies touch, labels included', () => {
-  const box = (f: (typeof FINGERTIP)[number]) => {
-    const { width, height } = chips.find((c) => c.slug === f.slug)!;
-    return { l: f.x - f.mm / 2, r: f.x + f.mm / 2, t: f.y - (f.mm * height) / width / 2, b: f.y + (f.mm * height) / width / 2 + 0.7 };
-  };
-  FINGERTIP.forEach((f, i) =>
-    FINGERTIP.slice(i + 1).forEach((g) => {
-      const [p, q] = [box(f), box(g)];
-      assert.ok(p.r < q.l || q.r < p.l || p.b < q.t || q.b < p.t, `${f.slug} and ${g.slug}`);
-    }),
-  );
+test('no two dies touch, their names included, on a large screen, a laptop and a phone', () => {
+  const layouts = [['label', NAMES.long, NAMES.roomy], ['short', NAMES.short, 26], ['short', NAMES.phone, 19.5]] as const;
+  for (const [name, px, scale] of layouts) {
+    const box = (f: FingertipChip) => {
+      const half = Math.max(f.mm, (f[name].length * px * 0.53) / scale) / 2; // a letter is about 0.53 of its size wide
+      return { l: f.x - half, r: f.x + half, t: f.y - heightOf(f) / 2, b: f.y + heightOf(f) / 2 + (px + 9) / scale };
+    };
+    FINGERTIP.forEach((f, i) =>
+      FINGERTIP.slice(i + 1).forEach((g) => {
+        const [p, q] = [box(f), box(g)];
+        assert.ok(p.r < q.l || q.r < p.l || p.b < q.t || q.b < p.t, `${f[name]} and ${g[name]} at ${scale} px per mm`);
+      }),
+    );
+  }
 });
 
 test('a zoom starts and ends where it should, and shows both ends on the way out', () => {
   const [a, b] = [{ x: 0.5, y: 3.9, w: 0.2 }, { x: 0, y: -0.7, w: 21 }];
   const path = zoomPath(a, b);
   for (const [t, v] of [[0, a], [1, b]] as const) for (const k of ['x', 'y', 'w'] as const) assert.ok(Math.abs(path.at(t)[k] - v[k]) < 1e-6, `${k} at ${t}`);
-  assert.ok(path.length > 0 && path.at(0.5).w > a.w && path.at(0.5).w < 40);
+  // Van Wijk's way: seen on the screen, the picture flows equally fast all along. A plain mix of both ends does not.
+  const flow = (t: number) => {
+    const [p, q] = [path.at(t), path.at(t + 1e-4)];
+    return Math.hypot(Math.log(q.w / p.w) / Math.SQRT2, (Math.SQRT2 * Math.hypot(q.x - p.x, q.y - p.y)) / p.w);
+  };
+  for (const t of [0.1, 0.35, 0.6, 0.85]) assert.ok(Math.abs(flow(t) / flow(0.5) - 1) < 0.01, `flow at ${t}: ${flow(t) / flow(0.5)}`);
   assert.ok(Math.abs(zoomPath(a, { ...a, w: 2 }).at(1).w - 2) < 1e-9);
 });
 

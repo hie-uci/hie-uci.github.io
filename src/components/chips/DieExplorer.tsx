@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import Contained from '@/components/Contained';
 import Lightbox from '@/components/Lightbox';
 import { imageVariant } from '@/lib/imageLoader';
 import type { Chip } from '@/data/chips';
@@ -24,12 +25,16 @@ export default function DieExplorer({ chip }: { chip: Chip }) {
   const [trouble, setTrouble] = useState('');
   const { blocks } = chip;
   const box = active === null ? null : blocks[active];
+  const stayFlat = (message: string) => {
+    setTrouble(message);
+    setView('photo');
+  };
   const toggle = () => {
     setTrouble('');
     setView((v) => (v === 'up' ? 'down' : 'up'));
   };
   /** Fetches the 3D view's code and the model while the pointer is still on its way to the click. */
-  const warm = () => void import('./Chip3D').then((m) => m.warmUp(chip.slug));
+  const warm = () => void import('./Chip3D').then((m) => m.warmUp(chip.slug), () => undefined); // a click says what is wrong
   // A block can lie inside another one (the coil inside its choke): the smaller box has to be on top to be reached.
   const hitOrder = blocks.map((_, i) => i).sort((a, b) => blocks[b].w * blocks[b].h - blocks[a].w * blocks[a].h);
 
@@ -62,17 +67,9 @@ export default function DieExplorer({ chip }: { chip: Chip }) {
             );
           })}
           {view !== 'photo' && (
-            <Chip3D
-              slug={chip.slug}
-              name={chip.name}
-              image={chip.image}
-              raised={view === 'up'}
-              onFlat={() => setView('photo')}
-              onError={(message) => {
-                setTrouble(message);
-                setView('photo');
-              }}
-            />
+            <Contained onFail={() => stayFlat('The 3D view did not load. Reload the page to try again.')}>
+              <Chip3D slug={chip.slug} name={chip.name} image={chip.image} raised={view === 'up'} onFlat={() => setView('photo')} onError={stayFlat} />
+            </Contained>
           )}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">

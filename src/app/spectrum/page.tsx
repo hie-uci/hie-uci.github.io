@@ -1,6 +1,7 @@
 import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
+import Contained from '@/components/Contained';
 import PaperSky from '@/components/spectrum/PaperSky';
 import SpectrumCorridor from '@/components/spectrum/SpectrumCorridor';
 import { bandText, spectrumWorks } from '@/data/spectrumWorks';
@@ -16,7 +17,7 @@ export default function SpectrumPage() {
       </p>
 
       <div className="mt-16">
-        <PaperSky />
+        <Contained><PaperSky /></Contained>
       </div>
 
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">

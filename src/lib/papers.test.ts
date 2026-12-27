@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { bibtex, papers, papersOn } from '../data/papers';
+import { SKY_KINDS, SKY_PAPERS, SKY_WORKS, type SkyPaper } from '../data/paperSky';
 import { publications } from '../data/publications';
 import { TOPICS } from '../data/topics';
 import { labNews } from '../data/news';
@@ -60,8 +61,32 @@ test('search ignores the kind of dash, the case and the order of words', () => {
   assert.ok(!matches('maktoomi 2015', title));
 });
 
-test('BibTeX of a title with a micro sign compiles in pdfLaTeX', () => {
-  for (const p of papers) assert.doesNotMatch(bibtex(p), /[\u03bc\u00b5]/, p.id);
+test('a word with a dash is searched as one word', () => {
+  const amplifier = searchable('A 19-dBm 110–142-GHz CMOS power amplifier for the D-band');
+  const localization = searchable('Source localization in wideband sensor networks, 2015');
+  assert.ok(matches('D-band', amplifier) && matches('d‑band amplifier', amplifier) && matches('110-142 GHz', amplifier));
+  assert.ok(!matches('D-band', localization) && !matches('2-D', localization) && matches('sensor 2015', localization));
+});
+
+test('BibTeX compiles in pdfLaTeX: no Greek letters, and & % # _ escaped', () => {
+  for (const p of papers) {
+    assert.doesNotMatch(bibtex(p), /[\u03bc\u00b5]/, p.id);
+    const text = bibtex(p).split('\n').filter((line) => /^\s+(title|journal|booktitle|howpublished) =/.test(line)).join('\n');
+    assert.doesNotMatch(text, /(^|[^\\])[&%#_]/, p.id);
+  }
+});
+
+test('the paper sky holds whole, readable titles, and none of our own papers, which are its stars', () => {
+  const sky = JSON.parse(readFileSync('public/data/paper-sky.json', 'utf8')) as SkyPaper[];
+  assert.equal(sky.length, SKY_PAPERS);
+  const own = new Set(publications.map((p) => p.title.toLowerCase().replace(/[^a-z0-9]/g, '')));
+  sky.forEach(([year, ghz, kind, venue, title], i) => {
+    assert.ok(year >= 1995 && year < 2027 && ghz >= 1 && ghz <= 1500 && kind in SKY_KINDS && venue, title);
+    assert.ok(i === 0 || year >= sky[i - 1][0], 'sorted by year');
+    assert.doesNotMatch(title, /[\\${}¿]|\b0\.\d+ m (CMOS|SiGe|BiCMOS|GaAs|InP)/, title);
+    assert.ok(!own.has(title.toLowerCase().replace(/[^a-z0-9]/g, '')), title);
+  });
+  for (const work of SKY_WORKS) assert.ok(publications.some((p) => p.id === work.paper), work.paper);
 });
 
 test('every topic has its playable figure, a silent file that asks nothing of other hosts', () => {

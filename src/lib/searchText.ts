@@ -6,5 +6,5 @@ export const searchable = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Whether every word of the query occurs in the text. Both go through `searchable`. */
-export const matches = (query: string, text: string) => searchable(query).split(' ').every((word) => text.includes(word));
+/** Whether every word of the query occurs in the text, which went through `searchable`. A word with a dash ("D-band") stays one word. */
+export const matches = (query: string, text: string) => query.trim().split(/\s+/).every((word) => text.includes(searchable(word)));

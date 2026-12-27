@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
-import { SKY_KINDS, type SkyPaper } from '@/data/paperSky';
+import { SKY_KINDS, SKY_PAPERS, type SkyPaper } from '@/data/paperSky';
 import { BASE_PATH } from '@/lib/basePath';
 import { useMotionMode } from '@/lib/useMotionMode';
 import { createPaperSky, FIRST_YEAR, LAST_YEAR, type PaperSkyHandle, type SkyHit } from './paperSkyScene';
@@ -32,9 +32,12 @@ export default function PaperSky() {
       still,
       onHit: setHit,
       onTime(year, papers) {
-        if (yearRef.current) yearRef.current.textContent = String(Math.min(LAST_YEAR - 1, Math.floor(year)));
+        const shown = String(Math.min(LAST_YEAR - 1, Math.floor(year)));
+        if (yearRef.current) yearRef.current.textContent = shown;
         if (countRef.current) countRef.current.textContent = papers.toLocaleString('en-US');
-        if (sliderRef.current) sliderRef.current.value = String(year);
+        if (!sliderRef.current) return;
+        sliderRef.current.value = String(year);
+        sliderRef.current.setAttribute('aria-valuetext', shown);
       },
     });
     sky.current = scene;
@@ -63,7 +66,7 @@ export default function PaperSky() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="paper-sky" className="text-3xl font-semibold leading-tight text-[#ffffff] lg:text-[2.75rem]">The climb to a terahertz</h2>
-          <p className="mt-3 max-w-2xl text-[17px] text-[#b6c2d3]">Each dot is a paper, at the frequency in its title. The gold ones are ours.</p>
+          <p className="mt-3 max-w-2xl text-[17px] text-[#b6c2d3]">Each dot is a paper, at the frequency in its title. The gold stars are our chips.</p>
         </div>
         <p className="flex items-baseline gap-3 leading-none sm:block sm:text-right">
           <b ref={yearRef} className="font-[family-name:var(--font-montserrat)] text-4xl font-semibold tabular-nums text-[#ffffff] lg:text-6xl">2026</b>
@@ -84,15 +87,15 @@ export default function PaperSky() {
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
-        <button type="button" onClick={() => sky.current?.play()} className={`${BUTTON} border-[#ffffff]/30 hover:border-[#ffffff]`}>Play</button>
+        {!still && <button type="button" onClick={() => sky.current?.play()} className={`${BUTTON} border-[#ffffff]/30 hover:border-[#ffffff]`}>Play</button>}
         <input ref={sliderRef} type="range" min={FIRST_YEAR} max={LAST_YEAR} step={0.05} defaultValue={LAST_YEAR} aria-label="Year" onInput={(e) => sky.current?.seek(Number(e.currentTarget.value))} className="h-11 min-w-48 flex-1 accent-uci-gold" />
         {SKY_KINDS.map((name, k) => k > 0 && (
           <button key={name} type="button" aria-pressed={kind === k} onClick={() => choose(k)} className={`${BUTTON} ${kind === k ? 'border-[#0064a4] bg-[#0064a4]' : 'border-[#ffffff]/30 hover:border-[#ffffff]'}`}>{name}</button>
         ))}
       </div>
       <p className="mt-5 max-w-4xl text-sm leading-relaxed text-[#9fb0c6]">
-        From our library of 119,000 papers on integrated circuits and microwaves (JSSC, ISSCC, RFIC, TMTT and others): the 7,772 since 1995 whose titles name the frequency at which the circuit works. A range stands at
-        its middle. Before 2003 the library holds few papers, so the empty years on the left are partly ours.
+        {SKY_PAPERS.toLocaleString('en-US')} papers since 1995 from JSSC, ISSCC, RFIC, TMTT and other journals and conferences on circuits and microwaves: those whose titles name the frequency at which the circuit works. A
+        range stands at its middle, and the place within a year is random. Few papers from before 2003 are included, so the early years look emptier than they were.
       </p>
     </section>
   );

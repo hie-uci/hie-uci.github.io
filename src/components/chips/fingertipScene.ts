@@ -1,5 +1,5 @@
 import type { ChipBlock } from '@/data/chips';
-import type { FingertipChip } from '@/data/fingertip';
+import { NAMES, type FingertipChip } from '@/data/fingertip';
 import { flight, zoomPath, type Drift, type View } from '@/lib/zoomPath';
 import { FingertipPainter, type Box, type Rgba, type Texture } from './fingertipPaint';
 
@@ -172,7 +172,8 @@ export class FingertipScene {
 
   /** A die's name and its size in px. */
   private nameOf(die: FingertipDie): [string, number] {
-    return this.wide ? [die.label, 13] : [die.short, 11];
+    if (!this.wide) return [die.short, NAMES.phone];
+    return this.span / HOME.w >= NAMES.roomy ? [die.label, NAMES.long] : [die.short, NAMES.short];
   }
 
   private get wide() {

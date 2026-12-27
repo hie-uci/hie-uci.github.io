@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
+import Contained from '@/components/Contained';
 import PageHero from '@/components/PageHero';
 import JustifiedRows from '@/components/JustifiedRows';
 import { chips, type Chip } from '@/data/chips';
@@ -50,7 +51,7 @@ export default function ChipGalleryPage() {
         </p>
       </PageHero>
 
-      <Fingertip />
+      <Contained><Fingertip /></Contained>
 
       <section className="sticky top-16 lg:top-20 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">

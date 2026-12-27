@@ -3,12 +3,12 @@
 import { useEffect, useRef } from 'react';
 import { dopplerShiftHz } from '@/lib/rfCalculators';
 
-const METRES_PER_PX = 0.0254 / 96; // a CSS pixel is 1/96 inch by definition
+const METRES_PER_PX = 0.0254 / 96; // CSS counts 96 pixels to the inch; many screens show more, so the text names the measure
 const RADAR_HZ = 76e9;
 const TICK_MS = 50;
 const POINTS = 400;
 
-/** The page clocks its reader: how fast it was scrolled, and the Doppler shift a 76 GHz radar would see. */
+/** The page clocks its reader: how fast it was scrolled, and the Doppler shift a 76 GHz radar would see. At rest it does nothing. */
 export default function ScrollDoppler() {
   const lineRef = useRef<HTMLParagraphElement>(null);
   const traceRef = useRef<SVGPolylineElement>(null);
@@ -23,6 +23,7 @@ export default function ScrollDoppler() {
       const [metres, seconds] = [(nextY - y) * METRES_PER_PX, (now - t) / 1000];
       [y, t] = [nextY, now];
       if (seconds > 0.4 || now < ignoreUntil) return; // the tab was asleep
+      if (metres === 0 && speeds.every((v) => Math.abs(v) < 1e-3)) return;
       way += Math.abs(metres);
       speed = (speed + metres / seconds) / 2;
       best = Math.max(best, Math.abs(speed));
@@ -30,7 +31,7 @@ export default function ScrollDoppler() {
       speeds.shift();
       if (way < 0.5 || !lineRef.current || !traceRef.current) return;
       const shift = dopplerShiftHz(RADAR_HZ, best);
-      lineRef.current.textContent = `You scrolled ${way.toFixed(1)} m of this page, at up to ${best.toFixed(1)} m/s. Our 76 GHz radar would see that as a Doppler shift of ${shift >= 1000 ? `${(shift / 1000).toFixed(1)} kHz` : `${Math.round(shift)} Hz`}.`;
+      lineRef.current.textContent = `At 96 pixels to the inch you scrolled ${way.toFixed(1)} m of this page, at up to ${best.toFixed(1)} m/s. A 76 GHz radar would see a Doppler shift of ${shift >= 1000 ? `${(shift / 1000).toFixed(1)} kHz` : `${Math.round(shift)} Hz`}.`;
       traceRef.current.setAttribute('points', speeds.map((v, i) => `${i},${(20 + (18 * v) / Math.max(0.3, best)).toFixed(1)}`).join(' '));
     }, TICK_MS);
     return () => {

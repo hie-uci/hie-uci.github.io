@@ -28,7 +28,7 @@ const modules: TutorialModule[] = [
     id: 'antenna-pattern',
     label: 'Antenna characterization',
     title: '60GHz Radar Antenna Pattern Measurement',
-    body: 'This demonstration shows the measurement of an antenna radiation pattern for a 60GHz phase-locked FMCW radar transceiver (ESSCIRC & JSSC published).',
+    body: 'This demonstration shows the measurement of an antenna radiation pattern for a 60GHz phase-locked FMCW radar transceiver, published at ESSCIRC 2023 and in JSSC 2025.',
     listTitle: 'Test Setup & Equipment',
     entries: [
       { term: 'Device Under Test (DUT)', text: '49-63 GHz FMCW Radar Transceiver with packaged antennas.' },
@@ -55,7 +55,7 @@ const modules: TutorialModule[] = [
     id: 'vco',
     label: 'Active circuits',
     title: '3.1GHz - 4.66GHz VCO Measurement',
-    body: 'Validating the performance of a wideband Voltage-Controlled Oscillator (VCO) intended for a TCAS-I paper submission. This type of measurement is critical for characterizing the purity of the local oscillator (LO) signal, verifying both phase noise and output power under room temperature conditions.',
+    body: 'Validating the performance of a wideband Voltage-Controlled Oscillator (VCO), published in IEEE TCAS-II in 2024. This type of measurement is critical for characterizing the purity of the local oscillator (LO) signal, verifying both phase noise and output power under room temperature conditions.',
     listTitle: 'Key Parameters Extracted',
     entries: [
       { term: 'Tuning Range', text: 'Sweeping the control voltage (Vtune) to verify the 3.1 - 4.66 GHz coverage.' },

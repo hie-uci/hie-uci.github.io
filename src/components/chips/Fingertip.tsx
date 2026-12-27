@@ -13,7 +13,7 @@ import { FingertipScene, type FingertipDie } from './fingertipScene';
 const DIES: FingertipDie[] = FINGERTIP.map((f) => {
   const chip = chips.find((c) => c.slug === f.slug);
   if (!chip) throw new Error(`No chip has the slug "${f.slug}"; fix src/data/fingertip.ts.`);
-  return { ...f, src: imageVariant(chip.image, 1600), ratio: chip.height / chip.width, blocks: chip.blocks };
+  return { ...f, src: imageVariant(chip.image, 1600), ratio: f.ratio ?? chip.height / chip.width, blocks: chip.blocks };
 });
 const BUTTON = 'min-h-11 rounded-md border border-[#ffffff]/30 bg-[#060a12]/50 px-4 text-sm font-semibold text-[#ffffff] hover:border-[#ffffff]';
 

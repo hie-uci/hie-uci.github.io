@@ -35,7 +35,7 @@ const NOTES: Record<string, PaperNote> = {
   },
   'jssc26-pa': {
     slug: 'd-band-power-amplifier-110-142-ghz',
-    plain: 'A CMOS power amplifier for the D band, 110 to 142 GHz, that delivers up to 19 dBm. An extra transistor in each stage puts wasted current to use, and a slotline combiner adds four outputs.',
+    plain: 'A CMOS power amplifier for the D band, 110 to 142 GHz, that delivers up to 19 dBm. A third transistor in the output stage reuses the supply current, and a slotline combiner adds four outputs.',
     keywords: ['D-band power amplifier', 'mm-wave power amplifier', 'CMOS power amplifier', '140 GHz', 'power combiner', 'cascode'],
     topics: ['power-amplifier', '6g'],
     erratum: { doi: '10.1109/JSSC.2026.3686325', text: 'The authors’ errata revise the small-signal gain to 14.9 dB and the 3 dB bandwidth to 26.5 GHz (116.3–142.8 GHz).' },
@@ -66,7 +66,7 @@ const NOTES: Record<string, PaperNote> = {
   },
   'jssc25-fmcw': {
     slug: '60-ghz-fmcw-radar-49-63-ghz',
-    plain: 'A radar chip that sweeps from 49 to 63 GHz in two steps, each held by its own phase-locked loop. With antennas beside the chip it separates objects 1.4 cm apart.',
+    plain: 'A radar chip that sweeps from 49 to 63 GHz in two steps, each held by its own phase-locked loop. With antennas beside the chip it resolves distance to 1.4 cm.',
     keywords: ['60 GHz radar', 'FMCW radar', 'mm-wave radar chip', 'V-band radar', 'phase-locked loop', 'stepped chirp', '22 nm FD-SOI'],
     topics: ['mm-wave-radar'],
   },
@@ -312,7 +312,8 @@ export const papersOn = (topic: TopicSlug) => papers.filter((p) => p.topics.incl
 export function bibtex({ id, authors, doi, publication: { title, venue, year, type } }: Paper): string {
   const kind = type === 'journal' ? 'article' : type === 'conference' ? 'inproceedings' : 'misc';
   const where = type === 'journal' ? 'journal' : type === 'conference' ? 'booktitle' : 'howpublished';
-  const plainTitle = title.replace(/[\u03bc\u00b5]/g, '{\\textmu}');   // pdfLaTeX has no Greek letters in text
-  const fields = [`title = {{${plainTitle}}}`, `author = {${authors.join(' and ')}}`, `${where} = {${venue}}`, `year = {${year}}`, `doi = {${doi}}`];
+  // pdfLaTeX has no Greek letters in text, and & % # _ mean something else to it.
+  const plain = (text: string) => text.replace(/[&%#_]/g, '\\$&').replace(/[\u03bc\u00b5]/g, '{\\textmu}');
+  const fields = [`title = {{${plain(title)}}}`, `author = {${authors.join(' and ')}}`, `${where} = {${plain(venue)}}`, `year = {${year}}`, `doi = {${doi}}`];
   return `@${kind}{${id},\n  ${fields.join(',\n  ')}\n}`;
 }

@@ -39,8 +39,8 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
   let papers: SkyPaper[] = [];
   let [W, H, dpr] = [0, 0, 1];
   let box = { l: 0, r: 0, t: 0, b: 0 };
-  let [now, playing, start, only] = [LAST_YEAR, false, 0, 0];
-  let [drawn, raf, seen, played] = [0, 0, false, false];
+  let [now, playing, elapsed, last, only] = [LAST_YEAR, false, 0, 0, 0];
+  let [drawn, lit, raf, seen, played] = [0, 0, 0, false, false];
   let hot: { work?: SkyWork; paper?: SkyPaper } | null = null;
 
   const wide = () => W > WIDE;
@@ -55,11 +55,13 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     canvas.height = layer.height = Math.round(H * dpr);
     box = { l: wide() ? 74 : 58, r: W - (wide() ? 182 : 14), t: 18, b: H - 34 };
     drawn = 0;
+    wake();
   }
 
   /** Settled stars go to their own layer once, so that a frame only draws what is new. */
   function settle() {
     if (drawn === 0) {
+      lit = 0;
       stars.setTransform(dpr, 0, 0, dpr, 0, 0);
       stars.clearRect(0, 0, W, H);
       stars.globalCompositeOperation = 'lighter';
@@ -67,6 +69,7 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     for (; drawn < papers.length && papers[drawn][0] <= now; drawn++) {
       const [year, ghz, kind] = papers[drawn];
       const on = only === 0 || kind === only;
+      if (on) lit++;
       const size = (wide() ? 1.7 : 1.15) * (on && only ? 1.35 : 1);
       stars.fillStyle = !on ? 'rgba(80,120,160,.14)' : only ? 'rgba(125,211,252,.85)' : 'rgba(86,178,236,.62)';
       stars.fillRect(X(year) - size / 2, Y(ghz) - size / 2, size, size);
@@ -133,7 +136,9 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     ctx.restore();
   }
 
-  function drawWorks(clock: number) {
+  const shown = (work: SkyWork) => only === 0 || work.kind === only;
+
+  function drawWorks() {
     for (const work of SKY_WORKS) {
       if (work.when > now) continue;
       const [x, y, age] = [X(work.when), Y(work.ghz), now - work.when];
@@ -145,8 +150,8 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
         ctx.arc(x, y, r + age * 34, 0, 2 * Math.PI);
         ctx.stroke();
       }
-      drawStar(x, y, r, still ? 1 : 0.86 + 0.14 * Math.sin(clock / 420 + work.ghz));
-      if (!work.named || !wide()) continue;
+      drawStar(x, y, r, shown(work) ? 1 : 0.22);
+      if (!work.named || !wide() || !shown(work)) continue;
       ctx.font = font(14, 600);
       ctx.textAlign = 'right';
       ctx.lineWidth = 4;
@@ -176,7 +181,7 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     ctx.fillRect(X(now) - 60, box.t, 60, box.b - box.t);
   }
 
-  function draw(clock: number) {
+  function draw() {
     settle();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -184,7 +189,7 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     ctx.drawImage(layer, 0, 0, W, H);
     if (playing) drawFlare();
     drawLines();
-    drawWorks(clock);
+    drawWorks();
     if (hot?.paper) {
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.5;
@@ -192,7 +197,7 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
       ctx.arc(X(hot.paper[0]), Y(hot.paper[1]), 6, 0, 2 * Math.PI);
       ctx.stroke();
     }
-    onTime(now, drawn);
+    onTime(now, lit);
   }
 
   function pick(e: PointerEvent) {
@@ -202,7 +207,7 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     hot = null;
     for (const work of SKY_WORKS) {
       const d = (X(work.when) - x) ** 2 + (Y(work.ghz) - y) ** 2;
-      if (work.when <= now && d < best) [best, hot] = [d, { work }];
+      if (work.when <= now && shown(work) && d < best) [best, hot] = [d, { work }];
     }
     for (let i = 0; i < drawn && !hot?.work; i++) {
       const paper = papers[i];
@@ -215,30 +220,44 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
     if (work) onHit({ title: work.label, source: `HIE Lab, ${Math.floor(work.when)}`, x: X(work.when), y: Y(work.ghz) });
     else if (paper) onHit({ title: paper[4], source: `${paper[3]}, ${Math.floor(paper[0])}`, x: X(paper[0]), y: Y(paper[1]) });
     else onHit(null);
+    wake();
   }
-  const leave = () => {
+  const leave = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return; // lifting the finger is not leaving: the name stays until the next touch
     hot = null;
     onHit(null);
+    wake();
   };
 
   function play() {
     drawn = 0;
     playing = !still;
     now = still ? LAST_YEAR : FIRST_YEAR;
-    start = performance.now();
+    elapsed = 0;
+    wake();
   }
 
-  const frame = (clock: number) => {
+  /** Asks for a frame; at rest nothing is drawn. */
+  function wake() {
+    if (raf) return;
+    last = 0;
     raf = requestAnimationFrame(frame);
-    if (!seen || !W) return;
+  }
+
+  function frame(clock: number) {
+    raf = 0;
+    if (!W) return;
     if (playing) {
-      const t = Math.min(1, (clock - start) / PLAY_MS);
-      // The library is thin before 2003: those years pass faster.
+      elapsed += last ? Math.min(50, clock - last) : 0; // a stall pauses the play and does not skip years
+      last = clock;
+      const t = Math.min(1, elapsed / PLAY_MS);
+      // There are few papers before 2003: those years pass faster.
       now = FIRST_YEAR + (LAST_YEAR - FIRST_YEAR) * (t < 0.12 ? t * 2.2 : 0.264 + ((t - 0.12) / 0.88) * 0.736);
       if (t >= 1) [playing, now] = [false, LAST_YEAR];
     }
-    draw(clock);
-  };
+    draw();
+    if (playing && seen) raf = requestAnimationFrame(frame);
+  }
 
   canvas.addEventListener('pointermove', pick);
   canvas.addEventListener('pointerdown', pick);
@@ -247,9 +266,10 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
   sizes.observe(canvas);
   const views = new IntersectionObserver(
     (entries) => {
-      const last = entries[entries.length - 1];
-      seen = last.isIntersecting;
-      if (last.intersectionRatio > 0.4 && !played && papers.length) {
+      const entry = entries[entries.length - 1];
+      seen = entry.isIntersecting;
+      if (seen) wake();
+      if (entry.intersectionRatio > 0.4 && !played && papers.length) {
         played = true;
         play();
       }
@@ -258,12 +278,12 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
   );
   views.observe(canvas);
   resize();
-  raf = requestAnimationFrame(frame);
 
   return {
     setPapers(next) {
       papers = next;
       drawn = 0;
+      wake();
       if (!seen || played) return;
       played = true;
       play();
@@ -272,11 +292,13 @@ export function createPaperSky(canvas: HTMLCanvasElement, { still, onTime, onHit
       playing = false;
       if (year < now) drawn = 0;
       now = year;
+      wake();
     },
     play,
     filter(kind) {
       only = kind;
       drawn = 0;
+      wake();
     },
     dispose() {
       cancelAnimationFrame(raf);
