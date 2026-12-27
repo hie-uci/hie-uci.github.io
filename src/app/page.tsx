@@ -338,7 +338,7 @@ export default function HomePage() {
               subtitle="A selection of integrated circuits designed and fabricated by the HIE Lab, from mm-wave radars to THz transmitters."
             />
           </Flanked>
-          <FilmBand id="module" className="mt-10 mb-14" />
+          <FilmBand id="module" className="mt-10 mb-14 [&>div]:rounded-2xl" />
           <div className="mt-10 glass-ios rounded-2xl p-2 sm:p-3">
             <ChipMarquee />
           </div>

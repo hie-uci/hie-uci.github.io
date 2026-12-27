@@ -9,15 +9,13 @@ import { useMotionMode } from '@/lib/useMotionMode';
 /** Labels and lengths over the last frame; drawn as text and SVG so they stay sharp and can be read out. */
 function Overlay({ id, cut, shown }: { id: FilmId; cut: FilmCut; shown: boolean }) {
   const film = films[id];
-  if (!film) return null;
   const { width, height } = FILM_SIZE[cut];
   return (
     <div className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${shown ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!shown}>
       <svg viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
         {film.scales.map((s) => {
-          const ends = s[cut];
-          if (!ends) return null;
-          const [[x1, y1], [x2, y2]] = ends.map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
+          const { from, to } = s[cut];
+          const [[x1, y1], [x2, y2]] = [from, to].map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
           const length = Math.hypot(x2 - x1, y2 - y1);
           const [nx, ny] = [(-(y2 - y1) / length) * 12, ((x2 - x1) / length) * 12];
           return (
@@ -33,10 +31,9 @@ function Overlay({ id, cut, shown }: { id: FilmId; cut: FilmCut; shown: boolean 
         })}
       </svg>
       {film.scales.map((s) => {
-        const ends = s[cut];
-        if (!ends) return null;
+        const [x, y] = s[cut].label;
         return (
-          <span key={s.text} className="absolute mt-2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold tabular-nums text-[#ffffff] sm:text-sm" style={{ left: `${(ends[0][0] + ends[1][0]) / 2}%`, top: `${(ends[0][1] + ends[1][1]) / 2}%` }}>
+          <span key={s.text} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-[#020305]/70 px-1.5 text-xs font-semibold tabular-nums text-[#ffffff] sm:text-sm" style={{ left: `${x}%`, top: `${y}%` }}>
             {s.text}
           </span>
         );
@@ -56,8 +53,8 @@ function Overlay({ id, cut, shown }: { id: FilmId; cut: FilmCut; shown: boolean 
 
 /**
  * A film in its own dark band. It loads when it comes near, plays once when half of it is on screen and
- * rests on its last frame, where the labels appear. Under reduced motion, or if the browser refuses to
- * play, the last frame stands in for it.
+ * rests on its last frame, where the labels appear. Until it runs, under reduced motion, and where the
+ * browser refuses to play, a still of that last frame stands in for it.
  */
 export default function FilmBand({ id, className = '' }: { id: FilmId; className?: string }) {
   const film = films[id];
@@ -69,13 +66,13 @@ export default function FilmBand({ id, className = '' }: { id: FilmId; className
   const watched = useInView(boxRef, { once: true, amount: 0.5 });
   const [ended, setEnded] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     if (!watched || still) return;
     videoRef.current?.play().catch(() => setRefused(true)); // Low Power Mode and some browsers block autoplay
   }, [watched, still, cut]);
 
-  if (!film) return null;
   const { width, height } = FILM_SIZE[cut];
   const atEnd = still || refused || ended;
   const replay = () => {
@@ -91,15 +88,16 @@ export default function FilmBand({ id, className = '' }: { id: FilmId; className
     <figure className={className}>
       <div ref={boxRef} className="relative w-full overflow-hidden bg-[#020305]" style={{ aspectRatio: `${width} / ${height}` }}>
         {!still && (
-          <video key={cut} ref={videoRef} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload={near ? 'auto' : 'none'} src={near ? `/films/${id}-${cut}.mp4` : undefined} onEnded={() => setEnded(true)} onError={() => setRefused(true)} aria-label={film.headline} />
+          <video key={cut} ref={videoRef} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload={near ? 'auto' : 'none'} src={near ? `/films/${id}-${cut}.mp4` : undefined} onPlaying={() => setStarted(true)} onEnded={() => setEnded(true)} onError={() => setRefused(true)} aria-label={film.headline} />
         )}
-        {(still || refused) && (
+        {/* The last frame stands in until the film runs, so its dark opening does not look like a video that failed to load. */}
+        {near && (
           // eslint-disable-next-line @next/next/no-img-element -- the film's own last frame, already sized for this cut
-          <img src={`/films/${id}-${cut}.webp`} alt={film.headline} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={`/films/${id}-${cut}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${still || refused || !started ? 'opacity-100' : 'opacity-0'}`} />
         )}
         <Overlay id={id} cut={cut} shown={atEnd} />
         {!still && atEnd && (
-          <button type="button" onClick={replay} className="absolute bottom-3 right-3 rounded-md bg-black/60 px-3 py-1.5 text-xs font-semibold text-[#ffffff]/90 transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:bottom-5 sm:right-5">
+          <button type="button" onClick={replay} className="absolute bottom-3 left-3 rounded-md bg-black/60 px-3 py-1.5 text-xs font-semibold text-[#ffffff]/90 transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:bottom-5 sm:left-5">
             {refused ? 'Play' : 'Play again'}
           </button>
         )}

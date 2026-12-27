@@ -21,6 +21,10 @@
 # resized images, made from public/images by scripts/build-images.mjs
 /public/img/
 
+# film frames and test renders
+/films/out/
+__pycache__/
+
 # production
 /build
 
