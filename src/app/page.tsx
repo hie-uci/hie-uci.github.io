@@ -8,6 +8,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import WaveformDivider from '@/components/WaveformDivider';
 import SectionHeader from "@/components/SectionHeader";
 import ChipMarquee from '@/components/ChipMarquee';
+import Logo from '@/components/Logo';
 import FilmBand from '@/components/FilmBand';
 import SpectrumTour from '@/components/spectrum/SpectrumTour';
 import ResearchVisual from '@/components/ResearchVisual';
@@ -234,14 +235,7 @@ export default function HomePage() {
             className="rise-in flex justify-center mb-6 pointer-events-auto"
             style={{ animationDelay: '0.06s' }}
           >
-            <Image
-              src="/images/logo/hie-logo.png"
-              alt="HIE Lab Logo"
-              width={120}
-              height={40}
-              className="object-contain"
-              priority
-            />
+            <Logo label="HIE Lab logo" className="h-20 w-auto" />
           </div>
 
           {/* Affiliation, as a line of text rather than a pill */}

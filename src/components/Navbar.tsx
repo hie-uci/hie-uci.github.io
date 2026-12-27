@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from '@/components/Link';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { Lock } from 'lucide-react';
+import Logo from '@/components/Logo';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 
 // The member portal is a separate application on its own domain, not a route of
@@ -105,14 +105,9 @@ export default function Navbar() {
               aria-label="HIE Lab home"
               className="group flex shrink-0 items-center"
             >
-              <Image
-                src="/images/logo/hie-logo.png"
-                alt="HIE Lab logo"
-                width={52}
-                height={48}
-                className="h-10 w-auto object-contain transition-all duration-500 group-hover:opacity-90 lg:h-12 dark:saturate-150 dark:brightness-110"
-                priority
-              />
+              {/* Between 1024 and 1100 px the full menu leaves room for the chip alone. */}
+              <Logo className="h-8 w-auto transition-opacity duration-300 group-hover:opacity-85 lg:h-9 lg:max-[1100px]:hidden" />
+              <Logo mark className="hidden h-9 w-auto transition-opacity duration-300 group-hover:opacity-85 lg:max-[1100px]:block" />
             </Link>
 
             <div className="hidden items-center lg:flex">
