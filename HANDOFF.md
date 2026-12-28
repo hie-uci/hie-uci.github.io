@@ -23,8 +23,9 @@
 - [ ] **Next session, asked for by the maintainer:** take shapes from the lab's own layout files, where they exist, to correct and complete
       the 3D models. The plan, the list of files and the limits are in the maintainer's private notes, not here. Two rules for this public
       repository: no process data in any form, and nothing taken from a layout is pushed without an explicit yes.
-- [ ] The maintainer looks at the branch, decides on the cats (`/topics/terahertz/`) and the AI game (`/topics/ai-circuit-design/`),
-      and says whether to deploy.
+- [ ] **Do not deploy yet** (maintainer, 2026-12-27): this branch goes live together with the layout round. Then ask once more before
+      merging into `main` and pushing.
+- [ ] Still to be decided by the maintainer: the cats (`/topics/terahertz/`) and whether the game on `/topics/ai-circuit-design/` may stay.
 - [ ] Everything once on a real phone. Safari's engine has seen the new parts, not a real Safari.
 - [ ] Four die photos are not in proportion (88 GHz oscillator 30 % too tall, 76–82 GHz VCO 11 % and class-D VCO 5 % too wide,
       0.48 THz doubler 7 % too wide). The 3D models have the right proportions. A better scan from the authors would fix both.

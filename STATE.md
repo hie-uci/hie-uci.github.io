@@ -9,7 +9,7 @@ Last updated: 2026-12-27
 > **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home; a page per paper and per
 > topic; search titles, structured data and share cards. Google has read the new sitemap: 107 pages, before 11.
 
-> **2026-12-27, branch `feature/ideas-merge`, NOT deployed, waiting for the maintainer's yes:** new parts added to the existing
+> **2026-12-27, branch `feature/ideas-merge`, NOT deployed; it goes live together with the next round (maintainer, 2026-12-27):** new parts added to the existing
 > pages (nothing replaced), and the confirmed errors of a page-by-page check corrected. See "Added on this branch" below.
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
