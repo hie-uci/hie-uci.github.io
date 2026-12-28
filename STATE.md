@@ -101,7 +101,7 @@ git -c credential.https://github.com.helper= \
 ## Site map
 
 `/` · `/research` · `/research-projects` (redirect) · `/rf-toolbox` and `/rf-toolbox/<tool>` · `/measurement-tutorial` ·
-`/publications` and `/publications/<paper>` · `/topics/<topic>` · `/spectrum` · `/team` · `/chip-gallery` and `/chip-gallery/<chip>` · `/news` · `/teaching` · `/contact` ·
+`/publications` and `/publications/<paper>` · `/topics` (Explore) and `/topics/<topic>` · `/spectrum` · `/team` · `/chip-gallery` and `/chip-gallery/<chip>` · `/news` · `/teaching` · `/contact` ·
 `/available-positions` · a 404 page (`not-found.tsx`)
 
 Plus `robots.ts` and `sitemap.ts` (generated at build).
@@ -121,8 +121,9 @@ line in `ToolView.tsx` (the type checker asks for it).
 |---|---|
 | Publications | `src/data/publications.ts`; an `id` on a paper that another page points at (`getPublication`) |
 | A paper's page: plain words, keywords, topics | `src/data/papers.ts` by publication `id`; DOI, full names and abstract in `paperRecords.json` (from OpenAlex and Crossref) |
-| Topic pages | `src/data/topics.ts` |
-| Chips: specs, block boxes, papers, uses, film | `src/data/chips.ts` (gallery, marquee, chip pages and sitemap read it) |
+| Topic pages, and their order and words on the Explore page | `src/data/topics.ts`, `src/data/explore.ts` |
+| Chips: specs, papers, uses, film | `src/data/chips.ts` (gallery, marquee, chip pages and sitemap read it) |
+| A chip's tour: its parts, what each does, numbers, boxes on the photo, ways of the signal | `src/data/chipTours.ts`. New words need nothing else; new boxes or parts need new pictures (`films/README.md`) |
 | Films: captions, labels on the last frame | `src/data/films.ts`; files in `public/films/`, source in `films/` |
 | Work on the frequency axis | `src/data/spectrumWorks.ts` |
 | News | `src/data/news.ts` (Home shows the first seven) |
@@ -137,7 +138,7 @@ line in `ToolView.tsx` (the type checker asks for it).
   and `build`) makes 320, 800 and 1600 px WebP copies in `public/img` (not tracked); `src/lib/imageLoader.ts` picks one.
   `imageVariant()` gives the address for an `<img>` or a texture. Remote images need `unoptimized`.
 - `PageHero` is every subpage's banner; `JustifiedRows` lays out galleries uncropped; `Lightbox` renders on `<body>`.
-- `src/components/chips/` — `DieExplorer` (blocks light up on the photo), `ChipInUse` (Home's line drawings),
+- `src/components/chips/` — `ChipTour` (the chip pages' stage, see "Added on this branch"), `ChipInUse` (Home's line drawings),
   `ghosts/` (the 25/75 GHz radar's angle finding, model in `src/lib/ditheredArray.ts`, tested against the numbers printed in
   the paper; ΔΦ turns the 75 GHz pattern, Fig. 11b).
 - `src/components/spectrum/` — the corridor on `/spectrum`: `corridorScene.ts` (three.js), `SpectrumMap` (SVG). The
@@ -178,7 +179,7 @@ line in `ToolView.tsx` (the type checker asks for it).
   the instrument tokens (`--ink`, `--trace`, `--line`, …) defined in `globals.css` with
   the site palette, and size themselves with container queries because the toolbox
   content column is narrower than the viewport.
-- `src/lib/` — the only tested code: `cascadeMath.ts`, `rfMath.ts`,
+- `src/lib/` — tested code (the content in `src/data/` has a few tests too): `cascadeMath.ts`, `rfMath.ts`,
   `sParameterEngine.ts`, `arrayPattern.ts`, `fmcw.ts`, `patchAntenna.ts`, `rfCalculators.ts`
   (the smaller calculators' formulas), `urlParams.ts` (each file with a `.test.ts`), plus the
   client hooks `useUrlState.ts`,
@@ -195,14 +196,21 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | Where | What | Code |
 |---|---|---|
 | Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
-| Chip pages | "See it in 3D" raises the metal from the photo | `components/chips/Chip3D.tsx`, `chipStage.ts` (motion, camera), `chipScene.ts`, `studioLight.ts`; outlines in `lib/chipModel.ts`, framing in `lib/fitView.ts` (both tested); models in `public/chips3d/<slug>.json` |
+| Chip pages | the die photograph stands up into a 3D model; a tour then flies to every part, names it and explains it, and the ways of the signal run over the chip (gold sent, blue received, white reference) | `components/chips/ChipTour.tsx` (page), `chipStage.ts` (camera, flights), `chipScene.ts`, `chipShader.ts`, `studioLight.ts` (light); in `lib/`: `chipModel.ts` (outlines), `chipViews.ts` (cameras), `focusLight.ts`, `tagLayout.ts`, all tested; models in `public/chips3d/<slug>.json` |
 | Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts` (motion, input), `fingertipPaint.ts` (WebGL 2), paths and pace in `lib/zoomPath.ts` (tested), sizes in `data/fingertip.ts` (tested against `chips.ts`); `public/fingertip/print.webp` is computed, nobody's: alpha holds the ridges, colour the ink |
 | `/spectrum` | 7,753 papers by year and by the frequency in their titles, our chips as gold stars | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` (tested: whole titles, none of ours) |
 | Everywhere | the new logo, chosen by the maintainer from ten (2026-12-27); two more ideas are kept in `archive/images/logo/ideas/` | `components/Logo.tsx`, `app/icon.svg` |
+| `/topics/`, "Explore" in the menu | the eleven figures as one story in four chapters, linked from Home, RF Toolbox and Teaching | `app/topics/page.tsx`, `data/explore.ts`, `components/home/ExploreStrip.tsx`; pictures in `public/images/topics/` |
 | Topic pages | one playable figure each, silent | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
 
-- **3D chips come from the published die photos only.** Heights are display levels. Layout databases and process data stay out;
+- **3D chips come from the published die photos only** (the maintainer wants to use the lab's own layouts next; see `HANDOFF.md`). Heights are display levels. Layout databases and process data stay out;
   `chipModel.test.ts` fails on such words. Each file lists what is imagined.
+- **Every stop of a tour is a path-traced picture; the live view flies between them.** Both use the same model, cameras and lamps, so
+  they lie on top of each other. Without WebGL the pictures alone tell the tour. A changed camera, lamp, model or box means new
+  pictures: `films/README.md` says which.
+- **What a tour says was checked against the paper, twice.** Where no paper or photo label settles a thing the text says so, or leaves it
+  out. The maintainer has the source of every sentence and the open questions per chip; they are not in this repository.
+- `blocks` in `chips.ts` (names on the fingertip) are the larger boxes of the tours; a test compares them.
 - **A new paper needs a news line:** `papers.test.ts` fails when a journal or conference paper since 2026 is not in `news.ts`.
 - Each added part sits in `components/Contained.tsx`: if its file does not load or its shader fails, the page stays and only the part is missing.
 - Papers named under a research thrust: `src/data/thrustPapers.ts`, linked to their own pages.
@@ -212,8 +220,9 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **133 tests, 0 fail** on the branch (node:test over `src/lib/*.test.ts`) |
-| `npm run build` | 113 pages; every page at 1440 and 390 px without console errors, no dead internal link |
+| `npm test` | **144 tests, 0 fail** on the branch (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
+| A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
 
 ## RF Toolbox models (every tool audited 2026-09-24)
