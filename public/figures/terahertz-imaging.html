@@ -212,7 +212,7 @@ function labels(s){
  $('knob').setAttribute('transform',`translate(${u*barW})`);$('near').setAttribute('gradientTransform',`translate(${u*barW})`);
  MARKS.forEach(m=>m.b.classList.toggle('on',Math.abs(u-m.u)<.012));
  const clear=L.text.filter(t=>f>t[3]-.001).map(t=>t[0]).join(' ');
- say($('bar'),f.toFixed(2),`${f.toFixed(2)} terahertz, spot ${width.toPrecision(2)} millimetres. ${clear?'Readable: '+clear:'Nothing is readable'}.`);
+ say($('bar'),f.toFixed(2),`${f.toFixed(2)} terahertz, spot ${width.toPrecision(2)} millimeters. ${clear?'Readable: '+clear:'Nothing is readable'}.`);
  say($('pic'),Math.round(line*100),Math.round(line*100)+' percent')}
 
 /* ---- movement ---- */

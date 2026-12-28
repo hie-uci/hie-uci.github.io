@@ -207,7 +207,7 @@ function draw(){
   num.firstChild.textContent=B.toFixed(1);
   num.lastChild.textContent=B>B_MAX-.05?'the last row needs 15\u00a0GHz':`reads down to ${d.toFixed(1)}\u00a0cm`;
   knob.setAttribute('aria-valuenow',B.toFixed(1));
-  knob.setAttribute('aria-valuetext',`${B.toFixed(1)} gigahertz, tells ${d.toFixed(1)} centimetres apart, ${rows.filter(o=>o.two).length} of 6 rows seen as two`);
+  knob.setAttribute('aria-valuetext',`${B.toFixed(1)} gigahertz, tells ${d.toFixed(1)} centimeters apart, ${rows.filter(o=>o.two).length} of 6 rows seen as two`);
 }
 function judge(){ // one or two, for every row
   const d=gapAt(q);

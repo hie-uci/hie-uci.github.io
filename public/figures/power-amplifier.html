@@ -241,7 +241,7 @@ function draw(){
  drawLight(bx);drawDots(number);drawEdge();drawWave();drawWords();drawBall(bx,by);
  x.textAlign='center';x.fillStyle=INK;x.strokeStyle=GROUND;x.lineWidth=9;x.lineJoin='round';x.font=`700 ${number.size}px ${DISPLAY}`;
  x.strokeText(number.text,number.cx,number.y);x.fillText(number.text,number.cx,number.y);
- const say=`${footNumber(bx).replace('mW','milliwatts')} on average, readable up to ${number.text.replace('m','metres')}`;
+ const say=`${footNumber(bx).replace('mW','milliwatts')} on average, readable up to ${number.text.replace('m','meters')}`;
  if(drive.getAttribute('aria-valuetext')!==say)drive.setAttribute('aria-valuetext',say);
 }
 

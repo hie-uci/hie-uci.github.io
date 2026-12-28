@@ -114,7 +114,7 @@ const NOTES: Record<string, PaperNote> = {
   },
   'sscl18-osc': {
     slug: '88-ghz-oscillator',
-    plain: 'An 88 GHz oscillator that turns 19.4% of its supply power into signal, 7.5 dBm, in an area of 200 by 140 µm.',
+    plain: 'An 88 GHz oscillator that turns up to 19.4% of its supply power into signal and delivers up to 7.5 dBm, in an area of 200 by 140 µm.',
     keywords: ['mm-wave oscillator', '88 GHz', 'high-efficiency oscillator', 'W-band', 'SiGe BiCMOS'],
     topics: ['vco'],
   },

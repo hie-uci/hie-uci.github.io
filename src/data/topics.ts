@@ -37,7 +37,7 @@ export const TOPICS = [
     name: 'Voltage-Controlled Oscillators (VCO)',
     question: 'What is a VCO?',
     answer: 'A voltage-controlled oscillator makes the carrier wave of a radio or a radar, and a control voltage sets its frequency. A good one is pure, which engineers call low phase noise. It also tunes over a wide range and uses little power, and gaining one of these usually costs another.',
-    ours: 'Our oscillators cover 3.1 GHz to 232 GHz. One runs on 495 µW, another turns 19.4% of its supply power into an 88 GHz signal, and a third tunes from 174 to 232 GHz.',
+    ours: 'Our oscillators cover 3.1 GHz to 232 GHz. One runs on 495 µW, another turns up to 19.4% of its supply power into an 88 GHz signal, and a third tunes from 174 to 232 GHz.',
     chips: ['class-d-vco', '76-82-ghz-vco', '88-ghz-oscillator', '174-232-ghz-vco'],
     tools: ['phase-noise-jitter', 'pll-loop-filter'],
   },

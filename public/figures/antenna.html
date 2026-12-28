@@ -234,7 +234,7 @@ function draw(){
   const L=2*hs,fs=f<9.95?f.toFixed(1):String(Math.round(f)),ls=num(L),o=OURS.findIndex(q=>f>=q[0]&&f<=q[1]),wd=n<2?0:WIDE[n-2][Math.round(Math.abs(aim)*360/TAU)],key=fs+ls+num(la,19.95)+n+(like?like[2]:'')+o+helped+wd;
   if(key!==shown){shown=key;lay.sw=0;$('o').innerHTML=fs+' <small>GHz</small>';$('wl').textContent='wave '+num(la,19.95)+' mm';const q=$('size').children;q[0].textContent=ls+' mm';q[1].textContent=n<2?'one antenna':`each of ${n*n} antennas`;if(like)q[2].textContent=like[2];q[2].style.opacity=like?1:0;
     A.firstChild.textContent=helped?(W<560||!wd?'':`beam ${wd}° wide`):'aim the beam';$('ours').textContent=o<0?'Gold marks: antennas from our lab':OURS[o][2];document.querySelectorAll('.band').forEach(b=>b.classList.toggle('on',f>=+b.dataset.a&&f<=+b.dataset.b));
-    $('f').setAttribute('aria-valuetext',`${fs} gigahertz, ${n<2?'one antenna':n*n+' antennas'}, ${ls} millimetres wide${like?', '+like[2]:''}`)}
+    $('f').setAttribute('aria-valuetext',`${fs} gigahertz, ${n<2?'one antenna':n*n+' antennas'}, ${ls} millimeters wide${like?', '+like[2]:''}`)}
   if(!lay.sw)lay.sw=$('size').offsetWidth;
   $('k').style.transform=`translateX(${(z*lay.tw).toFixed(1)}px)`;
 }
