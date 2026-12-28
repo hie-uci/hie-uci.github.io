@@ -1,13 +1,14 @@
-# HANDOFF — 2026-12-27, late night
+# HANDOFF — 2026-12-28
 
 ## Current state
 
-- **Live** on https://hie.eng.uci.edu: `main`, sixth release of the day (`feature/cards-play` merged); nothing waits. What the six
+- **Live** on https://hie.eng.uci.edu: `main`, sixth release of 2026-12-27 (`feature/cards-play` merged). What the six
   brought: `STATE.md`, top and "Added in the third release".
+- 2026-12-28: Mahdi Alesheikh moved to the PhD alumni on `/team` (branch `feature/team-alumni`, fast-forwarded into `main`).
 - Newest: on Home every research card plays as soon as it is seen, rests 2.4 s on its last picture and starts again. All five films have
   60 pictures a second, and so has the page while they play, on a desktop and on a six times slower phone.
 - Nothing is being rendered. A dev server may still run on port 3000.
-- Never checked on a real phone or in a real Safari: anything of this day.
+- Never checked on a real phone or in a real Safari: anything of 2026-12-27.
 
 ## Important context
 
@@ -21,6 +22,7 @@
 
 ## Next steps
 
+- [ ] Mahdi's card on `/team`: start year and present position, from the maintainer.
 - [ ] For the maintainer to decide: the cats (`/topics/terahertz/`) and the game on `/topics/ai-circuit-design/` (both live for now);
       a layout-based model of the 50–60 GHz radar, which has no paper; the four card films drawn at 24 pictures a second drawn anew at 60
       (they repeat pictures now).

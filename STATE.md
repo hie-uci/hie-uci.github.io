@@ -1,6 +1,6 @@
 # STATE — HIE Lab public website
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 > **2026-12-27: the site upgrade is live** (`feature/site-upgrade`, fast-forwarded into `main` at `e3c0cae`; every CDN node
 > checked). It added chip pages, four path-traced films, the frequency corridor, the ghost-target experiment, one page per RF
@@ -344,6 +344,8 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 
 ## Open
 
+- [ ] Team: Mahdi Alesheikh is among the PhD alumni since 2026-12-28. Still missing: the start year (the card says "Ph.D., 2026"
+      until then) and the present position.
 - [ ] `AGENTS.md`'s "Content Data Locations" duplicates the table above — one of the two
       should point at the other rather than drifting separately.
 - [ ] Continued expansion of the RF Toolbox and the measurement video resources
