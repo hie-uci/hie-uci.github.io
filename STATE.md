@@ -164,6 +164,11 @@ line in `ToolView.tsx` (the type checker asks for it).
 - `src/components/home/` — `HeroDieField`: the hero's die photos as slabs in depth, on the RF Toolbox's stage runtime, from the list in
   `heroDies.ts` (the flat mosaic stays as first paint and fallback; `requireGpu`, not on phones or under reduced motion). `CardFilm`: the
   short films on the five research cards. The live radar scene that stood on the radar card until 2026-12-27 is in `archive/components/`.
+- **Smooth on slow phones** (maintainer, 2026-12-27), without a change to the look. Opening a chip's live view is cut into short steps
+  (`lib/inPieces.ts`), its shaders are readied material by material beside the page's work, and the first drawing goes into one point of the
+  canvas itself, because another target would make the browser translate every shader again. In flight, slow graphics get fewer points
+  (`lib/pace.ts`, tested); at rest the path-traced picture stays sharp and nothing is drawn at all. The live views follow the screen's own
+  rate, 60 or 120 a second; new films are made at 60, which every screen divides evenly.
 - **What plays by itself on Home, and when** (maintainer, 2026-12-27: "根据人们看这个网页的观感来"): a film starts when half of it is in view, waits
   while it is out of sight, rests on its best picture, and plays again for a reader who comes back (`FilmBand`). On the research cards one
   film runs at a time (`lib/useTurns.ts`); the one under the pointer goes first. Nothing needs a hover to be found.
@@ -227,7 +232,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **146 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **150 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |

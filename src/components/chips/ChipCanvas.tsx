@@ -54,6 +54,7 @@ export default function ChipCanvas({ slug, name, image, parts, cut, stop, photoA
         photoAt: () => latest.current.photoAt(),
         onArrive: (at) => latest.current.onArrive(at),
         onLeave: () => latest.current.onLeave(),
+        onTooSlow: () => latest.current.onFail(),
       });
       stage.current = next;
       next.go(latest.current.stop);

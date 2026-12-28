@@ -4,6 +4,8 @@ import { BASE_PATH } from '@/lib/basePath';
 import type { ChipModel } from '@/lib/chipModel';
 import { between, closeUp, covering, FRAMES, overview, type Area, type Cut, type Stand } from '@/lib/chipViews';
 import { imageVariant } from '@/lib/imageLoader';
+import { inPieces } from '@/lib/inPieces';
+import { Pace } from '@/lib/pace';
 import { glide } from '@/lib/zoomPath';
 import { BACKDROP, ChipScene, prepareStudio, type ChipFiles } from './chipScene';
 import { faceStudio } from './studioLight';
@@ -35,6 +37,8 @@ interface StageOptions {
   onArrive(stop: number): void;
   /** The camera leaves its stop, or a hand turns the chip. */
   onLeave(): void;
+  /** The graphics cannot keep up: the page had better show its pictures only. */
+  onTooSlow(): void;
 }
 
 /** A camera on the stage: its stand, field of view, and where in the picture the point it looks at lies. */
@@ -92,10 +96,11 @@ export class ChipStage {
   private shot: Shot | null = null;
   private stopFrame: (() => void) | null = null;
   private gone = false;
-  private readonly tidy: () => void;
+  /** Where graphics are slow the flights get fewer points; at rest the path-traced picture is as sharp as ever. */
+  private readonly pace = new Pace();
+  private tidy: () => void = () => undefined;
 
   constructor(private readonly runtime: StageRuntime, private readonly o: StageOptions) {
-    this.tidy = prepareStudio(runtime);
     const { scene, camera, renderer, controls } = runtime;
     scene.onBeforeRender = () => {
       if (!this.chip) return;
@@ -107,33 +112,53 @@ export class ChipStage {
     controls?.addEventListener('start', this.onGrab);
   }
 
-  /** Loads and builds the chip; it goes to the stop asked for in the meantime. */
+  /**
+   * Loads and builds the chip; it goes to the stop asked for in the meantime. A slow phone needs a good part of a second for it, so
+   * the work is cut into short steps and the page goes on scrolling between them.
+   */
   async open(slug: string, image: string) {
     const { renderer, scene, camera } = this.runtime;
+    const breathe = inPieces(0);
     const loaded = await load(slug, image);
     if (this.gone) return;
+    this.tidy = prepareStudio(this.runtime);
+    await breathe();
     const { width, height } = loaded.photo.image as HTMLImageElement;
-    const chip = new ChipScene(loaded, width / height);
+    const chip = await ChipScene.of(loaded, width / height);
+    if (this.gone) return this.discard(chip);
     chip.raise(1);
-    // The shaders are compiled beside the page's own work.
-    await renderer.compileAsync(chip.root, camera, scene);
+    // The shaders are compiled beside the page's own work, one material after the other.
+    const ready: Promise<unknown>[] = [];
+    for (const mesh of chip.meshes()) {
+      ready.push(renderer.compileAsync(mesh, camera, scene));
+      await breathe();
+    }
+    ready.push(chip.readyMirror(renderer, scene, camera));
+    await Promise.all(ready);
+    await breathe();
     if (this.gone) return this.discard(chip);
     this.chip = chip;
     scene.add(chip.root);
     this.warmUp();
-    this.go(this.wanted);
+    await breathe();
+    if (!this.gone) this.go(this.wanted);
   }
 
-  /** Draws the raised chip once where nobody sees it: shapes and pictures reach the graphics card now, not during the first flight. */
+  /**
+   * Draws the raised chip once into a single point of the canvas: shapes and pictures reach the graphics card now, not during the first
+   * flight. On the canvas itself, because for any other target the browser would have to translate every shader again.
+   */
   private warmUp() {
     const { renderer, scene, camera } = this.runtime;
-    const unseen = new THREE.WebGLRenderTarget(16, 16);
+    const whole = renderer.getViewport(new THREE.Vector4());
     this.stand(this.shotOf(0));
     this.shot = null;
-    renderer.setRenderTarget(unseen);
+    renderer.setViewport(0, 0, 1, 1);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.setScissorTest(true);
     renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
-    unseen.dispose();
+    renderer.setScissorTest(false);
+    renderer.setViewport(whole);
   }
 
   /** 0: the whole chip; 1 and up: a part; -1: down into the flat photo. `at once` skips the way there. */
@@ -190,9 +215,18 @@ export class ChipStage {
   private play(frame: ((elapsed: number) => void) | null) {
     this.stopFrame?.();
     this.stopFrame = null;
+    this.pace.rest();
     if (!frame) return;
     let elapsed = 0;
-    this.stopFrame = this.runtime.onFrame((_, dt) => frame((elapsed += dt)));
+    let last = performance.now();
+    this.stopFrame = this.runtime.onFrame((_, dt) => {
+      const now = performance.now();
+      const share = this.pace.step((now - last) / 1000);
+      last = now;
+      if (share === 0) return this.o.onTooSlow();
+      if (share !== null) this.runtime.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * share);
+      frame((elapsed += dt));
+    });
   }
 
   private raise(lift: number) {

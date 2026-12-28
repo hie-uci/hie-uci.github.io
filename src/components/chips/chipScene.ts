@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { StageRuntime } from '@/components/rf/three/stageRuntime';
 import { bevelOf, heights, outlines, PLATE, SLAB, strand, unitsPerMm, type ChipModel, type Metal, type Outline, type Vec } from '@/lib/chipModel';
 import type { Area } from '@/lib/chipViews';
+import { inPieces } from '@/lib/inPieces';
 import { COLUMNS, focusLight } from '@/lib/focusLight';
 import { chipLight, dress, type ChipLight } from './chipShader';
 import { studioEnvironment } from './studioLight';
@@ -40,6 +41,11 @@ function lightTexture(map: Float32Array): THREE.DataTexture {
   texture.needsUpdate = true;
   return texture;
 }
+
+const placing = ({ mm }: ChipModel): Place => {
+  const k = unitsPerMm(mm);
+  return ([x, y]) => new THREE.Vector2((x - mm[0] / 2) * k, (mm[1] / 2 - y) * k);
+};
 
 function shapeOf(outer: Vec[], holes: Vec[][], place: Place): THREE.Shape {
   // ExtrudeGeometry faces the walls of a hole the right way only when the rim runs counter-clockwise and the hole clockwise.
@@ -86,12 +92,19 @@ export class ChipScene {
   private was: Float32Array;
   private is: Float32Array;
 
+  /** Making the solids takes a slow phone some tenths of a second. In short pieces, so that the page goes on answering. */
+  static async of(files: ChipFiles, aspect: number): Promise<ChipScene> {
+    const chip = new ChipScene(files, aspect);
+    await chip.buildMetal(files.model);
+    return chip;
+  }
+
   /** `aspect`: width over height of the photo on the page. Some photos are printed squeezed; the die takes on its true proportions while it rises. */
-  constructor({ model, photo, shade, look }: ChipFiles, aspect: number) {
+  private constructor({ model, photo, shade, look }: ChipFiles, aspect: number) {
     const k = unitsPerMm(model.mm);
     [this.width, this.depth] = [model.mm[0] * k, model.mm[1] * k];
     this.squeeze = this.width / aspect / this.depth;
-    const place: Place = ([x, y]) => new THREE.Vector2((x - model.mm[0] / 2) * k, (model.mm[1] / 2 - y) * k);
+    const place = placing(model);
     this.light.uDie.value.set(this.width, this.depth);
     this.light.uAo.value = shade;
     this.light.uLook.value = look;
@@ -100,7 +113,6 @@ export class ChipScene {
     this.moveLight([]);
 
     this.buildBody(model, place);
-    this.buildMetal(model, place);
     // The photo lies on the metal and fades while it rises. Unlit: flat, it looks exactly like the photo on the page. Nothing is
     // ever above it, so it needs no depth test; with one, the metal just below would flicker through.
     this.sheet = new THREE.Mesh(new THREE.PlaneGeometry(this.width, this.depth).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: photo, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
@@ -123,21 +135,43 @@ export class ChipScene {
     if (model.windows) sheets(model.windows.items.map(({ outer, holes = [] }) => shapeOf(outer, holes, place)), PLATE / 2, polished(model.windows.colour, WINDOW, this.light, 'clear'));
   }
 
-  private buildMetal(model: ChipModel, place: Place) {
+  private async buildMetal(model: ChipModel) {
+    const [place, pause] = [placing(model), inPieces()];
     const bins = new Map<Metal, THREE.BufferGeometry[]>();
     for (const part of model.parts) {
       const bin = bins.get(part.mat) ?? [];
       bins.set(part.mat, bin);
       const [base, thickness] = heights(part);
-      for (const o of outlines(part)) bin.push(extrude(o, place, base, thickness, bevelOf(o, thickness, unitsPerMm(model.mm))));
+      for (const o of outlines(part)) {
+        bin.push(extrude(o, place, base, thickness, bevelOf(o, thickness, unitsPerMm(model.mm))));
+        await pause();
+      }
     }
     const add = (to: THREE.Group, geometries: THREE.BufferGeometry[], name: Metal) => {
       const [color, roughness] = METALS[name];
       to.add(new THREE.Mesh(mergeGeometries(geometries), dress(new THREE.MeshStandardMaterial({ color, metalness: 1, roughness }), this.light, 'metal')));
       geometries.forEach((g) => g.dispose());
     };
-    bins.forEach((geometries, name) => add(this.metal, geometries, name));
+    for (const [name, geometries] of bins) {
+      add(this.metal, geometries, name);
+      await pause();
+    }
     if (model.wires?.length) add(this.wires, model.wires.map((w) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strand(w, model.mm).map((p) => new THREE.Vector3(...p))), 30, 0.02, 8)), 'gold');
+  }
+
+  meshes(): THREE.Object3D[] {
+    const all: THREE.Object3D[] = [];
+    this.root.traverse((o) => { if (o instanceof THREE.Mesh) all.push(o); });
+    return all;
+  }
+
+  /** Readies the metal's shaders for the mirror picture, which the browser translates apart from those for the screen. */
+  readyMirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): Promise<unknown> {
+    const target = renderer.getRenderTarget();
+    renderer.setRenderTarget(this.mirror);
+    const ready = renderer.compileAsync(this.metal, camera, scene);
+    renderer.setRenderTarget(target);
+    return ready;
   }
 
   /** 0: the flat photo; 1: the metal at its full height. */

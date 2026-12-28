@@ -13,6 +13,15 @@
   the maintainer's private notes.
 - Gates: see `STATE.md`, "Quality gates".
 
+## In work: branch `feature/smoother-film` (2026-12-27, night, not deployed)
+
+- The maintainer asked for smoother motion without a change to the design, and found the AI card's film "毫无章法": devices must look like
+  real transistors, transformers and inductors, and placement and routing must follow how such circuits are laid out.
+- Done: `films/amplifier.py` (the drawing: GSG pads, input transformer, transistor pair, spiral loads, series capacitors, second pair,
+  output transformer, all mirrored about the axis), the new film `layout` in `films/cards.py` (60 a second), `flight.py` at 60 a second,
+  the live view's opening in short steps. Longest block on a six times slower processor: 378 to 127 ms and 326 to 109 ms.
+- Left: encode both films, look at them, all gates, show the maintainer, deploy after their yes. Then perhaps the other card films at 60.
+
 ## Important context
 
 - The maintainer previews every visual change and says when to deploy (`git push origin main` as `hie-uci`, after merging the branch).
