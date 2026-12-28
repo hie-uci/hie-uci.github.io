@@ -255,13 +255,14 @@ def look(name):
 
 
 def encode():
+    """Every film gets 60 pictures a second; one drawn at 24 repeats some. Two slower films in sight make Chrome slow the whole page to 30."""
     kept = Path.home() / "scratch/hie-lab-films"
     jobs = {"layout": (OUT / "layout", 0, LAYOUT_FRAMES - 1), "crystal": (OUT / "crystal", 0, FRAMES - 1)} | {name: (kept / f"{film}-wide", round(a * FPS), round(b * FPS) - 1) for name, (film, a, b) in CUTS.items()}
     for name, (folder, first, last) in jobs.items():
         if sys.argv[2:] and name not in sys.argv[2:]:
             continue
         target = c.ROOT / f"public/films/card-{name}"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(LAYOUT_FPS if name == "layout" else FPS), "-start_number", str(first), "-i", str(folder / "%04d.png"), "-frames:v", str(last - first + 1), "-vf", f"scale={SIZE[0]}:{SIZE[1]}:flags=lanczos", "-c:v", "libx264",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(LAYOUT_FPS if name == "layout" else FPS), "-start_number", str(first), "-i", str(folder / "%04d.png"), "-vf", f"trim=end_frame={last - first + 1},scale={SIZE[0]}:{SIZE[1]}:flags=lanczos,fps={LAYOUT_FPS}", "-c:v", "libx264",
                         "-preset", "veryslow", "-crf", "28" if name == "layout" else "25", "-pix_fmt", "yuv420p", "-level:v", "4.2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", "-an", f"{target}.mp4"], check=True)
         Image.open(folder / f"{last:04d}.png").convert("RGB").resize(SIZE, Image.LANCZOS).save(f"{target}.webp", quality=80, method=6)
         print(name, last - first + 1, "frames", round(Path(f"{target}.mp4").stat().st_size / 1e3), "kB")

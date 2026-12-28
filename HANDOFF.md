@@ -1,21 +1,13 @@
-# HANDOFF — 2026-12-27, night
+# HANDOFF — 2026-12-27, late night
 
 ## Current state
 
-- **Live** on https://hie.eng.uci.edu: `main`, fifth release of the day (`feature/smoother-film` merged); nothing waits.
-- In it: a new film on the AI card (a two-stage amplifier, `films/amplifier.py`, is placed, grown and routed, because the first one was
-  "毫无章法"); the flight on Home at 60 pictures a second; every chip picture also in 4K; chip pages that open in short steps on slow
-  phones (longest block on a six times slower processor 378 to about 145 ms). Not checked on a real phone or in a real Safari.
-- Could follow: the other four card films at 60 (now 24); the eight older films in H.264 level 4.2 instead of 5.0, for old phones.
-- Fourth release, asked for by the maintainer: on Home the chips come first, with a path-traced flight over three of them that ends on six at one scale,
-  each name a link; five short films on the research cards, one at a time; the tutorials near the end; the line drawings beside the
-  headings only on the chip pages. What plays when: `STATE.md`, "Code". Not checked on a real phone or in a real Safari.
-- Third release, asked for by the maintainer: a tour of every part of 13 chips with path-traced pictures; `/topics/` as "Explore" in the
-  menu; the new logo; eleven chips on a fingertip; the paper sky on `/spectrum`; a playable figure on each topic page; the scroll clock
-  on Home; news of 2026; corrected numbers. Table in `STATE.md`, "Added in the third release".
-- Six of the 3D models were made anew and are closer to the real chips; the others are traced from their photos. How they are made is in
-  the maintainer's private notes.
-- Gates: see `STATE.md`, "Quality gates".
+- **Live** on https://hie.eng.uci.edu: `main`, sixth release of the day (`feature/cards-play` merged); nothing waits. What the six
+  brought: `STATE.md`, top and "Added in the third release".
+- Newest: on Home every research card plays as soon as it is seen, rests 2.4 s on its last picture and starts again. All five films have
+  60 pictures a second, and so has the page while they play, on a desktop and on a six times slower phone.
+- Nothing is being rendered. A dev server may still run on port 3000.
+- Never checked on a real phone or in a real Safari: anything of this day.
 
 ## Important context
 
@@ -29,29 +21,30 @@
 
 ## Next steps
 
-- [ ] Live for now, still for the maintainer to decide: the cats (`/topics/terahertz/`) and the game on `/topics/ai-circuit-design/`.
-- [ ] Everything once on a real phone. Safari's engine has seen the new parts, not a real Safari.
-- [ ] Four die photos are not in proportion (88 GHz oscillator 30 % too tall, 76–82 GHz VCO 11 % and class-D VCO 5 % too wide,
-      0.48 THz doubler 7 % too wide). The 3D models have the right proportions. A better scan from the authors would fix both.
-- [ ] Questions to the lab in `STATE.md`, Open. Then trim `STATE.md` (over 15 KB): the RF Toolbox audit table could move out.
+- [ ] For the maintainer to decide: the cats (`/topics/terahertz/`) and the game on `/topics/ai-circuit-design/` (both live for now);
+      a layout-based model of the 50–60 GHz radar, which has no paper; the four card films drawn at 24 pictures a second drawn anew at 60
+      (they repeat pictures now).
+- [ ] Everything once on a real phone and in Safari.
+- [ ] Eight older films in H.264 level 4.2 instead of 5.0, for old phones.
+- [ ] Four die photos are not in proportion (88 GHz oscillator 30 % too tall, 76–82 GHz VCO 11 % and class-D VCO 5 % too wide, 0.48 THz
+      doubler 7 % too wide). A better scan from the authors would fix them.
+- [ ] Questions to the lab in `STATE.md`, Open. Then trim `STATE.md` (30 KB): the RF Toolbox audit table could move out.
 
 ## Decisions made
 
-- A tour's box covers a block together with the frame that the paper prints round it on the photo.
-- A camera may look down more steeply (`lean`) where lines would hide the part, and a name tag may be told where to point (`mark`).
-- The eleven experiments are a story page, not RF Toolbox tools: the toolbox is for people who design, the experiments are for people
-  who want to understand. The toolbox and the Teaching page link to them.
-- Two kinds of picture for the chips: path-traced stills where the camera rests, a live three.js view where it moves. The live view
-  alone was not good enough; stills alone could not fly or be turned by hand.
-- A tour says each thing twice: in plain words, and in one line for circuit designers.
+- Research cards on Home: all play while in sight, none waits for a hover or for its turn (maintainer).
+- Two kinds of picture for the chips: path-traced stills where the camera rests, a live three.js view where it moves.
+- A tour says each thing twice, in plain words and in one line for circuit designers; its box covers the block with the frame the paper
+  prints round it; a camera may look down more steeply (`lean`) where lines would hide the part.
+- The eleven experiments are a story page, not RF Toolbox tools; the toolbox and the Teaching page link to them.
 - Logo: number 1 of ten. Numbers 2 (antenna i) and 7 (floorplan) are kept in `archive/images/logo/ideas/`.
 
 ## Tried and failed
 
-- Two stops for two things that lie side by side (the class-D oscillator's transistors and its buffer): the same picture twice. Now one.
-- A rounded edge of one width for every solid: on lines narrower than twice that, the outline turned inside out and three.js filled the
-  opening of the ring. `bevelOf` now follows the narrowest place of each shape, for the page and for the path-traced pictures.
-- Lighting the chosen part from a list of rectangles in the shader: six at most, and some parts have 35. Now a small light map.
-- Tone mapping by a fitted curve instead of Blender's AgX table: visibly different colours when the still takes over from the live view.
-- Sizing the tour's words for a tall screen only: on a 1366 × 650 laptop they ran into the buttons. They now scale with the stage.
+- One film at a time on the research cards: those that waited looked as if they needed a click.
+- Two films of 24 pictures a second side by side: Chrome drew the whole page at 30, also after they had stopped. It was not the page's work
+  (1 ms a picture). A time base of 60 in the file cures it, even with repeated pictures.
+- A rounded edge of one width for every solid turned thin outlines inside out; `bevelOf` follows the narrowest place of each shape.
+- Lighting a part from a list of rectangles in the shader: six at most, some parts have 35. Now a small light map.
+- Tone mapping by a fitted curve instead of Blender's AgX table: the colours jumped when the still took over from the live view.
 - `camera.setViewOffset(1, 1, ...)` in three.js sets the aspect ratio to 1. Pass the real one.

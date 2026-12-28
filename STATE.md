@@ -19,6 +19,9 @@ Last updated: 2026-12-27
 > **2026-12-27, fifth release, live** (branch `feature/smoother-film`, fast-forwarded into `main`): a realistic amplifier on the AI card,
 > the flight on Home at 60 pictures a second, chip pictures in 4K for the screens that show it, smoother chip pages on slow phones.
 
+> **2026-12-27, sixth release, live** (branch `feature/cards-play`, fast-forwarded into `main`): every research card on Home plays as soon
+> as it is seen, and all five films have 60 pictures a second.
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -172,9 +175,11 @@ line in `ToolView.tsx` (the type checker asks for it).
   canvas itself, because another target would make the browser translate every shader again. In flight, slow graphics get fewer points
   (`lib/pace.ts`, tested); at rest the path-traced picture stays sharp and nothing is drawn at all. The live views follow the screen's own
   rate, 60 or 120 a second; new films are made at 60, which every screen divides evenly.
-- **What plays by itself on Home, and when** (maintainer, 2026-12-27: "根据人们看这个网页的观感来"): a film starts when half of it is in view, waits
-  while it is out of sight, rests on its best picture, and plays again for a reader who comes back (`FilmBand`). On the research cards one
-  film runs at a time (`lib/useTurns.ts`); the one under the pointer goes first. Nothing needs a hover to be found.
+- **What plays by itself on Home, and when** (maintainer, 2026-12-27: "只要显示出来了，就可以自动播放"): the film on the chips starts when half
+  of it is in view, waits while it is out of sight, rests on its best picture, and plays again for a reader who comes back (`FilmBand`).
+  The films on the research cards all play as soon as their card is seen, rest 2.4 s on the last picture and start again (`CardFilm`).
+  A rule of one film at a time was tried there for a day: the cards that waited looked as if they needed a click. Films that can be in sight
+  together need 60 pictures a second (tested): with two slower ones Chrome draws the whole page at 30, and stays there after they stop.
 - `src/components/home/vignettes/` — line drawings of the lab's chips in use, on the chip pages under "What it is for" (`ChipInUse`).
   `frame.tsx` holds the shared clock and `Vignette` (drawn on the client only, paused off screen, a still frame under reduced motion).
   Until 2026-12-27 they also stood beside five headings on Home. Home's news and the News page share `NewsPanel`.
@@ -236,7 +241,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **151 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **152 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |

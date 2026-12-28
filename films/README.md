@@ -11,7 +11,7 @@ WebP of the last frame. `src/data/films.ts` holds their captions and labels, `sr
 | `sixteen` | sixteen 320 GHz radiators falling into step | JSSC 2015, 10.1109/JSSC.2015.2471847 |
 | `coil` | energy swinging in the class-D VCO's tank | TCAS-II 2024, 10.1109/TCSII.2024.3407842 |
 | `flight` | low over three of our chips, then six at one scale (`flight.py`, uses the models of the chip pages) | the chips' own papers |
-| `card-*` | five short films on Home's research cards (`cards.py`): parts of the three films above, a two-stage amplifier that is placed and routed (`amplifier.py` is its drawing), a layer of PtSSe | see its docstring |
+| `card-*` | five short films on Home's research cards (`cards.py`), all with 60 pictures a second because they play side by side: parts of the three films above, a two-stage amplifier that is placed and routed (`amplifier.py` is its drawing), a layer of PtSSe | see its docstring |
 
 Each film's docstring says what is measured, what is computed and what is chosen by eye. Keep the caption in step with it.
 

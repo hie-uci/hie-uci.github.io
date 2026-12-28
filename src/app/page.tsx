@@ -20,7 +20,6 @@ import ExploreStrip from '@/components/home/ExploreStrip';
 import ScrollDoppler from '@/components/home/ScrollDoppler';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useMotionMode } from '@/lib/useMotionMode';
-import { useTurns } from '@/lib/useTurns';
 
 const HeroDieField = dynamic(() => import('@/components/home/HeroDieField'), { ssr: false });
 
@@ -184,7 +183,6 @@ export default function HomePage() {
   const wideScreen = useMediaQuery('(min-width: 640px)');
   const motionMode = useMotionMode();
   const [dieFieldShown, setDieFieldShown] = useState(false);
-  const cards = useTurns(researchAreas.length);
   /** While the film runs, the die photographs under it wait. */
   const [filmRuns, setFilmRuns] = useState(false);
   const pct = (v?: number) => (v === undefined ? undefined : `${v}%`);
@@ -375,9 +373,6 @@ export default function HomePage() {
                 key={area.title}
                 variants={fadeUp}
                 custom={i}
-                ref={cards.place(i)}
-                onHoverStart={() => cards.choose(i)}
-                onHoverEnd={() => cards.choose(null)}
                 className={`group relative flex flex-col overflow-hidden rounded-2xl border border-panel-line bg-white/90 backdrop-blur-xl transition-colors duration-300 dark:bg-slate-950/75 hover:border-uci-blue/40 dark:hover:border-blue-300/30 ${
                   i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
                 } ${
@@ -385,7 +380,7 @@ export default function HomePage() {
                 }`}
               >
                 <div className="relative h-60 overflow-hidden border-b border-slate-200/80 bg-slate-50 dark:border-white/10 dark:bg-slate-900/80">
-                  <CardFilm id={area.film} alt={area.alt} playing={cards.playing === i} turn={i} finish={cards.finish} />
+                  <CardFilm id={area.film} alt={area.alt} />
                 </div>
 
                 <div className="relative flex flex-1 flex-col p-6">
