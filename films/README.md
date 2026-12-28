@@ -25,3 +25,24 @@ Each film's docstring says what is measured, what is computed and what is chosen
 frame and the label positions to `films/out/`, which git ignores. It needs ffmpeg and an Apple GPU; for another card change
 `compute_device_type` in `kit.py`. Settings used: `pmcw` crf 23 and 28 (wide, tall), `module` 21 and 24, `sixteen` 21 and 27,
 `coil` 22 and 26.
+
+## Pictures of the chips' tours
+
+`closeup.py` draws every stop of the tours on the chip pages (`src/data/chipTours.ts`): the whole chip, then each part with the
+light on it, as `wide` (2400 × 1334, and 1200 × 667) and `tall` (1080 × 1350) WebP files in `public/chips3d/stills/`. The page
+flies between them with a live three.js view of the same model. Shapes, cameras and lamps come from the site's own code, so the
+picture lies exactly over the live view. From the root of the repository:
+
+    npx tsx films/closeup_export.ts [chip ...]             # what to draw; no chip means all
+    venv/bin/python films/closeup.py stills [chip ...]     # about 100 s a chip on an M3 Max
+    venv/bin/python films/closeup.py stills <chip> --only 3 5
+
+| After a change to | Run |
+|---|---|
+| the boxes, order or number of a tour's parts | export, `stills` of that chip |
+| a model in `public/chips3d/` | export, `stills` and `shade` of that chip |
+| cameras (`src/lib/chipViews.ts`), lamps (`studioLight.ts`) or the light on a part (`focusLight.ts`, same numbers in `closeup.py`) | export, `stills` of all chips |
+| words or numbers of a tour | nothing |
+
+`shade` writes contact shadows for the live view, `look` the tone curve (Blender's AgX, medium high contrast) as a table.
+`chipViews.test.ts` fails when a stop has no picture.

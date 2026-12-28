@@ -44,6 +44,7 @@ export default function ChipGalleryPage() {
   return (
     <PageWrapper>
       <PageHero title="Chip Gallery" subtitle="Die photographs of integrated circuits designed and fabricated by the HIE Lab" pattern="ic-layout">
+        <p className="mb-3 text-center text-base text-white/90">Choose a chip to see it in 3D, with every part explained.</p>
         <p className="text-center">
           <Link href="/spectrum" className="text-sm font-medium text-white/80 underline decoration-current/40 underline-offset-4 transition-colors hover:text-white hover:decoration-current">
             See them along the frequency axis, from 1 GHz to 1 THz

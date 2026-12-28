@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/*.test.ts",
+    "test": "node --import tsx --test src/lib/*.test.ts src/data/*.test.ts",
     "validate": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

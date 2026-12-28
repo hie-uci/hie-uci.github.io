@@ -23,6 +23,7 @@
 
 # film frames and test renders
 /films/out/
+/venv/
 __pycache__/
 
 # production

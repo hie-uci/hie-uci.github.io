@@ -2,99 +2,189 @@ import * as THREE from 'three';
 import { disposeObject, type StageRuntime } from '@/components/rf/three/stageRuntime';
 import { BASE_PATH } from '@/lib/basePath';
 import type { ChipModel } from '@/lib/chipModel';
-import { fitView } from '@/lib/fitView';
+import { between, closeUp, covering, FRAMES, overview, type Area, type Cut, type Stand } from '@/lib/chipViews';
 import { imageVariant } from '@/lib/imageLoader';
-import { BACKDROP, buildChipScene, prepareStudio, type ChipScene } from './chipScene';
+import { glide } from '@/lib/zoomPath';
+import { BACKDROP, ChipScene, prepareStudio, type ChipFiles } from './chipScene';
+import { faceStudio } from './studioLight';
 
-export const FOV = 27;
-const TAN_HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-const RISE_S = 2.4;
-/** The resting view: angle from straight above, and around the chip. */
-const LEAN = THREE.MathUtils.degToRad(49);
-const TURN = THREE.MathUtils.degToRad(-35);
-/** At rest the chip sways this far to both sides, so that the light travels over the metal. */
-const SWAY = { angle: THREE.MathUtils.degToRad(10), period: 16, start: 4 };
-
-/** Where the camera stands around the chip, and how far the picture's middle is moved, as a share of its height. */
-interface Stand {
-  distance: number;
-  lean: number;
-  turn: number;
-  middle: number;
+/** A box on the photo in percent, as in chips.ts. */
+export type Box = readonly [x: number, y: number, w: number, h: number];
+/** A part of the tour: what is lit, and where the camera goes if not to all of it. */
+export interface Lit {
+  boxes: Box[];
+  look?: Box;
+}
+/** Part of the canvas, as shares from its left and top. */
+export interface Place {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const modelUrl = (slug: string) => `${BASE_PATH}/chips3d/${slug}.json`;
-
-async function loadModel(slug: string): Promise<ChipModel> {
-  const response = await fetch(modelUrl(slug));
-  if (!response.ok) throw new Error(`the model could not be loaded (${response.status})`);
-  return (await response.json()) as ChipModel;
+interface StageOptions {
+  /** In the order of the tour. */
+  parts: Lit[];
+  /** Which of the two shapes of picture is in use. */
+  cut(): Cut;
+  /** Where the flat photo lies on the page. */
+  photoAt(): Place;
+  /** The camera has come to rest at a stop: 0 is the whole chip, -1 the flat photo. */
+  onArrive(stop: number): void;
+  /** The camera leaves its stop, or a hand turns the chip. */
+  onLeave(): void;
 }
 
-async function loadPhoto(image: string): Promise<THREE.Texture> {
-  const photo = await new THREE.TextureLoader().loadAsync(imageVariant(image, 1600));
-  await (photo.image as HTMLImageElement).decode();
-  photo.colorSpace = THREE.SRGBColorSpace;
-  photo.anisotropy = 8;
-  return photo;
+/** A camera on the stage: its stand, field of view, and where in the picture the point it looks at lies. */
+interface Shot {
+  stand: Stand;
+  fov: number;
+  x: number;
+  y: number;
 }
 
-/** Puts a chip's model into the browser's cache, for a visitor whose pointer is on the button. */
-export function warmUp(slug: string) {
-  void fetch(modelUrl(slug)).catch(() => undefined); // opening the chip reports what is wrong
+const FLIGHT_MS = [1300, 2100] as const;
+const RISE_MS = 2400;
+const LOOK_SIZE = 32;
+
+const url = (path: string) => `${BASE_PATH}/chips3d/${path}`;
+
+async function fetched(address: string): Promise<Response> {
+  const answer = await fetch(address);
+  if (!answer.ok) throw new Error(`${address} answered ${answer.status}`);
+  return answer;
+}
+
+async function picture(address: string, colorSpace: THREE.ColorSpace): Promise<THREE.Texture> {
+  const texture = await new THREE.TextureLoader().loadAsync(address);
+  await (texture.image as HTMLImageElement).decode();
+  texture.colorSpace = colorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+async function load(slug: string, image: string): Promise<ChipFiles> {
+  const [model, photo, shade, table] = await Promise.all([
+    fetched(url(`${slug}.json`)).then((r) => r.json() as Promise<ChipModel>),
+    picture(imageVariant(image, 1600), THREE.SRGBColorSpace),
+    picture(url(`shade/${slug}.webp`), THREE.NoColorSpace),
+    fetched(url('look.bin')).then((r) => r.arrayBuffer()),
+  ]);
+  const rgba = new Uint8Array(LOOK_SIZE ** 3 * 4).fill(255);
+  new Uint8Array(table).forEach((v, i) => (rgba[Math.floor(i / 3) * 4 + (i % 3)] = v));
+  const look = new THREE.Data3DTexture(rgba, LOOK_SIZE, LOOK_SIZE, LOOK_SIZE);
+  look.minFilter = look.magFilter = THREE.LinearFilter;
+  look.needsUpdate = true;
+  return { model, photo, shade, look };
 }
 
 /**
- * One chip on a stage: its photo lies flat, exactly over the picture on the page, until the metal rises from it. Nothing is
- * shown before all is ready, so the page's photo stays in sight while the model loads.
+ * One chip on the stage. It starts as the flat photo, stands up, and flies from part to part; the light goes with it. Nothing
+ * is drawn before all is ready, so whatever the page shows in its place stays in sight.
  */
 export class ChipStage {
   private chip: ChipScene | null = null;
-  private rest: Stand = { distance: 1, lean: LEAN, turn: TURN, middle: 0 };
-  private up = false;
+  private stop = -1;
+  private wanted = -1;
   private lift = 0;
+  private shot: Shot | null = null;
   private stopFrame: (() => void) | null = null;
   private gone = false;
   private readonly tidy: () => void;
 
-  constructor(private readonly runtime: StageRuntime, private readonly onFlat: () => void) {
+  constructor(private readonly runtime: StageRuntime, private readonly o: StageOptions) {
     this.tidy = prepareStudio(runtime);
-    if (runtime.controls) runtime.controls.enabled = false;
-    runtime.controls?.addEventListener('start', this.hold);
+    const { scene, camera, renderer, controls } = runtime;
+    scene.onBeforeRender = () => {
+      if (!this.chip) return;
+      const toEye = new THREE.Vector3().subVectors(camera.position, controls?.target ?? new THREE.Vector3());
+      faceStudio(scene, Math.atan2(toEye.x, toEye.z));
+      this.chip.drawMirror(renderer, scene, camera);
+    };
+    if (controls) controls.enabled = false;
+    controls?.addEventListener('start', this.onGrab);
   }
 
-  /** Loads the model and builds it; it stands up at once if `raise(true)` was called in the meantime. */
+  /** Loads and builds the chip; it goes to the stop asked for in the meantime. */
   async open(slug: string, image: string) {
     const { renderer, scene, camera } = this.runtime;
-    const [model, photo] = await Promise.all([loadModel(slug), loadPhoto(image)]);
-    if (this.gone) return photo.dispose();
-    const chip = buildChipScene(model, photo, camera.aspect);
-    // The shaders are compiled beside the page's own work; the photo on the page is still what is seen.
+    const loaded = await load(slug, image);
+    if (this.gone) return;
+    const { width, height } = loaded.photo.image as HTMLImageElement;
+    const chip = new ChipScene(loaded, width / height);
+    chip.raise(1);
+    // The shaders are compiled beside the page's own work.
     await renderer.compileAsync(chip.root, camera, scene);
-    if (this.gone) return disposeObject(chip.root);
+    if (this.gone) return this.discard(chip);
     this.chip = chip;
-    scene.background = new THREE.Color(BACKDROP);
     scene.add(chip.root);
-    this.move();
+    this.warmUp();
+    this.go(this.wanted);
   }
 
-  /** true lets the metal rise, false lets it sink back into the photo. */
-  raise(up: boolean) {
-    this.up = up;
-    if (this.chip) this.move();
+  /** Draws the raised chip once where nobody sees it: shapes and pictures reach the graphics card now, not during the first flight. */
+  private warmUp() {
+    const { renderer, scene, camera } = this.runtime;
+    const unseen = new THREE.WebGLRenderTarget(16, 16);
+    this.stand(this.shotOf(0));
+    this.shot = null;
+    renderer.setRenderTarget(unseen);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    unseen.dispose();
+  }
+
+  /** 0: the whole chip; 1 and up: a part; -1: down into the flat photo. `at once` skips the way there. */
+  go(stop: number, atOnce = false) {
+    this.wanted = stop;
+    const { chip, runtime } = this;
+    if (!chip) return;
+    runtime.scene.background = new THREE.Color(BACKDROP);
+    const from = this.shot && this.present();
+    const to = this.shotOf(stop);
+    const [lift, goal] = [this.lift, stop < 0 ? 0 : 1];
+    chip.moveLight(stop > 0 ? this.areas(this.o.parts[stop - 1].boxes) : []);
+    if (this.stop !== stop) this.o.onLeave();
+    if (runtime.controls) runtime.controls.enabled = false;
+    const show = (t: number) => {
+      const way = glide(t);
+      this.raise(lift + (goal - lift) * way);
+      chip.light.uBlend.value = way;
+      this.stand(from ? { stand: between(from.stand, to.stand, way), fov: mix(from.fov, to.fov, way), x: mix(from.x, to.x, way), y: mix(from.y, to.y, way) } : to);
+      if (t < 1) return;
+      this.play(null);
+      this.stop = stop;
+      if (runtime.controls) runtime.controls.enabled = stop >= 0;
+      runtime.setHome();
+      this.o.onArrive(stop);
+    };
+    if (atOnce || !from || !runtime.motionAllowed) return show(1);
+    const ms = lift === goal ? Math.min(FLIGHT_MS[1], FLIGHT_MS[0] + 110 * Math.hypot(to.stand.x - from.stand.x, to.stand.z - from.stand.z)) : RISE_MS;
+    this.play((elapsed) => show(Math.min(1, (elapsed * 1000) / ms)));
+  }
+
+  /** The canvas has another shape: the present stop is framed anew. */
+  resize() {
+    if (!this.chip || this.stopFrame) return;
+    this.stand(this.shotOf(this.stop));
   }
 
   dispose() {
     this.gone = true;
-    this.stopFrame?.();
-    this.runtime.controls?.removeEventListener('start', this.hold);
-    if (this.chip) disposeObject(this.chip.root);
+    this.play(null);
+    this.runtime.scene.onBeforeRender = () => undefined;
+    this.runtime.controls?.removeEventListener('start', this.onGrab);
+    if (this.chip) this.discard(this.chip);
     this.tidy();
   }
 
-  /** A hand on the chip stops its swaying. */
-  private readonly hold = () => this.play(null);
+  private discard(chip: ChipScene) {
+    disposeObject(chip.root);
+    chip.dispose();
+  }
+
+  private readonly onGrab = () => this.o.onLeave();
 
   private play(frame: ((elapsed: number) => void) | null) {
     this.stopFrame?.();
@@ -104,60 +194,51 @@ export class ChipStage {
     this.stopFrame = this.runtime.onFrame((_, dt) => frame((elapsed += dt)));
   }
 
-  private move() {
-    const { chip, runtime } = this;
-    if (!chip) return;
-    const { camera, controls } = runtime;
-    if (controls) controls.enabled = false;
-    if (this.lift === 0) {
-      const { distance, middle } = fitView(chip.reach, LEAN, [-1, 0, 1].map((s) => TURN + s * SWAY.angle), TAN_HALF, camera.aspect, 0.93);
-      this.rest = { distance, lean: LEAN, turn: TURN, middle };
-    } else if (this.lift === 1) {
-      // Sink from where the visitor has turned it to, the short way round.
-      const at = new THREE.Spherical().setFromVector3(camera.position);
-      this.rest = { distance: at.radius, lean: at.phi, turn: at.theta, middle: this.rest.middle };
-    }
-    const from = this.lift;
-    const goal = this.up ? 1 : 0;
-    if (!runtime.motionAllowed) {
-      this.play(null);
-      return this.show(goal);
-    }
-    this.play((elapsed) => this.show(from + Math.sign(goal - from) * Math.min(Math.abs(goal - from), elapsed / RISE_S)));
-  }
-
-  private show(lift: number) {
-    const { chip, rest, runtime } = this;
-    if (!chip) return;
+  private raise(lift: number) {
     this.lift = lift;
-    const share = smooth(lift);
-    chip.raise(share);
-    const flat = chip.depth / 2 / TAN_HALF;
-    this.stand({
-      distance: THREE.MathUtils.lerp(flat, rest.distance, share),
-      lean: THREE.MathUtils.lerp(0.0005, rest.lean, share),
-      turn: rest.turn * share,
-      middle: rest.middle * share,
-    });
-    runtime.invalidate();
-    if (lift !== (this.up ? 1 : 0)) return;
-    this.play(null);
-    if (!this.up) return this.onFlat();
-    if (runtime.controls) runtime.controls.enabled = true;
-    runtime.setHome();
-    if (runtime.motionAllowed) this.play(this.sway);
+    this.chip?.raise(lift);
   }
 
-  private readonly sway = (elapsed: number) => {
-    const share = smooth(Math.min(1, elapsed / SWAY.start));
-    this.stand({ ...this.rest, turn: this.rest.turn + SWAY.angle * share * Math.sin((2 * Math.PI * elapsed) / SWAY.period) });
-  };
+  private areas(boxes: Box[]): Area[] {
+    const { width, depth } = this.chip!;
+    return boxes.map(([x, y, w, h]) => ({ x: (x / 100 - 0.5) * width, z: (y / 100 - 0.5) * depth, w: (w / 100) * width, d: (h / 100) * depth }));
+  }
 
-  private stand({ distance, lean, turn, middle }: Stand) {
+  private shotOf(stop: number): Shot {
+    const { width, depth } = this.chip!;
+    const { aspect } = this.runtime.camera;
+    const frame = FRAMES[this.o.cut()];
+    const cover = covering(frame, aspect);
+    if (stop === 0) return { stand: overview(width, depth, frame), ...cover };
+    if (stop > 0) {
+      const { boxes, look } = this.o.parts[stop - 1];
+      return { stand: closeUp(this.areas(look ? [look] : boxes), width, depth, frame, stop - 1), ...cover };
+    }
+    const at = this.o.photoAt();
+    const distance = width / 2 / (Math.tan(THREE.MathUtils.degToRad(cover.fov / 2)) * aspect * at.w);
+    return { stand: { x: 0, z: 0, lean: 0.03, turn: 0, distance }, fov: cover.fov, x: at.x + at.w / 2, y: at.y + at.h / 2 };
+  }
+
+  /** Where the camera is now, also after a hand has moved it. */
+  private present(): Shot {
     const { camera, controls } = this.runtime;
-    camera.position.setFromSphericalCoords(distance, lean, turn);
-    camera.lookAt(0, 0, 0);
-    camera.setViewOffset(camera.aspect, 1, 0, -middle, camera.aspect, 1);
-    controls?.target.set(0, 0, 0);
+    const target = controls?.target ?? new THREE.Vector3();
+    const at = new THREE.Spherical().setFromVector3(new THREE.Vector3().subVectors(camera.position, target));
+    return { ...this.shot!, stand: { x: target.x, z: target.z, lean: THREE.MathUtils.radToDeg(at.phi), turn: THREE.MathUtils.radToDeg(at.theta), distance: at.radius } };
+  }
+
+  private stand(shot: Shot) {
+    this.shot = shot;
+    const { camera, controls } = this.runtime;
+    const { x, z, lean, turn, distance } = shot.stand;
+    camera.fov = shot.fov;
+    [camera.near, camera.far] = [0.06 * distance, distance + 130]; // a tight range: the flat plates lie very close to each other
+    camera.position.setFromSphericalCoords(distance, THREE.MathUtils.degToRad(lean), THREE.MathUtils.degToRad(turn)).add(new THREE.Vector3(x, 0, z));
+    camera.lookAt(x, 0, z);
+    camera.setViewOffset(camera.aspect, 1, (0.5 - shot.x) * camera.aspect, 0.5 - shot.y, camera.aspect, 1);
+    controls?.target.set(x, 0, z);
+    this.runtime.invalidate();
   }
 }
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;

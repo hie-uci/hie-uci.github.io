@@ -346,6 +346,104 @@ body {
     opacity: 0;
   }
 }
+/*
+ * The stage of a chip's tour. On a wide screen the picture fills it, and the words beside it grow with its height, so that the
+ * longest of them fits a small laptop too. Below that the picture keeps an upright shape, in which the whole chip is seen.
+ */
+.tour-picture {
+  --height: max(320px, min(118vw, 62svh));
+  height: var(--height);
+  max-width: calc(0.92 * var(--height));
+  margin-inline: auto;
+}
+@media (480px <= width < 1024px) {
+  .tour-picture {
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+}
+@media (width >= 1024px) {
+  .tour {
+    height: clamp(580px, min(88svh, 60vw), 960px);
+    container: tour / size;
+  }
+  .tour-picture {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    max-width: none;
+  }
+  .tour-title {
+    font-size: clamp(1.65rem, min(5.4cqh, 2.7cqw), 2.75rem);
+  }
+  .tour-text {
+    font-size: clamp(1rem, min(2.4cqh, 1.25cqw), 1.19rem);
+    line-height: 1.55;
+  }
+  .tour-circuit {
+    font-size: clamp(0.78rem, 1.8cqh, 0.875rem);
+    line-height: 1.5;
+  }
+  .tour-facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+  }
+  .tour-fact {
+    max-width: 11rem;
+  }
+  .tour-label {
+    font-size: 0.8125rem;
+  }
+  .tour-value {
+    font-size: calc(1.7rem * var(--size));
+    line-height: 2.4rem;
+  }
+  /* Where room is short, each number stands before its words instead of above them. */
+  @container tour (height < 740px) or (width < 1280px) {
+    .tour-facts {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      row-gap: 0.3rem;
+    }
+    .tour-fact {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 0.6rem;
+      max-width: none;
+    }
+    .tour-label {
+      margin-top: 0;
+      font-size: 0.78rem;
+    }
+    .tour-value {
+      font-size: 1.1rem;
+      line-height: 1.35;
+    }
+  }
+  @container tour (width < 1280px) {
+    .tour-text {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+/* A pulse of light runs once along a line of the chip. */
+@keyframes signal {
+  from {
+    stroke-dashoffset: 7;
+  }
+  to {
+    stroke-dashoffset: -101;
+  }
+}
+/* The line over the present stop of a chip's tour fills while the tour plays. */
+@keyframes fill-line {
+  from {
+    transform: scaleX(0);
+  }
+}
 .rise {
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }

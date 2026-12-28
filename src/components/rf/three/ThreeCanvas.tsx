@@ -8,6 +8,8 @@ interface ThreeCanvasProps {
   init: Omit<StageInit, 'canvas'>;
   /** Receives the runtime once WebGL is up, and null when it is torn down. */
   onReady: (runtime: StageRuntime | null) => void;
+  /** WebGL cannot start here, or the browser has taken it away again. */
+  onFail?: () => void;
   /** What the picture shows, for screen readers. */
   label: string;
   className?: string;
@@ -21,18 +23,20 @@ interface ThreeCanvasProps {
  * its box, pauses it off-screen, and disposes of it on unmount. It fills its
  * nearest positioned ancestor, which owns the size.
  */
-export default function ThreeCanvas({ init, onReady, label, className = '', fallback, children }: ThreeCanvasProps) {
+export default function ThreeCanvas({ init, onReady, onFail, label, className = '', fallback, children }: ThreeCanvasProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<StageRuntime | null>(null);
   const initRef = useRef(init);
   const readyRef = useRef(onReady);
+  const failRef = useRef(onFail);
   const [failed, setFailed] = useState(false);
   const motion = useMotionMode();
 
   useEffect(() => {
     readyRef.current = onReady;
-  }, [onReady]);
+    failRef.current = onFail;
+  }, [onReady, onFail]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -57,8 +61,11 @@ export default function ThreeCanvas({ init, onReady, label, className = '', fall
       } catch (error) {
         console.error('3D stage could not start WebGL:', error);
         setFailed(true);
+        failRef.current?.();
       }
     };
+    const onLost = () => failRef.current?.();
+    canvas.addEventListener('webglcontextlost', onLost);
 
     const nearObserver = new IntersectionObserver(
       (entries) => {
@@ -79,6 +86,7 @@ export default function ThreeCanvas({ init, onReady, label, className = '', fall
       viewObserver.disconnect();
       resize?.disconnect();
       document.removeEventListener('visibilitychange', syncVisibility);
+      canvas.removeEventListener('webglcontextlost', onLost);
       readyRef.current(null);
       runtimeRef.current?.dispose();
       runtimeRef.current = null;

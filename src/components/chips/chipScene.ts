@@ -1,210 +1,210 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { StageRuntime } from '@/components/rf/three/stageRuntime';
-import { outlines, toEdge, type ChipModel, type Metal, type Outline, type Part, type Vec } from '@/lib/chipModel';
-import type { Point } from '@/lib/fitView';
+import { heights, outlines, PLATE, SLAB, strand, unitsPerMm, type ChipModel, type Metal, type Outline, type Vec } from '@/lib/chipModel';
+import type { Area } from '@/lib/chipViews';
+import { COLUMNS, focusLight } from '@/lib/focusLight';
+import { chipLight, dress, type ChipLight } from './chipShader';
 import { studioEnvironment } from './studioLight';
 
-/** The longer side of every die, in scene units. */
-const WIDE = 10;
-const LEVEL = [0.015, 0.1, 0.2, 0.3];
-const THICKNESS: Record<number, number> = { 1: 0.05, 2: 0.1, 3: 0.17 };
-const PAD = { base: 0.1, thickness: 0.05 };
-/** Just above the highest metal. */
-const TOP = LEVEL[3] + THICKNESS[3] + 0.02;
-/** Share of the rise after which nothing is left of the photo. */
-const FADED = 0.42;
-const SLAB = 0.72;
-const WIRE = { steps: 26, sides: 8 };
-export const BACKDROP = '#060a13';
+export const BACKDROP = '#05070c';
 
-const METALS: Record<Metal, THREE.MeshStandardMaterialParameters> = {
-  copper: { color: '#ec8a4e', metalness: 1, roughness: 0.27 },
-  gold: { color: '#ffc044', metalness: 1, roughness: 0.2 },
-  aluminium: { color: '#d5dce6', metalness: 1, roughness: 0.3 },
-  dark: { color: '#25335a', metalness: 0.8, roughness: 0.42, envMapIntensity: 0.6 },
+const linear = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+/** Colours are how much light each metal gives back, so they look darker here than on a die under a microscope's lamp. */
+const METALS: Record<Metal, [colour: THREE.Color, roughness: number]> = {
+  copper: [linear(0.6, 0.215, 0.1), 0.15],
+  gold: [linear(0.78, 0.47, 0.13), 0.14],
+  aluminium: [linear(0.44, 0.425, 0.4), 0.22],
+  dark: [linear(0.045, 0.055, 0.095), 0.2],
 };
 
-export interface ChipScene {
-  root: THREE.Group;
-  /** Depth of the photo in scene units when it lies flat, in the page's proportions. */
-  depth: number;
-  /** Points that have to be in the picture. */
-  reach: Point[];
-  /** 0: the flat photo; 1: the metal at its full height. */
-  raise(share: number): void;
+/** Just above the highest metal, and the share of the rise after which nothing is left of the photo. */
+const TOP = 0.49;
+const FADED = 0.42;
+/** How much light a place without metal gives back; the filled parts of the top give 0.15 to 0.2. */
+const WINDOW = 0.3;
+
+export interface ChipFiles {
+  model: ChipModel;
+  photo: THREE.Texture;
+  shade: THREE.Texture;
+  look: THREE.Data3DTexture;
 }
 
-function extrude({ outer, hole }: Outline, place: (p: Vec) => THREE.Vector2, base: number, thickness: number): THREE.BufferGeometry {
+type Place = (p: Vec) => THREE.Vector2;
+
+/** Brightness over the die as a texture. */
+function lightTexture(map: Float32Array): THREE.DataTexture {
+  const texture = new THREE.DataTexture(Uint16Array.from(map, THREE.DataUtils.toHalfFloat), COLUMNS, map.length / COLUMNS, THREE.RedFormat, THREE.HalfFloatType);
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function shapeOf(outer: Vec[], holes: Vec[][], place: Place): THREE.Shape {
   const rim = outer.map(place);
-  const inner = hole?.map(place);
+  const inner = holes.map((h) => h.map(place));
   // ExtrudeGeometry faces the walls of a hole the right way only when the rim runs counter-clockwise.
   if (THREE.ShapeUtils.area(rim) < 0) {
     rim.reverse();
-    inner?.reverse();
+    inner.forEach((h) => h.reverse());
   }
   const shape = new THREE.Shape(rim);
-  if (inner) shape.holes.push(new THREE.Path(inner));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.009, bevelOffset: -0.009, bevelSegments: 1 });
-  g.rotateX(-Math.PI / 2).translate(0, base, 0);
+  shape.holes = inner.map((h) => new THREE.Path(h));
+  return shape;
+}
+
+function extrude({ outer, hole }: Outline, place: Place, base: number, thickness: number): THREE.BufferGeometry {
+  const bevel = Math.min(0.014, thickness * 0.32);
+  const g = new THREE.ExtrudeGeometry(shapeOf(outer, hole ? [hole] : [], place), { depth: thickness - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 });
+  g.rotateX(-Math.PI / 2).translate(0, base + bevel, 0);
   g.deleteAttribute('uv');
   return g;
 }
 
-/** Pads are plates; everything else stands at its display level. */
-function heights(part: Part): [base: number, thickness: number] {
-  if (part.mat === 'aluminium' && part.kind === 'rect') return [PAD.base, PAD.thickness];
-  return [LEVEL[Math.min(3, Math.max(0, part.z))], THICKNESS[part.t] ?? THICKNESS[2]];
+/** A polished sheet in a colour of the photo, darkened so that the metal stands out against it. */
+function polished(colour: string, level: number, light: ChipLight, kind: 'polish' | 'clear' = 'polish'): THREE.MeshPhysicalMaterial {
+  const c = new THREE.Color(colour);
+  const top = Math.max(c.r, c.g, c.b, 1e-3);
+  const deep = (v: number) => (v / top) ** 1.25 * level + 0.003;
+  return dress(new THREE.MeshPhysicalMaterial({ color: linear(deep(c.r), deep(c.g), deep(c.b)), metalness: 1, roughness: 0.17, clearcoat: 0.5, clearcoatRoughness: 0.05 }), light, kind);
 }
 
-/** The fine weave of a die photo, as bump and shine only: a pattern for the eye. */
-function weave(aspect: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const g = canvas.getContext('2d');
-  if (!g) throw new Error('Chip in 3D: 2D canvas unavailable for the surface texture.');
-  g.fillStyle = '#8a8a8a';
-  g.fillRect(0, 0, 64, 64);
-  for (let y = 0; y < 4; y++) {
-    for (let x = 0; x < 4; x++) {
-      g.fillStyle = (x + y) % 2 ? '#c4c4c4' : '#a9a9a9';
-      g.fillRect(x * 16 + 2, y * 16 + 2 + (x % 2) * 3, 11, 9);
+/** A die on a dark table: silicon, its polished top, the metal on it, and the photo that dissolves into them. */
+export class ChipScene {
+  readonly root = new THREE.Group();
+  readonly light = chipLight();
+  readonly width: number;
+  readonly depth: number;
+  private readonly metal = new THREE.Group();
+  private readonly wires = new THREE.Group();
+  /** Everything that is not metal, and so is left out of the mirror picture. */
+  private readonly rest = new THREE.Group();
+  private readonly sheet: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly floor: THREE.Mesh;
+  private readonly mirror = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+  private readonly squeeze: number;
+  private mirroring = false;
+  /** The light before it moved, and where it moves to. */
+  private was: Float32Array;
+  private is: Float32Array;
+
+  /** `aspect`: width over height of the photo on the page. Some photos are printed squeezed; the die takes on its true proportions while it rises. */
+  constructor({ model, photo, shade, look }: ChipFiles, aspect: number) {
+    const k = unitsPerMm(model.mm);
+    [this.width, this.depth] = [model.mm[0] * k, model.mm[1] * k];
+    this.squeeze = this.width / aspect / this.depth;
+    const place: Place = ([x, y]) => new THREE.Vector2((x - model.mm[0] / 2) * k, (model.mm[1] / 2 - y) * k);
+    this.light.uDie.value.set(this.width, this.depth);
+    this.light.uAo.value = shade;
+    this.light.uLook.value = look;
+    this.light.uMirror.value = this.mirror.texture;
+    this.was = this.is = focusLight([], this.width, this.depth);
+    this.moveLight([]);
+
+    this.buildBody(model, place);
+    this.buildMetal(model, place);
+    // The photo lies on the metal and fades while it rises. Unlit: flat, it looks exactly like the photo on the page. Nothing is
+    // ever above it, so it needs no depth test; with one, the metal just below would flicker through.
+    this.sheet = new THREE.Mesh(new THREE.PlaneGeometry(this.width, this.depth).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: photo, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
+    this.sheet.renderOrder = 1;
+    this.floor = new THREE.Mesh(new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2), dress(new THREE.MeshPhysicalMaterial({ color: linear(0.0015, 0.002, 0.003), roughness: 0.3, specularIntensity: 0.3 }), this.light, 'floor'));
+    this.floor.position.y = -SLAB - 0.01;
+    this.rest.add(this.sheet, this.floor);
+    this.root.add(this.rest, this.metal, this.wires);
+  }
+
+  private buildBody(model: ChipModel, place: Place) {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(this.width, SLAB, this.depth), dress(new THREE.MeshStandardMaterial({ color: linear(0.09, 0.1, 0.13), metalness: 1, roughness: 0.2 }), this.light, 'plain'));
+    body.position.y = -SLAB / 2 - 0.004;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(this.width, this.depth).rotateX(-Math.PI / 2), polished(model.bare, 0.2, this.light));
+    this.rest.add(body, top);
+    const sheets = (shapes: THREE.Shape[], height: number, material: THREE.Material) => {
+      if (shapes.length) this.rest.add(new THREE.Mesh(mergeGeometries(shapes.map((s) => new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, height, 0))), material));
+    };
+    sheets(model.plates.map(({ outer, holes = [] }) => shapeOf(outer, holes, place)), PLATE, polished(model.field, 0.15, this.light));
+    if (model.windows) sheets(model.windows.items.map((w) => shapeOf(w, [], place)), PLATE / 2, polished(model.windows.colour, WINDOW, this.light, 'clear'));
+  }
+
+  private buildMetal(model: ChipModel, place: Place) {
+    const bins = new Map<Metal, THREE.BufferGeometry[]>();
+    for (const part of model.parts) {
+      const bin = bins.get(part.mat) ?? [];
+      bins.set(part.mat, bin);
+      for (const o of outlines(part)) bin.push(extrude(o, place, ...heights(part)));
     }
+    const add = (to: THREE.Group, geometries: THREE.BufferGeometry[], name: Metal) => {
+      const [color, roughness] = METALS[name];
+      to.add(new THREE.Mesh(mergeGeometries(geometries), dress(new THREE.MeshStandardMaterial({ color, metalness: 1, roughness }), this.light, 'metal')));
+      geometries.forEach((g) => g.dispose());
+    };
+    bins.forEach((geometries, name) => add(this.metal, geometries, name));
+    if (model.wires?.length) add(this.wires, model.wires.map((w) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strand(w, model.mm).map((p) => new THREE.Vector3(...p))), 30, 0.02, 8)), 'gold');
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(46, 46 / aspect);
-  texture.anisotropy = 16;
-  return texture;
+
+  /** 0: the flat photo; 1: the metal at its full height. */
+  raise(share: number) {
+    this.root.scale.z = THREE.MathUtils.lerp(this.squeeze, 1, share);
+    this.metal.scale.y = Math.max(0.02, share);
+    this.metal.visible = this.floor.visible = share > 0;
+    this.wires.visible = share > 0.6;
+    this.sheet.position.y = TOP * this.metal.scale.y;
+    this.sheet.visible = share < FADED;
+    this.sheet.material.opacity = 1 - THREE.MathUtils.smoothstep(share, 0, FADED);
+  }
+
+  /** Starts to move the light onto `areas` (none: the whole die) from wherever it is now; `light.uBlend` then says how far it has got. */
+  moveLight(areas: Area[]) {
+    const { uWas, uIs, uBlend } = this.light;
+    const [from, to, share] = [this.was, this.is, uBlend.value];
+    this.was = from.map((v, i) => v + (to[i] - v) * share);
+    this.is = focusLight(areas, this.width, this.depth);
+    uWas.value?.dispose();
+    uIs.value?.dispose();
+    [uWas.value, uIs.value, uBlend.value] = [lightTexture(this.was), lightTexture(this.is), 0];
+  }
+
+  /** Draws what the polished top mirrors: the metal upside down below it, seen by the same camera. Call it before each frame. */
+  drawMirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    if (this.mirroring) return;
+    const size = renderer.getDrawingBufferSize(this.light.uCanvas.value);
+    this.mirror.setSize(Math.max(4, Math.round(size.x / 2)), Math.max(4, Math.round(size.y / 2)));
+    const { background } = scene;
+    const target = renderer.getRenderTarget();
+    const flip = (sign: number) => {
+      this.metal.scale.y = sign * Math.abs(this.metal.scale.y);
+      this.wires.scale.y = sign;
+      this.light.uFlip.value = sign;
+      this.rest.visible = sign > 0;
+      this.root.updateMatrixWorld(true);
+    };
+    this.mirroring = true;
+    scene.background = null;
+    flip(-1);
+    renderer.setRenderTarget(this.mirror);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(target);
+    flip(1);
+    scene.background = background;
+    this.mirroring = false;
+  }
+
+  dispose() {
+    this.mirror.dispose();
+    for (const { value } of [this.light.uAo, this.light.uLook, this.light.uWas, this.light.uIs]) value?.dispose();
+    this.sheet.material.map?.dispose();
+  }
 }
 
-function bondWire(wire: [number, number, number, number], model: ChipModel, scale: number, place: (p: Vec) => THREE.Vector2): THREE.BufferGeometry {
-  const [x, y, dx, dy] = wire;
-  const length = Math.hypot(dx, dy) || 1;
-  const [ux, uy] = [dx / length, dy / length];
-  const out = Math.max(0.5, toEdge(wire, model.mm) * scale) + 0.62;
-  const at = place([x, y]);
-  const from = new THREE.Vector3(at.x, 0.17, -at.y);
-  const step = (share: number, rise: number) => from.clone().add(new THREE.Vector3(ux * out * share, rise, uy * out * share));
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from, step(0.14, 0.27), step(0.5, 0.2), step(1, -0.86)]), WIRE.steps, 0.02, WIRE.sides);
-}
-
-/** What has to be in the picture: the die and the first half of every bond wire; the rest may leave the frame. */
-function outermost(wires: THREE.BufferGeometry | undefined, width: number, depth: number): Point[] {
-  const corners = [-1, 1].flatMap((x) => [-SLAB, LEVEL[3] + THICKNESS[2]].flatMap((y) => [-1, 1].map((z): Point => [(x * width) / 2, y, (z * depth) / 2])));
-  if (!wires) return corners;
-  const at = wires.getAttribute('position');
-  const [round, rings] = [WIRE.sides + 1, WIRE.steps + 1];
-  const near = Array.from({ length: at.count / round }, (_, i) => i).filter((i) => i % rings < rings / 2);
-  return [...corners, ...near.map((i): Point => [at.getX(i * round), at.getY(i * round), at.getZ(i * round)])];
-}
-
-/**
- * A die in the scene: silicon, the photo on it, and the traced metal that rises from the photo. `aspect`: width over height of
- * the photo on the page. Some photos are printed squeezed; while the metal rises the die takes on its true proportions.
- */
-export function buildChipScene(model: ChipModel, photo: THREE.Texture, aspect: number): ChipScene {
-  const [mw, mh] = model.mm;
-  const scale = WIDE / Math.max(mw, mh * 1.2);
-  const [width, depth] = [mw * scale, mh * scale];
-  const place = ([x, y]: Vec) => new THREE.Vector2((x - mw / 2) * scale, (mh / 2 - y) * scale);
-  const root = new THREE.Group();
-
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(width, SLAB, depth), new THREE.MeshStandardMaterial({ color: '#1b2233', metalness: 0.7, roughness: 0.3 }));
-  slab.position.y = -SLAB / 2 - 0.012;
-  const fill = weave(width / depth);
-  const surface = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2),
-    new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(model.ground).multiplyScalar(0.62), metalness: 0.35, roughness: 0.62, envMapIntensity: 0.9, clearcoat: 0.35, clearcoatRoughness: 0.3,
-      iridescence: 0.5, iridescenceIOR: 1.46, iridescenceThicknessRange: [240, 420], bumpMap: fill, bumpScale: 1.1, roughnessMap: fill,
-    }),
-  );
-  surface.position.y = -0.008;
-  // The photo lies on the metal and fades while it rises. Unlit and not tone mapped: flat, it looks exactly like the photo on the page.
-  const picture = new THREE.MeshBasicMaterial({ map: photo, transparent: true, toneMapped: false, depthWrite: false });
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2), picture);
-  sheet.renderOrder = 1;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(26, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#070c17', roughness: 0.9, envMapIntensity: 0.12 }));
-  floor.position.y = -SLAB - 0.015;
-  for (const m of [slab, surface, floor]) m.receiveShadow = true;
-  slab.castShadow = true;
-  root.add(slab, surface, sheet, floor);
-
-  const bins = new Map<Metal, THREE.BufferGeometry[]>();
-  for (const part of model.parts) {
-    const bin = bins.get(part.mat) ?? [];
-    bins.set(part.mat, bin);
-    const [base, thickness] = heights(part);
-    for (const o of outlines(part)) bin.push(extrude(o, place, base, thickness));
-  }
-  const metal = new THREE.Group();
-  for (const [name, geometries] of bins) {
-    const mesh = new THREE.Mesh(mergeGeometries(geometries), new THREE.MeshStandardMaterial(METALS[name]));
-    geometries.forEach((g) => g.dispose());
-    mesh.castShadow = mesh.receiveShadow = true;
-    metal.add(mesh);
-  }
-  const wires = new THREE.Group();
-  let strands: THREE.BufferGeometry | undefined;
-  if (model.wires?.length) {
-    const parts = model.wires.map((w) => bondWire(w, model, scale, place));
-    strands = mergeGeometries(parts);
-    const mesh = new THREE.Mesh(strands, new THREE.MeshStandardMaterial(METALS.gold));
-    parts.forEach((g) => g.dispose());
-    mesh.castShadow = true;
-    wires.add(mesh);
-  }
-  root.add(metal, wires);
-
-  const squeeze = width / aspect / depth;
-  return {
-    root,
-    depth: depth * squeeze,
-    reach: outermost(strands, width, depth),
-    raise(share) {
-      root.scale.z = THREE.MathUtils.lerp(squeeze, 1, share);
-      metal.scale.y = Math.max(0.02, share);
-      metal.visible = floor.visible = share > 0;
-      wires.visible = share > 0.6;
-      sheet.position.y = TOP * metal.scale.y;
-      sheet.visible = share < FADED;
-      picture.opacity = 1 - THREE.MathUtils.smoothstep(share, 0, FADED);
-    },
-  };
-}
-
-/** Studio light and shadows for a stage; the backdrop comes with the chip. Returns what undoes it. */
+/** Studio light for a stage; the backdrop comes with the chip. Returns what undoes it. */
 export function prepareStudio({ renderer, scene, controls }: StageRuntime): () => void {
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  scene.fog = new THREE.Fog(BACKDROP, 26, 46);
+  renderer.toneMapping = THREE.NoToneMapping; // the chip's own materials develop the picture
   const environment = studioEnvironment(renderer);
   scene.environment = environment;
-
-  const key = new THREE.DirectionalLight('#fff1d8', 1.9);
-  key.position.set(-6, 11, 4);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.radius = 5;
-  key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.012;
-  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
-  const cool = new THREE.DirectionalLight('#5cc8ff', 0.5);
-  cool.position.set(8, 2.2, -7);
-  const warm = new THREE.PointLight('#ffca5a', 9, 30);
-  warm.position.set(8, 2.6, 7);
-  const lights = [key, cool, warm];
-  scene.add(...lights);
-
   if (controls) {
     controls.enableZoom = false; // the wheel scrolls the page
-    controls.maxPolarAngle = 1.42;
+    controls.maxPolarAngle = 1.3;
   }
-  return () => {
-    scene.remove(...lights);
-    key.dispose();
-    environment.dispose();
-  };
+  return () => environment.dispose();
 }

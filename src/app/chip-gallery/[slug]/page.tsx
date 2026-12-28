@@ -4,12 +4,16 @@ import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import FilmBand from '@/components/FilmBand';
-import DieExplorer from '@/components/chips/DieExplorer';
+import ChipTour, { type Marks } from '@/components/chips/ChipTour';
 import GhostTargets from '@/components/chips/ghosts/GhostTargets';
 import ChipInUse from '@/components/chips/ChipInUse';
 import { chips, type Chip } from '@/data/chips';
+import { chipTours, type ChipTour as Tour } from '@/data/chipTours';
 import { paperOf, paperPath } from '@/data/papers';
 import { getPublication, type Publication } from '@/data/publications';
+import { unitsPerMm } from '@/lib/chipModel';
+import { FRAMES, inPicture, overview } from '@/lib/chipViews';
+import { markOf } from '@/lib/tagLayout';
 import { articleJsonLd, chipSocialImage, createPageMetadata, serializeJsonLd } from '@/lib/metadata';
 
 export const dynamicParams = false;
@@ -27,6 +31,21 @@ export async function generateMetadata({ params }: ChipPageProps): Promise<Metad
   const chip = chips.find((c) => c.slug === slug);
   if (!chip) notFound();
   return createPageMetadata({ title: chip.name, description: chip.summary[0], path: `/chip-gallery/${chip.slug}`, image: chipSocialImage(chip.slug) });
+}
+
+/** Where the parts and the ways of the signal are seen in the two pictures of the whole chip. */
+function marksOf({ mm, parts, paths }: Tour): Marks {
+  const k = unitsPerMm(mm);
+  const [width, depth] = [mm[0] * k, mm[1] * k];
+  const on = (frame: (typeof FRAMES)[keyof typeof FRAMES]) => {
+    const stand = overview(width, depth, frame);
+    const seen = (x: number, y: number) => inPicture([(x / 100 - 0.5) * width, 0.2, (y / 100 - 0.5) * depth], stand, frame);
+    return {
+      tags: parts.map((_, i) => markOf(parts, i)).map(({ x, y }) => seen(x, y)),
+      flows: paths.map(({ kind, pts }) => ({ kind, points: pts.map(([x, y]) => seen(x, y)) })),
+    };
+  };
+  return { wide: on(FRAMES.wide), tall: on(FRAMES.tall) };
 }
 
 /** What was measured, each number as the paper reports it. */
@@ -83,6 +102,29 @@ function Papers({ chip }: { chip: Chip }) {
   );
 }
 
+/** Every part of the tour as text, for reading in one go, for print and for search. */
+function PartsList({ tour }: { tour: Tour }) {
+  return (
+    <details className="group mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+      <summary className="cursor-pointer text-center font-semibold text-uci-blue underline decoration-current/40 underline-offset-4 hover:decoration-current dark:text-sky-300">All parts as a list</summary>
+      <dl className="mt-6 divide-y divide-panel-line border-y border-panel-line">
+        {tour.parts.map((p) => (
+          <div key={p.id} className="py-4">
+            <dt className="font-semibold text-eng-blue">{p.name}</dt>
+            <dd className="mt-1 leading-relaxed text-gray-700">{p.text}</dd>
+            {p.circuit && <dd className="mt-1 text-sm text-gray-600"><span className="font-semibold text-eng-blue">Circuit</span> {p.circuit}</dd>}
+            {p.facts.map((f) => (
+              <dd key={f.label} className="mt-1 text-sm text-gray-600">
+                <span className="font-semibold text-eng-blue">{f.value}</span> {f.label}
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 function Neighbours({ chip }: { chip: Chip }) {
   const i = chips.indexOf(chip);
   const prev = chips[(i - 1 + chips.length) % chips.length];
@@ -124,11 +166,14 @@ export default async function ChipPage({ params }: ChipPageProps) {
 
       {chip.film && <FilmBand id={chip.film} />}
 
+      <div className="mx-auto max-w-3xl space-y-4 px-4 py-14 text-center text-lg leading-relaxed text-gray-700 sm:px-6">
+        {chip.summary.map((sentence) => <p key={sentence}>{sentence}</p>)}
+      </div>
+
+      <ChipTour chip={chip} tour={chipTours[chip.slug]} marks={marksOf(chipTours[chip.slug])} />
+      <PartsList tour={chipTours[chip.slug]} />
+
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-16 sm:px-6">
-        <div className="mx-auto max-w-3xl space-y-4 text-center text-lg leading-relaxed text-gray-700">
-          {chip.summary.map((sentence) => <p key={sentence}>{sentence}</p>)}
-        </div>
-        <DieExplorer chip={chip} />
         {chip.experiment === 'ghostTargets' && (
           <section id="ghosts" className="scroll-mt-32">
             <h2 className="text-center text-2xl font-semibold text-eng-blue">Which echoes are real?</h2>

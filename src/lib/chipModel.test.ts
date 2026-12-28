@@ -38,6 +38,9 @@ test('every chip has a 3D model of sound shapes that stay on the die', () => {
     const inside = ([x, y]: Vec) => x >= -slack && y >= -slack && x <= m.mm[0] + slack && y <= m.mm[1] + slack;
     const shapes = m.parts.flatMap((p) => outlines(p).map((o) => ({ o, name: p.name })));
     assert.ok(shapes.length >= 40, `${m.slug} has only ${shapes.length} shapes`);
+    for (const colour of [m.field, m.bare]) assert.match(colour, /^#[0-9a-f]{6}$/, m.slug);
+    for (const { outer, holes = [] } of m.plates) assert.ok([outer, ...holes].every((ring) => ring.length >= 3 && ring.every(inside)), `${m.slug}: a plate leaves the die`);
+    assert.ok((m.windows?.items ?? []).every((ring) => ring.length >= 3 && ring.every(inside)), `${m.slug}: a window leaves the die`);
     for (const { o, name } of shapes) {
       assert.ok(o.outer.length >= 3 && o.outer.every((v) => v.every(Number.isFinite)), `${m.slug}: broken shape in "${name}"`);
       assert.ok(o.outer.every(inside), `${m.slug}: "${name}" leaves the die`);
@@ -45,6 +48,7 @@ test('every chip has a 3D model of sound shapes that stay on the die', () => {
   }
 });
 
-test('the models carry no process data', () => {
-  for (const f of readdirSync(DIR)) assert.doesNotMatch(readFileSync(`${DIR}/${f}`, 'utf8'), /\b(gds|pdk|tsmc|gf22|22fdx|design rule|layer \d|datatype|calibre)\b/i, f);
+test('the models and the tours carry no process data', () => {
+  const files = [...readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => `${DIR}/${f}`), 'src/data/chipTours.ts'];
+  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), /\b(gds|pdk|tsmc|gf22|22fdx|design rule|layer \d|datatype|calibre)\b/i, f);
 });

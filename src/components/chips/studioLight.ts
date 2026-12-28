@@ -1,61 +1,54 @@
 import * as THREE from 'three';
 
+/** Four angles in degrees: dark up to the first, full between the second and the third, dark again from the fourth. */
+type Slope = [number, number, number, number];
+
 interface Lamp {
-  towards: [number, number, number];
+  name: string;
+  /** To the right of straight ahead, as the camera looks. */
+  azimuth: Slope;
+  elevation: Slope;
   colour: [number, number, number];
   power: number;
-  /** Width of the lamp in degrees. */
-  spread: number;
 }
 
 /**
- * What the metal mirrors: a dark studio with soft lamps that are bright in the middle and fade out. A flat line then
- * shows a gradient, and highlights travel over it while the chip turns.
+ * The studio: soft lamps in the dark, placed as the camera sees them, so that the light keeps its shape while the camera goes
+ * round. The path-traced pictures use the same list (films/closeup.py).
  */
-const LAMPS: Lamp[] = [
-  { towards: [0.5, 0.5, -0.71], colour: [1, 0.92, 0.8], power: 2.6, spread: 6.5 },
-  { towards: [0.42, 0.66, -0.62], colour: [0.8, 0.9, 1], power: 0.42, spread: 24 },
-  { towards: [-0.78, 0.52, -0.34], colour: [1, 1, 1], power: 2, spread: 9 },
-  { towards: [0.82, 0.44, 0.38], colour: [0.7, 0.87, 1], power: 1.7, spread: 10 },
-  { towards: [-0.5, 0.5, 0.7], colour: [1, 0.86, 0.64], power: 1.5, spread: 10 },
-  { towards: [0.1, 0.99, 0.1], colour: [1, 1, 1], power: 0.7, spread: 15 },
-];
-const [WIDTH, HEIGHT] = [512, 256];
+export const STUDIO: { dusk: [number, number, number]; lamps: Lamp[] } = {
+  dusk: [0.003, 0.0045, 0.008],
+  lamps: [
+    // Low and broad behind the chip: its polished top mirrors it, bright at the far side and dark at the near side.
+    { name: 'sheen', azimuth: [-58, -20, 12, 50], elevation: [20, 28, 32, 56], colour: [0.46, 0.64, 1], power: 1.25 },
+    // Above what the top mirrors: only the metal picks it up.
+    { name: 'key', azimuth: [-66, -30, 0, 36], elevation: [58, 66, 74, 88], colour: [1, 0.87, 0.72], power: 7.5 },
+    { name: 'warm wing', azimuth: [-152, -112, -86, -58], elevation: [8, 22, 38, 60], colour: [1, 0.78, 0.52], power: 6 },
+    { name: 'cool wing', azimuth: [56, 80, 112, 152], elevation: [6, 20, 38, 64], colour: [0.5, 0.76, 1], power: 7 },
+    { name: 'hairline', azimuth: [-34, -6, 60, 92], elevation: [41, 43.5, 45, 47.5], colour: [1, 0.96, 0.9], power: 12 },
+  ],
+};
 
+const [WIDTH, HEIGHT] = [512, 256];
 let painted: Float32Array<ArrayBuffer> | undefined;
 
-/** Brightness from every direction, as rows of RGBA from the floor to the zenith. Worked out once per visit. */
-function lightOnce(): Float32Array<ArrayBuffer> {
+function slope(at: number, [a, b, c, d]: Slope): number {
+  const up = Math.min(1, Math.max(0, (at - a) / (b - a)));
+  const down = Math.min(1, Math.max(0, (d - at) / (d - c)));
+  return up * up * (3 - 2 * up) * down * down * (3 - 2 * down);
+}
+
+/** Brightness from every direction, as rows of RGBA from the floor to the zenith; straight ahead is in the middle. Worked out once per visit. */
+function paint(): Float32Array<ArrayBuffer> {
   if (painted) return painted;
   const data = new Float32Array(WIDTH * HEIGHT * 4);
-  const lamps = LAMPS.map(({ towards, colour, power, spread }) => {
-    const [x, y, z] = new THREE.Vector3(...towards).normalize().toArray();
-    const angle = THREE.MathUtils.degToRad(spread);
-    return { x, y, z, light: colour.map((c) => c * power), k: 1 / (2 * angle ** 2), edge: Math.cos(Math.min(Math.PI, 4.5 * angle)) };
-  });
-  for (let j = 0; j < HEIGHT; j++) {
-    const up = ((j + 0.5) / HEIGHT - 0.5) * Math.PI;
-    const [rise, flat] = [Math.sin(up), Math.cos(up)];
-    // A low band of light, so that upright faces are not black.
-    const belt = Math.exp(-(((THREE.MathUtils.radToDeg(up) - 9) / 10) ** 2));
-    for (let i = 0; i < WIDTH; i++) {
-      const around = ((i + 0.5) / WIDTH - 0.5) * 2 * Math.PI;
-      const band = belt * (0.42 + 0.3 * Math.cos(around * 2 - 0.7));
-      let [r, g, b] = up > 0 ? [0.035 + band * 0.9, 0.05 + band * 0.95, 0.085 + band * 1.1] : [0.02 + band * 0.5, 0.03 + band * 0.55, 0.05 + band * 0.7];
-      const [x, z] = [flat * Math.cos(around), flat * Math.sin(around)];
-      for (const lamp of lamps) {
-        const facing = x * lamp.x + rise * lamp.y + z * lamp.z;
-        if (facing < lamp.edge) continue; // too far from the lamp to add anything
-        const glow = Math.exp(-lamp.k * Math.acos(Math.min(1, facing)) ** 2);
-        r += lamp.light[0] * glow;
-        g += lamp.light[1] * glow;
-        b += lamp.light[2] * glow;
-      }
-      const at = (j * WIDTH + i) * 4;
-      data[at] = r;
-      data[at + 1] = g;
-      data[at + 2] = b;
-      data[at + 3] = 1;
+  for (let i = 0; i < data.length; i += 4) data.set([...STUDIO.dusk, 1], i);
+  for (const { azimuth, elevation, colour, power } of STUDIO.lamps) {
+    const across = Float32Array.from({ length: WIDTH }, (_, i) => slope(((i + 0.5) / WIDTH) * 360 - 180, azimuth));
+    for (let j = 0; j < HEIGHT; j++) {
+      const level = power * slope(((j + 0.5) / HEIGHT) * 180 - 90, elevation);
+      if (level === 0) continue;
+      for (let i = 0; i < WIDTH; i++) for (let c = 0; c < 3; c++) data[(j * WIDTH + i) * 4 + c] += level * across[i] * colour[c];
     }
   }
   return (painted = data);
@@ -63,8 +56,7 @@ function lightOnce(): Float32Array<ArrayBuffer> {
 
 /** The studio as an environment map for physically based materials. The caller disposes of it. */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const data = lightOnce();
-  const map = new THREE.DataTexture(data, WIDTH, HEIGHT, THREE.RGBAFormat, THREE.FloatType);
+  const map = new THREE.DataTexture(paint(), WIDTH, HEIGHT, THREE.RGBAFormat, THREE.FloatType);
   map.mapping = THREE.EquirectangularReflectionMapping;
   map.minFilter = map.magFilter = THREE.LinearFilter;
   map.needsUpdate = true;
@@ -73,4 +65,9 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
   map.dispose();
   generator.dispose();
   return texture;
+}
+
+/** Turns the studio so that "straight ahead" lies where a camera at this angle round the chip (in radians) looks. */
+export function faceStudio(scene: THREE.Scene, turn: number) {
+  scene.environmentRotation.set(0, -Math.atan2(-Math.cos(turn), -Math.sin(turn)), 0);
 }

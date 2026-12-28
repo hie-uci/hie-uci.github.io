@@ -10,7 +10,7 @@ interface PartBase {
   mat: Metal;
   /** Display level, 0 (lowest) to 3. */
   z: number;
-  /** Thickness class: 1 thin, 2 normal, 3 thick. */
+  /** Thickness class: 0 flush with the surface, 1 thin, 2 normal, 3 thick. */
   t: number;
 }
 
@@ -28,8 +28,13 @@ export interface ChipModel {
   name: string;
   /** Size of the photographed area. */
   mm: Vec;
-  /** Colour of the die's surface. */
-  ground: string;
+  /** Colours of the photo: of the flat field of filling metal, and of the die where nothing covers it. */
+  field: string;
+  bare: string;
+  /** Where the field lies. */
+  plates: { outer: Vec[]; holes?: Vec[][] }[];
+  /** Places that the photo shows free of any metal, such as the middle of a large coil, and their colour. */
+  windows?: { colour: string; items: Vec[][] };
   parts: Part[];
   /** Bond wires: the pad, and the way they leave it. */
   wires?: [x: number, y: number, dx: number, dy: number][];
@@ -113,4 +118,30 @@ export function toEdge([x, y, dx, dy]: [number, number, number, number], [w, h]:
   const [ux, uy] = direction([0, 0], [dx, dy]);
   const along = (u: number, at: number, size: number) => (u > 1e-3 ? (size - at) / u : u < -1e-3 ? at / -u : Infinity);
   return Math.min(along(ux, x, w), along(uy, y, h));
+}
+
+/** Scene units, for the page's 3D view and for the path-traced pictures alike: the longer side of every die, and its thickness. */
+export const WIDE = 10;
+export const SLAB = 0.72;
+/** Thickness of the field's plates. */
+export const PLATE = 0.012;
+const LEVEL = [0.015, 0.1, 0.2, 0.3];
+const THICKNESS = [0.012, 0.05, 0.1, 0.17];
+
+export const unitsPerMm = ([w, h]: Vec) => WIDE / Math.max(w, h * 1.2);
+
+/** Underside and thickness of a part in scene units, chosen for the eye. Pads are plates; everything else stands at its display level. */
+export function heights(part: Part): [base: number, thickness: number] {
+  if (part.mat === 'aluminium' && part.kind === 'rect') return [0.04, 0.11];
+  if (part.t === 0) return [0.002, THICKNESS[0]];
+  return [LEVEL[Math.min(3, Math.max(0, part.z))], THICKNESS[part.t] ?? THICKNESS[2]];
+}
+
+/** A bond wire in scene units, from its pad over an arch to a point beside and below the die: x to the right, y up, z towards the viewer. */
+export function strand(wire: [number, number, number, number], mm: Vec): [x: number, y: number, z: number][] {
+  const k = unitsPerMm(mm);
+  const [ux, uy] = direction([0, 0], [wire[2], wire[3]]);
+  const out = Math.max(0.5, toEdge(wire, mm) * k) + 0.62;
+  const [x, z] = [(wire[0] - mm[0] / 2) * k, (wire[1] - mm[1] / 2) * k];
+  return [[0, 0.17], [0.14, 0.44], [0.5, 0.37], [1, -0.69]].map(([share, y]) => [x + ux * out * share, y, z + uy * out * share]);
 }
