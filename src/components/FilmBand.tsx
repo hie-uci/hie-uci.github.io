@@ -88,7 +88,8 @@ export default function FilmBand({ id, className = '', onRunning }: { id: FilmId
     if (!watched || (video.ended && !left.current)) return;
     if (video.ended) setEnded(false);
     left.current = false;
-    video.play().catch(() => setRefused(true)); // Low Power Mode and some browsers block autoplay
+    // Low Power Mode and some browsers block autoplay. Any other error is no refusal: a reader who scrolls on also breaks off a start.
+    video.play().catch((e: DOMException) => e.name === 'NotAllowedError' && setRefused(true));
   }, [watched, inSight, still, cut]);
 
   const { width, height } = FILM_SIZE[cut];
@@ -99,7 +100,7 @@ export default function FilmBand({ id, className = '', onRunning }: { id: FilmId
     const video = videoRef.current;
     if (!video) return;
     video.currentTime = 0;
-    video.play().catch(() => setRefused(true));
+    video.play().catch(() => setRefused(true)); // also when the file is missing: the button comes back
   };
 
   return (
