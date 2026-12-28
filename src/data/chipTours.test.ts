@@ -9,8 +9,11 @@ import { chipTours } from './chipTours';
 import { CHAPTERS, STEPS } from './explore';
 import { TOPICS } from './topics';
 
-test('every chip has a tour of parts that are named, explained and lie on the die', () => {
-  assert.deepEqual(Object.keys(chipTours).sort(), chips.map((c) => c.slug).sort());
+/** Nothing about its parts is published, so the page shows the photograph only. */
+const PHOTO_ONLY = ['mems-pnt-tia'];
+
+test('every chip but one has a tour of parts that are named, explained and lie on the die', () => {
+  assert.deepEqual([...Object.keys(chipTours), ...PHOTO_ONLY].sort(), chips.map((c) => c.slug).sort());
   for (const [slug, { lead, parts, paths }] of Object.entries(chipTours)) {
     assert.ok(lead.length > 40 && lead.length <= 140, `${slug}: ${lead.length} letters in the first sentence`);
     assert.ok(parts.length >= 4 && parts.length <= 9, `${slug}: ${parts.length} parts`);
@@ -26,7 +29,7 @@ test('every chip has a tour of parts that are named, explained and lie on the di
 });
 
 test('the fingertip names the same parts at the same places as the tours', () => {
-  for (const { slug, blocks } of chips) {
+  for (const { slug, blocks } of chips.filter((c) => c.blocks.length > 0)) {
     const boxes = new Set(chipTours[slug].parts.flatMap((p) => p.boxes.map((b) => `${p.name} ${b.join(' ')}`)));
     for (const { label, x, y, w, h } of blocks) assert.ok(boxes.has(`${label} ${x} ${y} ${w} ${h}`), `${slug}: "${label}" differs from the tour`);
   }

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 import FilmBand from '@/components/FilmBand';
+import ChipPhoto from '@/components/chips/ChipPhoto';
 import ChipTour, { type Marks } from '@/components/chips/ChipTour';
 import GhostTargets from '@/components/chips/ghosts/GhostTargets';
 import ChipInUse from '@/components/chips/ChipInUse';
@@ -34,6 +35,8 @@ export async function generateMetadata({ params }: ChipPageProps): Promise<Metad
 }
 
 /** Where the parts and the ways of the signal are seen in the two pictures of the whole chip. */
+const pointOf = ({ x, y }: { x: number; y: number }): [number, number] => [x, y];
+
 function marksOf({ mm, parts, paths }: Tour): Marks {
   const k = unitsPerMm(mm);
   const [width, depth] = [mm[0] * k, mm[1] * k];
@@ -41,7 +44,7 @@ function marksOf({ mm, parts, paths }: Tour): Marks {
     const stand = overview(width, depth, frame);
     const seen = (x: number, y: number) => inPicture([(x / 100 - 0.5) * width, 0.2, (y / 100 - 0.5) * depth], stand, frame);
     return {
-      tags: parts.map((_, i) => markOf(parts, i)).map(({ x, y }) => seen(x, y)),
+      tags: parts.map(({ mark }, i) => (mark ? seen(...mark) : seen(...pointOf(markOf(parts, i))))),
       flows: paths.map(({ kind, pts }) => ({ kind, points: pts.map(([x, y]) => seen(x, y)) })),
     };
   };
@@ -148,6 +151,7 @@ export default async function ChipPage({ params }: ChipPageProps) {
   const chip = chips.find((c) => c.slug === slug);
   if (!chip) notFound();
 
+  const tour: Tour | undefined = chipTours[chip.slug];
   return (
     <PageWrapper>
       {chip.papers.length > 0 && (
@@ -170,8 +174,14 @@ export default async function ChipPage({ params }: ChipPageProps) {
         {chip.summary.map((sentence) => <p key={sentence}>{sentence}</p>)}
       </div>
 
-      <ChipTour chip={chip} tour={chipTours[chip.slug]} marks={marksOf(chipTours[chip.slug])} />
-      <PartsList tour={chipTours[chip.slug]} />
+      {tour ? (
+        <>
+          <ChipTour chip={chip} tour={tour} marks={marksOf(tour)} />
+          <PartsList tour={tour} />
+        </>
+      ) : (
+        <ChipPhoto chip={chip} />
+      )}
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-16 sm:px-6">
         {chip.experiment === 'ghostTargets' && (

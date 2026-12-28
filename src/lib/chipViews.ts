@@ -69,17 +69,16 @@ export function overview(width: number, depth: number, frame: Frame): Stand {
   return stands.reduce((a, b) => (b.distance < a.distance ? b : a));
 }
 
-/** Close to one part: the camera stands on the part's side of the die, so that the rest of the chip lies behind it. */
-export function closeUp(parts: Area[], width: number, depth: number, frame: Frame, order: number): Stand {
+/** Close to one part: the camera stands on the part's side of the die, so that the rest of the chip lies behind it. `lean`: see `TourPart`. */
+export function closeUp(parts: Area[], width: number, depth: number, frame: Frame, order: number, lean?: number): Stand {
   const [left, far] = [Math.min(...parts.map((p) => p.x)), Math.min(...parts.map((p) => p.z))];
   const [right, near] = [Math.max(...parts.map((p) => p.x + p.w)), Math.max(...parts.map((p) => p.z + p.d))];
   const [cx, share] = [(left + right) / 2, ((right - left) * (near - far)) / (width * depth)];
   const side = Math.abs(cx) < 0.09 * width ? (order % 2 ? 1 : -1) : Math.sign(cx);
   const turn = side * clamp(20 + 62 * Math.abs(cx / width), 22, 46);
-  const lean = clamp(63 - 26 * share, 50, 63);
   const least = 0.13 * Math.max(width, depth); // a tiny part still shows what surrounds it
   const [w, d] = [Math.max(right - left, least), Math.max(near - far, least * 0.7)];
-  return fit({ x: cx - w / 2, z: (near + far) / 2 - d / 2, w, d }, 0.35, lean, turn, frame, clamp(0.62 + 0.5 * share, 0.62, 0.9));
+  return fit({ x: cx - w / 2, z: (near + far) / 2 - d / 2, w, d }, 0.35, lean ?? clamp(63 - 26 * share, 50, 63), turn, frame, clamp(0.62 + 0.5 * share, 0.62, 0.9));
 }
 
 export type Cut = keyof typeof FRAMES;

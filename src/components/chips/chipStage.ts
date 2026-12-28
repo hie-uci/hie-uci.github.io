@@ -14,6 +14,7 @@ export type Box = readonly [x: number, y: number, w: number, h: number];
 export interface Lit {
   boxes: Box[];
   look?: Box;
+  lean?: number;
 }
 /** Part of the canvas, as shares from its left and top. */
 export interface Place {
@@ -211,8 +212,8 @@ export class ChipStage {
     const cover = covering(frame, aspect);
     if (stop === 0) return { stand: overview(width, depth, frame), ...cover };
     if (stop > 0) {
-      const { boxes, look } = this.o.parts[stop - 1];
-      return { stand: closeUp(this.areas(look ? [look] : boxes), width, depth, frame, stop - 1), ...cover };
+      const { boxes, look, lean } = this.o.parts[stop - 1];
+      return { stand: closeUp(this.areas(look ? [look] : boxes), width, depth, frame, stop - 1, lean), ...cover };
     }
     const at = this.o.photoAt();
     const distance = width / 2 / (Math.tan(THREE.MathUtils.degToRad(cover.fov / 2)) * aspect * at.w);

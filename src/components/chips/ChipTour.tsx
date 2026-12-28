@@ -112,6 +112,7 @@ interface Words {
   facts: { value: string; label: string }[];
   /** On the whole chip: which ways of the signal the picture shows. */
   flows?: FlowKind[];
+  note?: string;
 }
 
 function Caption({ words }: { words: Words }) {
@@ -134,6 +135,7 @@ function Caption({ words }: { words: Words }) {
           ))}
         </ul>
       )}
+      {words.note && <p className="mt-4 text-xs leading-snug text-[#9fb0c6]">{words.note}</p>}
       {words.facts.length > 0 && (
         <dl className="tour-facts mt-4 grid grid-cols-3 gap-x-4 gap-y-3 lg:mt-[2.6cqh]">
           {words.facts.map((f) => (
@@ -174,7 +176,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
 
   const photo = view !== 'model';
   const last = tour.parts.length;
-  const stops: Words[] = useMemo(() => [{ title: 'What is on the chip', text: tour.lead, facts: [], flows: (['out', 'back', 'reference'] as const).filter((kind) => marks.wide.flows.some((f) => f.kind === kind)) }, ...tour.parts.map((p) => ({ title: p.name, text: p.text, circuit: p.circuit, facts: p.facts }))], [tour, marks]);
+  const stops: Words[] = useMemo(() => [{ title: 'What is on the chip', text: tour.lead, note: 'A simplified 3D model. Widths and heights are not to scale.', facts: [], flows: (['out', 'back', 'reference'] as const).filter((kind) => marks.wide.flows.some((f) => f.kind === kind)) }, ...tour.parts.map((p) => ({ title: p.name, text: p.text, circuit: p.circuit, facts: p.facts }))], [tour, marks]);
   const settled = live === 'working' ? rest : photo ? -1 : stop;
 
   const choose = useCallback((next: number) => setStop(((next % (last + 1)) + last + 1) % (last + 1)), [last]);
@@ -251,7 +253,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
                 slug={chip.slug}
                 stop={k}
                 shown={settled === k}
-                alt={k === 0 ? `The ${chip.name} as a 3D model traced from its die photograph` : `Close-up of the ${tour.parts[k - 1].name.toLowerCase()}`}
+                alt={k === 0 ? `The ${chip.name} as a simplified 3D model` : `Close-up of the ${tour.parts[k - 1].name.toLowerCase()}`}
               />
             ))}
             {(['wide', 'tall'] as const).map((cut) => <Flows key={cut} marks={marks} cut={cut} shown={settled === 0} watched={watched} />)}

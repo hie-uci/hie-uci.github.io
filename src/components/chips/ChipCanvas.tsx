@@ -68,7 +68,7 @@ export default function ChipCanvas({ slug, name, image, parts, cut, stop, photoA
 
   return (
     <div ref={box} className="absolute inset-0">
-      <ThreeCanvas init={{ cameraPosition: [0, 20, 0.01], fov: 22, requireGpu: true }} onReady={onReady} onFail={onFail} label={`The ${name} as a 3D model traced from its die photograph; drag to turn it`} fallback={null} className="cursor-grab active:cursor-grabbing" />
+      <ThreeCanvas init={{ cameraPosition: [0, 20, 0.01], fov: 22, requireGpu: true }} onReady={onReady} onFail={onFail} label={`The ${name} as a simplified 3D model; drag to turn it`} fallback={null} className="cursor-grab active:cursor-grabbing" />
     </div>
   );
 }

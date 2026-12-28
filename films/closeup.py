@@ -9,8 +9,8 @@ picture fits exactly over the live 3D view that flies between them.
     venv/bin/python films/closeup.py shade  [slug ...]    public/chips3d/shade/<slug>.webp, contact shadows for the live view
     venv/bin/python films/closeup.py look                 public/chips3d/look.bin, the tone curve for the live view
 
-From the photograph: every outline, and the two colours of the surface. Chosen by eye: all heights, the lattice of filling metal,
-the metals' colours, the light. Nothing here says anything about the process.
+The outlines come from the model (src/lib/chipModel.ts), the two colours of the surface from the photograph. Chosen by eye: all
+heights, the lattice of filling metal, the metals' colours, the light. Nothing here says anything about the process.
 """
 import argparse
 import json
@@ -143,7 +143,7 @@ def build_metals(scene, chip, mats):
     groups = {}
     for o in chip["solids"]:
         half = o["thickness"] / 2
-        ob = bpy.data.objects.new("solid", outline([r for r in (o["outer"], o.get("hole")) if r], half, min(0.014, 0.64 * half)))
+        ob = bpy.data.objects.new("solid", outline([o["outer"], *o["holes"]], half, o["bevel"]))
         ob.location.z = o["base"] + half
         scene.collection.objects.link(ob)
         groups.setdefault(o["metal"], []).append(ob)
@@ -188,8 +188,8 @@ def build(scene, chip):
         add(scene, outline(rings, 0.006), "plate", field).location.z = 0.006
     if chip.get("windows"):  # no metal here: the photograph is brightest
         clear = polished("window", chip["windows"]["colour"], WINDOW, tiles=False)
-        for ring in chip["windows"]["items"]:
-            add(scene, outline([ring], 0.003), "window", clear).location.z = 0.003
+        for rings in chip["windows"]["items"]:
+            add(scene, outline(rings, 0.003), "window", clear).location.z = 0.003
     table, _ = material("table", **{"Base Color": (0.0015, 0.002, 0.003, 1), "Roughness": 0.26, "Specular IOR Level": 0.10})
     plane = bpy.data.meshes.new("table")
     plane.from_pydata([(60 * x, 60 * y, -SLAB - 0.01) for x, y in corners], [], [(0, 1, 2, 3)])

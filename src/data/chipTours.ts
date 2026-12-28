@@ -11,6 +11,10 @@ export interface TourPart {
   boxes: [x: number, y: number, w: number, h: number][];
   /** Where the camera goes, for a part whose boxes lie so far apart that all of them together would be small in the picture. */
   look?: [x: number, y: number, w: number, h: number];
+  /** How far the camera leans from straight above, in degrees: less than usual where lines would hide the part. */
+  lean?: number;
+  /** Where the name tag points on the whole chip, if not at the middle of a box. */
+  mark?: [x: number, y: number];
 }
 
 /** What is sent, what comes back, and the clock or carrier that both are made with. */
@@ -31,7 +35,7 @@ export interface ChipTour {
 export const chipTours: Record<string, ChipTour> = {
   'doppler-pmcw-radar': {
     lead: 'Two radars share one chip: one finds the distance to an object, the other refines it to a twentieth of a millimeter.',
-    mm: [1.55, 1.0],
+    mm: [1.56, 1.003],
     parts: [
       {
         id: 'oscillator-buffer',
@@ -55,10 +59,10 @@ export const chipTours: Record<string, ChipTour> = {
         id: 'code-generator',
         name: 'Code generator',
         tag: 'Code',
-        text: 'Makes the code for the transmitter: zeros and ones in an order that looks random but is known. It lies hidden under the metal weave and shares its clock with the Doppler radar, which keeps both radars in step.',
+        text: 'Makes the code for the transmitter: zeros and ones in an order that looks random but is known. A weave of metal hides it in the photo; the 3D view leaves the weave out. It shares its clock with the Doppler radar, which keeps both in step.',
         circuit: 'Pseudo-random binary sequence (PRBS) generator; shares its clock reference with the Doppler oscillator.',
         facts: [{ value: 'up to 3 Gb/s', label: 'speed of the code, measured' }, { value: '4.5 mW', label: 'power drawn, measured' }],
-        boxes: [[67.78, 37.06, 2.38, 8.75]],
+        boxes: [[67.7, 33, 3.1, 13.5]],
       },
       {
         id: 'transmitter',
@@ -94,7 +98,7 @@ export const chipTours: Record<string, ChipTour> = {
         text: 'The second radar, at 2 to 3 GHz, sends from outside the chip and listens here. A chain of amplifiers, built without coils to save space, lifts the echo, and a detector reads how far the wave has shifted, which refines the distance.',
         circuit: 'Resistor-loaded limiting amplifiers and a Gilbert-cell quadrature phase demodulator.',
         facts: [{ value: '50 µm', label: 'range accuracy, measured with an object on a sliding stage' }, { value: '2–3 GHz', label: 'frequency of the second radar' }, { value: '22.2 mW', label: 'power drawn, measured' }],
-        boxes: [[25.38, 17.36, 27.66, 12.38]],
+        boxes: [[25.4, 17.4, 30.5, 13.3]],
       },
       {
         id: 'pads',
@@ -108,34 +112,34 @@ export const chipTours: Record<string, ChipTour> = {
         id: 'supply-and-filling',
         name: 'Supply lines and filling',
         tag: 'Supply',
-        text: 'Broad bars and ladder-like lines bring power and control voltages from the pads to the circuits. A fine weave of filling metal covers the rest, up to the frame at the edge.',
+        text: 'Broad bars bring power and control voltages from the pads to the circuits. In the photo, a fine weave of filling metal covers the rest, up to the frame at the edge.',
         facts: [{ value: '329.7 mW', label: 'power of the whole chip, measured' }, { value: '1.55 mm × 1 mm', label: 'size of the chip' }],
         boxes: [[0, 0, 100, 100]],
       },
     ],
-    paths: [{ name: 'Transmit', kind: 'out', pts: [[51.14, 94.04], [51.14, 89.21], [51.87, 88.15], [51.97, 82.87], [52.16, 82.34], [51.87, 81.21], [51.87, 58.15], [62.59, 58.34], [63.56, 58.57], [64.63, 58.57], [65.45, 59.92], [67.05, 59.92], [67.69, 59.02], [67.93, 58.72], [70.6, 58.72], [70.6, 60.45], [71.18, 61.43], [74.58, 61.43], [75.16, 60.53], [75.16, 58.72], [77.8, 58.64], [77.8, 60.08], [78.17, 60.6], [80.16, 60.6], [80.69, 60.15], [81.27, 60.08], [81.49, 59.62], [81.49, 58.64], [83.99, 58.64], [83.99, 60.45], [84.57, 61.36], [87.19, 61.36], [87.77, 60.45], [87.77, 59.13], [91.12, 59.13]] }, { name: 'Receive', kind: 'back', pts: [[9.27, 58.64], [12.32, 58.64], [13, 60], [14.9, 60], [15.31, 59.32], [15.31, 58.42], [17.03, 58.42], [17.03, 61.02], [18.58, 61.02], [18.58, 58.45], [21.79, 58.49], [21.79, 60.3], [23.05, 62.34], [24.99, 62.26], [27.07, 62.11], [28.34, 60.23], [28.34, 58.64], [29.69, 58.64], [31.05, 58.26], [32.65, 58.26], [32.65, 58.94], [33.72, 60.91], [35.9, 60.91], [37.07, 59.17], [37.26, 58.64], [39.5, 58.64], [39.54, 46.42], [13.39, 46.42], [13.39, 18.26], [4.12, 18.26]] }, { name: 'Oscillator', kind: 'reference', pts: [[53.61, 94.04], [53.61, 89.28], [52.91, 88.15], [52.84, 82.87], [52.6, 82.34], [52.77, 81.21], [52.77, 56.91], [40.37, 56.83], [39.54, 57.28]] }, { name: 'Doppler', kind: 'back', pts: [[26.27, 17.81], [26.27, 26.64], [29.11, 26.72], [49.64, 26.98], [52.64, 27.09]] }],
+    paths: [{ name: 'Transmit', kind: 'out', pts: [[51.14, 94.04], [51.14, 89.21], [51.87, 88.15], [51.97, 82.87], [52.16, 82.34], [51.87, 81.21], [51.87, 58.15], [62.59, 58.34], [63.56, 58.57], [64.63, 58.57], [65.45, 59.92], [67.05, 59.92], [67.69, 59.02], [67.93, 58.72], [70.6, 58.72], [70.6, 60.45], [71.18, 61.43], [74.58, 61.43], [75.16, 60.53], [75.16, 58.72], [77.8, 58.64], [77.8, 60.08], [78.17, 60.6], [80.16, 60.6], [80.69, 60.15], [81.27, 60.08], [81.49, 59.62], [81.49, 58.64], [83.99, 58.64], [83.99, 60.45], [84.57, 61.36], [87.19, 61.36], [87.77, 60.45], [87.77, 59.13], [91.12, 59.13]] }, { name: 'Receive', kind: 'back', pts: [[9.27, 58.64], [12.32, 58.64], [13, 60], [14.9, 60], [15.31, 59.32], [15.31, 58.42], [17.03, 58.42], [17.03, 61.02], [18.58, 61.02], [18.58, 58.45], [21.79, 58.49], [21.79, 60.3], [23.05, 62.34], [24.99, 62.26], [27.07, 62.11], [28.34, 60.23], [28.34, 58.64], [29.69, 58.64], [31.05, 58.26], [32.65, 58.26], [32.65, 58.94], [33.72, 60.91], [35.9, 60.91], [37.07, 59.17], [37.26, 58.64], [39.5, 58.64], [39.95, 54.5], [39.95, 47.5], [12.2, 47.5], [12.2, 18.2], [4.12, 18.26]] }, { name: 'Oscillator', kind: 'reference', pts: [[53.61, 94.04], [53.61, 89.28], [52.91, 88.15], [52.84, 82.87], [52.6, 82.34], [52.77, 81.21], [52.77, 56.91], [40.37, 56.83], [39.54, 57.28]] }, { name: 'Doppler', kind: 'back', pts: [[26.27, 17.81], [26.27, 26.64], [29.11, 26.72], [49.64, 26.98], [52.64, 27.09], [55.1, 26.9]] }],
   },
   '49-63-ghz-fmcw-radar': {
     lead: 'Measures distance by radio echo: two waves climb in frequency side by side and act like one wide sweep between 49 and 63 GHz.',
-    mm: [3.03, 1.539],
+    mm: [3.054, 1.564],
     parts: [
       {
         id: 'oscillators',
         name: 'Oscillators',
         tag: 'VCO',
-        text: 'The radar wave starts here, at half its final frequency. Each ring covers half of the frequency band; in it, two oscillators swing together, which gives a purer tone than one alone. The line down to the edge is an extra exit for the wave.',
+        text: 'The radar wave starts here, at half its final frequency. Each ring covers half of the frequency band; in it, two oscillators swing together, which gives a purer tone than one alone.',
         circuit: 'Per sub-band one dual-core, cross-coupled VCO with source degeneration.',
         facts: [{ value: '24.5–28 GHz', label: 'upper ring, for the lower half of the band' }, { value: '28–31.5 GHz', label: 'lower ring, for the upper half of the band' }, { value: '98 mW', label: 'power of both, measured' }],
-        boxes: [[54.2, 31.7, 13.6, 17.1], [54.9, 70.9, 12.5, 15.5], [67.9, 80, 1.8, 19.8], [69.7, 84.4, 2.6, 5.7]],
+        boxes: [[54.2, 31.7, 13.6, 17.1], [54.9, 70.9, 12.5, 15.5]],
       },
       {
         id: 'phase-locked-loops',
         name: 'Phase-locked loops',
         tag: 'PLL',
-        text: 'Two control loops, mostly hidden under metal, steer the oscillators. One makes the upper ring climb in frequency with a signal from outside. The other compares the rings over the line between them and keeps the lower one a fixed step ahead.',
+        text: 'Two control loops, hidden under metal, steer the oscillators; the dark fields in the 3D view are their capacitors. One makes the upper ring climb in frequency with a signal from outside. The other compares the rings and keeps the lower one a fixed step ahead.',
         circuit: 'Reference PLL for the first VCO; mixing PLL that locks the difference between the two VCOs.',
         facts: [{ value: '7 GHz', label: 'step between the two sweeps, set from outside' }, { value: '10 GHz', label: 'swept by both together when locked, measured' }, { value: '18.1 mW', label: 'second loop without its oscillator; 46.8 mW for the first, both simulated' }],
-        boxes: [[54.2, 49.3, 13.6, 21.2], [49.7, 46.3, 4.5, 26.2], [52.4, 38.1, 1.8, 8.2], [52.8, 72.5, 1.5, 8.1], [48.8, 18.5, 18.9, 12.5], [68.2, 30.9, 1.6, 9.5]],
+        boxes: [[46.6, 19, 17.9, 8], [64.7, 25.5, 3.8, 7.6], [52.4, 38.1, 1.8, 17], [50.3, 55.1, 3.9, 17.4], [54.8, 54.7, 18, 8], [52.8, 72.5, 1.5, 8.1]],
       },
       {
         id: 'frequency-doublers',
@@ -145,6 +149,7 @@ export const chipTours: Record<string, ChipTour> = {
         circuit: 'Push-push frequency doublers, separate for transmitters and receivers.',
         facts: [{ value: '49–63 GHz', label: 'comes out when 24.5–31.5 GHz goes in' }, { value: '2 per ring', label: 'one for sending, one for listening' }, { value: '46 + 58 mW', label: 'power on the sending and the listening side, measured' }],
         boxes: [[49.7, 35.4, 2.6, 9.9], [69.9, 35.4, 2.6, 9.8], [50.1, 73.8, 2.6, 10.1], [69.8, 73.5, 2.4, 10.4]],
+        look: [48.5, 32.5, 24.5, 15],
       },
       {
         id: 'transmitter-1',
@@ -195,8 +200,8 @@ export const chipTours: Record<string, ChipTour> = {
         id: 'filling',
         name: 'Filling and supply lines',
         tag: 'Fill',
-        text: 'Fine metal covers everything between the circuits: ground, the return path of the currents, and small pieces that only keep the chip flat while it is made. Thin lines bring supply and control; two can be followed from the top pads.',
-        facts: [{ value: '4.5 mm²', label: 'area of the whole chip, pads included' }, { value: '400 mW', label: 'power of the whole chip, measured' }],
+        text: 'Fine metal covers everything between the circuits: ground, the return path of the currents, and small pieces that only keep the chip flat while it is made. Thin lines bring supply and control; in the photo, two can be followed from the top pads.',
+        facts: [{ value: '4.5 mm²', label: 'chip area, pads included' }, { value: '400 mW', label: 'power of the whole chip, measured' }],
         boxes: [[0, 0, 100, 100]],
       },
     ],
@@ -204,7 +209,7 @@ export const chipTours: Record<string, ChipTour> = {
   },
   'dual-band-mimo-radar': {
     lead: 'This radar chip works in two bands at once, 23–27 and 69–81 GHz, to tell directions apart more finely than with one alone.',
-    mm: [2.1027, 1.5499],
+    mm: [2.161, 1.595],
     parts: [
       {
         id: 'oscillator-chain',
@@ -213,7 +218,7 @@ export const chipTours: Record<string, ChipTour> = {
         text: 'The signal starts here: a chirp, a tone that sweeps from 5.75 to 6.75 GHz, comes in from outside. Two stages (x2 in the photo) each double its frequency, up to 23–27 GHz. A delay stage keeps the radar’s two chips in step.',
         circuit: 'Inverter chain with a digital phase shifter, two frequency doublers with active baluns, driver.',
         facts: [{ value: '5.75–6.75 GHz', label: 'chirp that comes in' }, { value: '23–27 GHz', label: 'after two doublers' }, { value: '12.5°', label: 'largest shift of the delay stage at 6 GHz, measured' }],
-        boxes: [[52.8, 58.6, 13.3, 26.3], [78.6, 68.4, 7.3, 19.2], [69.9, 58.6, 8.1, 13.9], [67.3, 73.7, 5.5, 7.6]],
+        boxes: [[52.8, 58.6, 13.7, 26.3], [69.2, 58.7, 9.3, 14.6], [67, 70.6, 5.7, 10.8], [76.3, 68.4, 9.8, 7.5], [75.7, 75.9, 10.4, 11.9]],
       },
       {
         id: 'distribution-lines',
@@ -250,6 +255,7 @@ export const chipTours: Record<string, ChipTour> = {
         circuit: 'Frequency tripler, then a five-stage neutralized common-source PA with a Marchand balun.',
         facts: [{ value: '8.1 dBm', label: 'peak output power, about 6.5 mW, measured' }, { value: '12 GHz', label: 'width of the chirp, measured' }, { value: '281 mW', label: 'power drawn, measured' }],
         boxes: [[47.4, 14.2, 43, 21.7]],
+        look: [57, 11, 34, 24],
       },
       {
         id: 'low-band-receiver',
@@ -283,10 +289,11 @@ export const chipTours: Record<string, ChipTour> = {
         tag: 'Supply',
         text: 'The double bands along the edges bring power to the circuits. Small metal tiles fill the gaps and keep the chip flat while it is made; in the photo they form jagged rims round the coils. The outermost line seals the chip against moisture.',
         facts: [{ value: '1.2 and 1.8 V', label: 'supply voltages of the amplifiers' }, { value: '2 mm × 1.55 mm', label: 'size of the chip' }],
-        boxes: [[8.2, 70.9, 28.6, 21.8], [8.2, 57.4, 2.3, 13.5], [6.9, 7.2, 30.1, 4.8], [42.9, 7.2, 47.6, 6.2], [42.7, 88.6, 49.5, 3.8], [85.9, 57.4, 6.3, 31.2], [78, 57.4, 7.9, 11], [26.4, 36, 6.4, 26.4], [41, 76.8, 11.8, 11.8], [66.3, 81.3, 12.3, 7.3], [72.8, 72.5, 5.8, 8.8], [46, 35.9, 10.6, 10.3], [51.2, 50.4, 5.4, 8.2], [31.2, 12.4, 6.7, 10.7], [40.8, 13.4, 6.6, 9.7], [31.2, 27, 6.7, 7.9], [40.8, 27, 6.6, 7.9], [66.1, 57.4, 3.8, 16.3], [2.9, 0, 94.3, 2.8], [2.9, 97.1, 94.3, 2.9], [2.9, 2.8, 4, 54.6], [2.9, 57.4, 2.2, 39.7], [93.9, 2.8, 3.3, 55], [95.2, 57.8, 2, 39.3], [36, 2.8, 8.6, 3], [36, 93.8, 8.3, 3.3], [5.1, 92.7, 7.5, 4.4], [88.1, 92.4, 7.1, 4.7], [89.8, 2.8, 4.1, 4.4]],
+        boxes: [[42.7, 88.6, 49.5, 3.8], [8.2, 70.9, 28.6, 21.8], [8.2, 57.4, 2.3, 13.5], [6.9, 7.2, 30.1, 4.8], [42.9, 7.2, 47.6, 6.2], [85.9, 57.4, 6.3, 31.2], [78, 57.4, 7.9, 11], [26.4, 36, 6.4, 26.4], [41, 76.8, 11.8, 11.8], [66.3, 81.3, 12.3, 7.3], [72.8, 72.5, 5.8, 8.8], [46, 35.9, 10.6, 10.3], [51.2, 50.4, 5.4, 8.2], [31.2, 12.4, 6.7, 10.7], [40.8, 13.4, 6.6, 9.7], [31.2, 27, 6.7, 7.9], [40.8, 27, 6.6, 7.9], [66.1, 57.4, 3.8, 16.3], [2.9, 0, 94.3, 2.8], [2.9, 97.1, 94.3, 2.9], [2.9, 2.8, 4, 54.6], [2.9, 57.4, 2.2, 39.7], [93.9, 2.8, 3.3, 55], [95.2, 57.8, 2, 39.3], [36, 2.8, 8.6, 3], [36, 93.8, 8.3, 3.3], [5.1, 92.7, 7.5, 4.4], [88.1, 92.4, 7.1, 4.7], [89.8, 2.8, 4.1, 4.4]],
+        mark: [18, 85.6],
       },
     ],
-    paths: [{ name: 'Reference', kind: 'reference', pts: [[78.3, 93.9], [78.3, 88.9], [82.2, 87], [82.2, 73.1], [78.7, 73.1], [75.5, 73], [74.7, 72.2], [67.4, 72.2], [65.7, 74.6], [63.9, 74.7], [63, 74.4], [57, 74.4], [55.2, 74.4], [53.8, 74.05], [52.7, 74.36], [39.93, 74.36], [39.93, 69.35], [28.95, 69.35], [28.95, 64.7], [22.6, 64.7]] }, { name: 'Transmit, low band', kind: 'out', pts: [[39.93, 69.35], [50.12, 69.35], [50.12, 48.9], [58.2, 48.9], [60.2, 48.9], [61.5, 49.7], [67, 49.7], [68.4, 49], [72.6, 49.3], [73.6, 50.5], [74.5, 50.5], [75.5, 49.3], [80.3, 48.9], [81, 48.5], [84.2, 48.6], [86.3, 45.6], [89.6, 45.6], [91.2, 45.5]] }, { name: 'Transmit, high band', kind: 'out', pts: [[39.93, 69.35], [39.2, 68.4], [39.2, 57], [39.2, 34.7], [39.13, 24.6], [45.4, 24.65], [48, 24.65], [49.8, 24.5], [49.9, 24.15], [52.1, 24.15], [52.9, 24.85], [61.2, 24.8], [62.3, 24.35], [82.9, 24.25], [84.9, 24.1], [89.15, 24.1], [89.15, 22.1], [85.2, 22.1], [85.2, 20], [90.3, 20], [91.9, 20.2]] }, { name: 'Reference, high band', kind: 'reference', pts: [[39.13, 24.6], [33.3, 24.65], [30.6, 24.7], [29, 24.7], [28.7, 24.3], [26.5, 24.3], [25.7, 25.05], [17.2, 25.1], [16.2, 25.4]] }, { name: 'Receive, low band', kind: 'back', pts: [[8.4, 46.4], [10.1, 47], [18.7, 47], [18.7, 53], [18.05, 53.5], [17.65, 54.6], [17.65, 56.4], [18.05, 57.4], [18.75, 57.8], [18.75, 60.6], [19.6, 61.2], [22.2, 64.5], [23.1, 65.6], [23.1, 70.4], [22.6, 70.7], [10.4, 70.7], [6.7, 70.7]] }, { name: 'Receive, high band', kind: 'back', pts: [[8.6, 23.2], [10.4, 23.3], [13.8, 23.3], [14.3, 23.8], [15.7, 25.5], [16.2, 25.5]] }],
+    paths: [{ name: 'Reference', kind: 'reference', pts: [[78.3, 93.9], [78.3, 89], [77.45, 87.6], [77.45, 73.8], [76.7, 73.1], [75.5, 73], [74.7, 72.2], [67.4, 72.2], [65.7, 74.6], [63.9, 74.7], [63, 74.4], [57, 74.4], [55.2, 74.4], [53.8, 74.05], [52.7, 74.36], [39.93, 74.36], [39.93, 69.35], [28.95, 69.35], [28.95, 64.7], [22.6, 64.7]] }, { name: 'Transmit, low band', kind: 'out', pts: [[39.93, 69.35], [50.12, 69.35], [50.12, 48.9], [58.2, 48.9], [60.2, 48.9], [61.5, 49.7], [67, 49.7], [68.4, 49], [72.6, 49.3], [73.6, 50.5], [74.5, 50.5], [75.5, 49.3], [80.3, 48.9], [81, 48.5], [84.2, 48.6], [86.3, 45.6], [89.6, 45.6], [91.2, 45.5]] }, { name: 'Transmit, high band', kind: 'out', pts: [[39.93, 69.35], [39.2, 68.4], [39.2, 57], [39.2, 34.7], [39.13, 24.6], [45.4, 24.65], [48, 24.65], [49.8, 24.5], [49.9, 24.15], [52.1, 24.15], [52.9, 24.85], [61.2, 24.8], [62.3, 24.35], [82.9, 24.25], [84.9, 24.1], [89.15, 24.1], [89.15, 22.1], [85.2, 22.1], [85.2, 20], [90.3, 20], [91.9, 20.2]] }, { name: 'Reference, high band', kind: 'reference', pts: [[39.13, 24.6], [33.3, 24.65], [30.6, 24.7], [29, 24.7], [28.7, 24.3], [26.5, 24.3], [25.7, 25.05], [17.2, 25.1], [16.2, 25.4]] }, { name: 'Receive, low band', kind: 'back', pts: [[8.4, 46.4], [10.1, 47], [18.7, 47], [18.7, 53], [18.05, 53.5], [17.65, 54.6], [17.65, 56.4], [18.05, 57.4], [18.75, 57.8], [18.75, 60.6], [19.6, 61.2], [22.2, 64.5], [23.1, 65.6], [23.1, 70.4], [22.6, 70.7], [10.4, 70.7], [6.7, 70.7]] }, { name: 'Receive, high band', kind: 'back', pts: [[8.6, 23.2], [10.4, 23.3], [13.8, 23.3], [14.3, 23.8], [15.7, 25.5], [16.2, 25.5]] }],
   },
   'monostatic-50-60-ghz-radar': {
     lead: 'This radar finds how far away things are by sending a wave and hearing its echo through one shared antenna.',
@@ -354,13 +361,13 @@ export const chipTours: Record<string, ChipTour> = {
   },
   '110-142-ghz-power-amplifier': {
     lead: 'An amplifier for radio waves above 100 GHz: it splits a wave four ways, lifts each part in three stages and adds them up again.',
-    mm: [1.44, 1.178],
+    mm: [1.412, 1.093],
     parts: [
       {
         id: 'splitter',
         name: 'Four-way splitter',
         tag: 'Splitter',
-        text: 'Divides the wave that enters at the left edge into four equal ones, one for each row. The wave passes from a metal strip into a narrow slot in the metal sheet below, and at each end of the slot two lines pick it up.',
+        text: 'Divides the wave that enters at the left edge into four equal ones, one for each row. The wave passes from a metal strip into a narrow slot in a metal sheet below, which the 3D view leaves out, and at each end of the slot two lines pick it up.',
         circuit: 'Slotline-based four-way dual-coupled differential power divider (DCDPD).',
         facts: [{ value: '1.26–1.43 dB', label: 'loss in the splitter itself, about a quarter of the power, simulated' }, { value: 'below 0.13 dB', label: 'difference between the four outputs, about 3 % at most, simulated' }],
         boxes: [[12.1, 26.8, 11.8, 40.7]],
@@ -389,7 +396,7 @@ export const chipTours: Record<string, ChipTour> = {
         tag: 'Coils',
         text: 'Each ring is two coils wound together, which pass the wave on without touching. Some hand it to the next transistors. Others cancel a transistor’s capacitance, the charge it stores, which would weaken the wave at these frequencies.',
         circuit: 'Interstage matching transformers, and coils that couple gate and source of the cascode transistors.',
-        facts: [{ value: '24', label: 'rings in all, six in each row' }],
+        facts: [{ value: '24', label: 'rings in the photo, six in each row' }],
         boxes: [[47.7, 30.9, 4.8, 5.4], [28.2, 31.8, 3, 3.6], [35, 31.2, 4, 4.9], [42.4, 31.4, 3, 4.4], [55.1, 31.4, 4.3, 4.5], [64, 31.4, 3.4, 4.4], [47.7, 40, 4.8, 5.4], [28.2, 40.9, 3, 3.6], [35, 40.3, 4, 4.9], [42.4, 40.5, 3, 4.4], [55.1, 40.5, 4.3, 4.5], [64, 40.5, 3.4, 4.4], [47.7, 49.1, 4.8, 5.4], [28.2, 50, 3, 3.6], [35, 49.3, 4, 4.9], [42.4, 49.6, 3, 4.4], [55.1, 49.5, 4.3, 4.5], [64, 49.6, 3.4, 4.4], [47.7, 58.2, 4.8, 5.4], [28.2, 59.1, 3, 3.6], [35, 58.5, 4, 4.9], [42.4, 58.7, 3, 4.4], [55.1, 58.7, 4.3, 4.5], [64, 58.7, 3.4, 4.4]],
       },
       {
@@ -432,7 +439,7 @@ export const chipTours: Record<string, ChipTour> = {
         id: 'supply-lines-and-filling',
         name: 'Supply lines and filling',
         tag: 'Supply',
-        text: 'Long rails beside the pads and fine woven straps carry the supply to the circuit. Tiles of metal, too small to see in the photo, fill the plain blue area; the bright line around it, the seal ring, protects the edge.',
+        text: 'Long rails beside the pads carry the supply; in the photo, fine woven straps lead it on to the circuit. Tiles of metal, too small to see, fill the plain blue area; the line around it, the seal ring, protects the edge.',
         facts: [{ value: '2.6 V', label: 'supply of all three stages in the measurements' }, { value: '5.3 %', label: 'of the supply power goes into the wave at best, measured at 120 GHz' }],
         boxes: [[2.4, 2.8, 93.4, 20.7], [2.4, 71.4, 93.4, 24.5], [23.9, 23.5, 45.4, 6.4], [23.9, 64.5, 45.4, 6.9], [2.4, 23.5, 9.7, 47.9], [83, 23.5, 12.8, 47.9], [12.1, 23.5, 11.8, 3.3], [12.1, 67.5, 11.8, 3.9]],
       },
@@ -441,7 +448,7 @@ export const chipTours: Record<string, ChipTour> = {
   },
   '76-82-ghz-vco': {
     lead: 'This chip holds three oscillators: two twins that make a steady 76 to 82 GHz wave for radar, and a slower one below.',
-    mm: [1.028, 1.032],
+    mm: [1.021, 1.024],
     parts: [
       {
         id: 'transistor-pair',
@@ -450,7 +457,8 @@ export const chipTours: Record<string, ChipTour> = {
         text: 'The wave starts here: two transistors drive each other in turn and replace the energy that each swing loses. The wave swings about 40 billion times a second (40 GHz), half as fast as the one that leaves the chip.',
         circuit: 'Cross-coupled NMOS pair of a super-harmonic VCO with its fundamental at 40 GHz.',
         facts: [{ value: '40 GHz', label: 'frequency of the swing, as designed' }, { value: '40 µm', label: 'total width of each transistor' }],
-        boxes: [[28.3, 23.6, 2.1, 3.6], [28.3, 39.3, 2.1, 3.6]],
+        boxes: [[28.4, 22.2, 2.4, 4.2], [28.4, 40, 2.4, 4.2]],
+        lean: 33,
       },
       {
         id: 'feedback-lines',
@@ -469,6 +477,7 @@ export const chipTours: Record<string, ChipTour> = {
         circuit: 'Varactor pairs at the drains, fed through an RF choke, and at the sources.',
         facts: [{ value: '76.14–81.83 GHz', label: 'measured tuning range of the output' }, { value: '7 %', label: 'width of that range, relative to its center' }, { value: '0–2.5 V', label: 'control voltage in the measurement' }],
         boxes: [[25.5, 31.2, 12.2, 4.1], [24.4, 19.8, 1.2, 7.4], [25.6, 19.8, 14.2, 1.1], [38.1, 31, 2.5, 4.3]],
+        lean: 38,
       },
       {
         id: 'resonator-loop',
@@ -492,7 +501,7 @@ export const chipTours: Record<string, ChipTour> = {
         id: 'twin-oscillators',
         name: 'Twin oscillators',
         tag: 'Twin',
-        text: 'The same oscillator is built twice, as mirror images, each with pads of its own, so each can be tested alone. The papers describe one of them, and their photo shows the left one.',
+        text: 'Two oscillators of one design stand side by side as mirror images, each with pads of its own, so each can be tested alone. The papers describe one of them, and their photo shows the left one.',
         facts: [{ value: '0.25 × 0.35 mm', label: 'core of one oscillator' }, { value: '0.5 × 0.5 mm', label: 'one oscillator with its pads' }],
         boxes: [[51.1, 17.8, 28.9, 28.4], [80, 31.4, 9.4, 3.7], [20, 17.8, 28.9, 28.4]],
       },
@@ -528,7 +537,7 @@ export const chipTours: Record<string, ChipTour> = {
   },
   'class-d-vco': {
     lead: 'This oscillator makes a steady radio wave, tunable from 3.1 to 4.66 GHz, on as little as half a milliwatt.',
-    mm: [1.027, 0.54],
+    mm: [1.02, 0.535],
     parts: [
       {
         id: 'coil',
@@ -558,22 +567,14 @@ export const chipTours: Record<string, ChipTour> = {
         boxes: [[21.5, 3.2, 59.3, 8], [21.5, 11.2, 4.7, 60.1], [76.1, 11.2, 4.7, 20.4], [79.5, 31.6, 1.3, 39.3], [26.2, 68.5, 53.3, 2.4], [69.4, 29.2, 6.7, 2.4]],
       },
       {
-        id: 'transistor-pair',
-        name: 'Transistor pair',
-        tag: 'Pair',
-        text: 'Two transistors take turns to give the swing a push, so the wave never dies out. They work as on/off switches, which is what class D means, and a third of a volt is enough to run them.',
-        circuit: 'Cross-coupled Gm cell in class-D operation.',
+        id: 'transistors-and-buffer',
+        name: 'Transistors and buffer',
+        tag: 'Transistors',
+        text: 'Two transistors take turns to give the swing a push, so the wave never dies out. They work as on/off switches, which is what class D means. Two more beside them, the buffer, copy the wave onto the output lines without disturbing the oscillator.',
+        circuit: 'Cross-coupled Gm cell in class-D operation; differential open-drain buffer, supplied through two external bias tees.',
         facts: [{ value: '0.33 V', label: 'supply, varactor switch off' }, { value: '0.36 V', label: 'supply, varactor switch on' }, { value: '495 µW', label: 'power, varactor switch off' }],
-        boxes: [[69.2, 33.4, 2, 10.9]],
-      },
-      {
-        id: 'output-buffer',
-        name: 'Output buffer',
-        tag: 'Buffer',
-        text: 'Two more transistors copy the wave onto the output lines, so that an instrument can measure it without disturbing the oscillator. Their supply comes from outside the chip, through those same lines.',
-        circuit: 'Differential open-drain buffer, supplied through two external bias tees.',
-        facts: [],
-        boxes: [[71.2, 33.4, 1.5, 10.9]],
+        boxes: [[69.6, 35.2, 1.9, 6.8], [71.5, 32.9, 1.3, 11.3]],
+        lean: 42,
       },
       {
         id: 'output-lines',
@@ -1002,61 +1003,6 @@ export const chipTours: Record<string, ChipTour> = {
       },
     ],
     paths: [{ name: 'Signal', kind: 'out', pts: [[10, 50.5], [13.4, 50.6], [18.4, 50.6], [22.9, 50.5], [24, 49], [47.8, 49], [48.6, 47.7], [48.6, 45.3], [49.4, 44.8], [55.9, 44.9], [61.5, 45.1], [63.4, 47.4], [63.4, 50.8], [78.2, 50.8], [82.6, 50.8], [83.4, 50], [83.4, 43.1], [84.3, 42], [92.2, 42]] }],
-  },
-  'mems-pnt-tia': {
-    lead: 'Four amplifiers read sensors with tiny moving parts, which help a device keep track of its position, its heading and the time.',
-    mm: [1.6, 1.208],
-    parts: [
-      {
-        id: 'four-amplifier-channels',
-        name: 'Four amplifier channels',
-        tag: 'TIA ×4',
-        text: 'Each channel takes one signal: its transimpedance amplifier (TIA) turns the weak current of a sensor into a voltage that other electronics can read. Metal hides all four from the camera, so the 3D view only shows symbols for them.',
-        facts: [],
-        boxes: [[16.1, 19.6, 70.2, 59.4]],
-      },
-      {
-        id: 'lines-and-marks',
-        name: 'Lines and marks in the metal',
-        tag: 'Marks',
-        text: 'In the photo, two dark lines run into the middle from the left and two from the right, and a few small marks break the even surface. They look like places where single wires pass through the metal.',
-        facts: [],
-        boxes: [[16.2, 34.8, 22.1, 1.6], [38.3, 34.8, 1.6, 31.4], [16.2, 41.6, 6.7, 1.5], [22.9, 41.6, 1.9, 25.3], [63.1, 76.1, 23, 1.5], [61.6, 66.6, 1.5, 11], [82.8, 69.4, 3.4, 1.5], [81.1, 66.4, 1.7, 4.5], [46.1, 39.9, 5, 4.4], [25.1, 69.7, 4.5, 2.9], [41.5, 70.1, 3.1, 2.3], [58.2, 69.4, 3, 3.3], [73, 69.6, 2.9, 3.1], [58.1, 62.4, 3.4, 4.2], [72.9, 62.4, 3.5, 4.9]],
-      },
-      {
-        id: 'supply-ring',
-        name: 'Supply ring',
-        tag: 'Supply',
-        text: 'Two wide metal lines run round the circuit, in the photo best seen at the top and bottom. Such a pair usually brings in the power: one line carries the supply voltage, the other is ground, the return path of the current.',
-        facts: [],
-        boxes: [[10.6, 12.9, 80.5, 4.6], [10.5, 81.2, 76.7, 4.7], [10.6, 17.5, 3.6, 63.7], [87.5, 17.5, 3.6, 61]],
-      },
-      {
-        id: 'pad-protection',
-        name: 'Protection at the pads',
-        tag: 'Protection',
-        text: 'Small cells fill the strips between the pads and the circuit, one group for each pad. This is where a chip usually leads static electricity away, because a spark from a finger can destroy a transistor.',
-        facts: [],
-        boxes: [[15.9, 10.5, 69.8, 2.4], [16.1, 79, 71.1, 2.2], [8.5, 20.3, 2.1, 60.4], [91.1, 17.5, 2.5, 61], [15.9, 17.5, 69.8, 2.1], [14.2, 20.3, 1.9, 60.4], [86.3, 17.5, 1.2, 61], [12.5, 85.9, 74.7, 1.8]],
-      },
-      {
-        id: 'contact-pads',
-        name: 'Contact pads',
-        tag: 'Pads',
-        text: 'Thin wires or test needles land here and link the chip to the world outside. Some pads bring power, others carry signals, and the photo does not tell which is which; the larger ones at the bottom leave a wire more room.',
-        facts: [],
-        boxes: [[14.4, 87.7, 72.9, 7.5], [16.6, 6.1, 67.6, 4.4], [5.3, 20.2, 3.2, 58.8], [93.6, 19.9, 3.3, 59.2]],
-      },
-      {
-        id: 'corners-and-edge',
-        name: 'Corners and edge',
-        tag: 'Edge',
-        text: 'Plain metal fills the corners, where there are no pads. Along the edge runs a metal seal: it stops cracks when the chip is cut from its wafer, the disc it was made on, and later keeps moisture out.',
-        facts: [],
-        boxes: [[87.3, 79.1, 9.6, 16.2], [5.3, 6.1, 10.6, 6.8], [85.8, 6.1, 11.1, 6.8], [5.3, 85.9, 7.1, 9.4], [3.2, 3.3, 95.2, 2.8], [3.2, 95.3, 95.2, 2.2], [3.2, 6.1, 2.1, 89.2], [96.9, 6.1, 1.5, 89.2], [5.3, 12.9, 3.8, 7.3], [91.2, 12.9, 5.7, 4.6], [5.3, 80.7, 5.2, 5.2]],
-      },
-    ],
-    paths: [],
   },
   'negative-inductance': {
     lead: 'Behaves like a coil with a minus sign, so it can cancel the effect of an ordinary coil, for example in an antenna.',

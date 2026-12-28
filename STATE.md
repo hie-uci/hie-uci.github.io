@@ -9,8 +9,9 @@ Last updated: 2026-12-27
 > **2026-12-27, second release, live** (`b49c730`): the frequency axis on Home; a page per paper and per
 > topic; search titles, structured data and share cards. Google has read the new sitemap: 107 pages, before 11.
 
-> **2026-12-27, branch `feature/ideas-merge`, NOT deployed; it goes live together with the next round (maintainer, 2026-12-27):** new parts added to the existing
-> pages (nothing replaced), and the confirmed errors of a page-by-page check corrected. See "Added on this branch" below.
+> **2026-12-27, third release, live** (branch `feature/ideas-merge`, fast-forwarded into `main`): the chips in 3D with a tour of
+> their parts, "Explore", the new logo, the fingertip, the paper sky, and the confirmed errors of a page-by-page check corrected.
+> New parts were added to the existing pages, nothing was replaced. See "Added in the third release" below.
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
@@ -138,7 +139,7 @@ line in `ToolView.tsx` (the type checker asks for it).
   and `build`) makes 320, 800 and 1600 px WebP copies in `public/img` (not tracked); `src/lib/imageLoader.ts` picks one.
   `imageVariant()` gives the address for an `<img>` or a texture. Remote images need `unoptimized`.
 - `PageHero` is every subpage's banner; `JustifiedRows` lays out galleries uncropped; `Lightbox` renders on `<body>`.
-- `src/components/chips/` — `ChipTour` (the chip pages' stage, see "Added on this branch"), `ChipInUse` (Home's line drawings),
+- `src/components/chips/` — `ChipTour` (the chip pages' stage, see "Added in the third release"), `ChipInUse` (Home's line drawings),
   `ghosts/` (the 25/75 GHz radar's angle finding, model in `src/lib/ditheredArray.ts`, tested against the numbers printed in
   the paper; ΔΦ turns the 75 GHz pattern, Fig. 11b).
 - `src/components/spectrum/` — the corridor on `/spectrum`: `corridorScene.ts` (three.js), `SpectrumMap` (SVG). The
@@ -188,7 +189,7 @@ line in `ToolView.tsx` (the type checker asks for it).
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
   14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), and the logo's files.
 
-### Added on this branch
+### Added in the third release
 
 The Home hero is unchanged: a beam that followed the pointer and lit the dies was tried and dropped by the maintainer (2026-12-27). So was a tool that measured
 distance with the visitor's speaker and microphone. The site plays no sound.
@@ -203,8 +204,14 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | `/topics/`, "Explore" in the menu | the eleven figures as one story in four chapters, linked from Home, RF Toolbox and Teaching | `app/topics/page.tsx`, `data/explore.ts`, `components/home/ExploreStrip.tsx`; pictures in `public/images/topics/` |
 | Topic pages | one playable figure each, silent | `components/TopicFigure.tsx` frames `public/figures/<topic>.html`, self-contained files |
 
-- **3D chips come from the published die photos only** (the maintainer wants to use the lab's own layouts next; see `HANDOFF.md`). Heights are display levels. Layout databases and process data stay out;
-  `chipModel.test.ts` fails on such words. Each file lists what is imagined.
+- **What a 3D chip may show** (maintainer, 2026-12-27): roughly where each device lies, and metal in plain shapes, not much detail. The
+  models are simplified and drawn for the eye: widths, gaps and heights are not the real ones, devices are plain combs, filling and small
+  pieces are left out. Nothing about a process belongs into this repository: no drawing, no name or number of a layer, no inside of a
+  device, no supplied cell. `chipModel.test.ts` fails on words from a process; look at the shapes as well before a push. How the models
+  are made, and what the maintainer still has to decide about them, is in the maintainer's private notes.
+- **A chip without a paper shows no more than its photograph** (maintainer, 2026-12-27): the page of the MEMS TIA has the photo and no
+  tour (`PHOTO_ONLY` in `chipTours.test.ts`), and the model of the 50–60 GHz radar is traced from its photo.
+- **Words and picture must agree.** A tour says "in the photo" or "in the 3D view" where only one of the two shows a thing.
 - **Every stop of a tour is a path-traced picture; the live view flies between them.** Both use the same model, cameras and lamps, so
   they lie on top of each other. Without WebGL the pictures alone tell the tour. A changed camera, lamp, model or box means new
   pictures: `films/README.md` says which.
@@ -220,7 +227,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **144 tests, 0 fail** on the branch (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **146 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
@@ -330,7 +337,7 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 - [ ] Decide on UCI's official colours, `#255799` / `#fecc07` (brand.uci.edu, verified
       2026-10-21); the site still uses `#0064a4` / `#ffd200`. `#255799` is about 2.7:1 on
       the dark theme's background, so dark mode would need a lighter tint.
-- [ ] Before the branch above goes live: the maintainer's yes, and everything once on a real phone. Still open for them: the cats on
+- [ ] Everything of the third release once on a real phone. Live for now, still for the maintainer to decide: the cats on
       `/topics/terahertz/`, and whether the game on `/topics/ai-circuit-design/` counts as an AI demo (Boundaries, rule 1).
 - [ ] To confirm by the lab: months of Hedayat's defense and of the NSF CAREER award (not in the news); the July 2023 MWTL item (the paper
       is from 2025) and the two TCAS-I VCO items; the 2019 items on the Applied Physics Reviews article, which appeared in 2020.

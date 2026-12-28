@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { StageRuntime } from '@/components/rf/three/stageRuntime';
-import { heights, outlines, PLATE, SLAB, strand, unitsPerMm, type ChipModel, type Metal, type Outline, type Vec } from '@/lib/chipModel';
+import { bevelOf, heights, outlines, PLATE, SLAB, strand, unitsPerMm, type ChipModel, type Metal, type Outline, type Vec } from '@/lib/chipModel';
 import type { Area } from '@/lib/chipViews';
 import { COLUMNS, focusLight } from '@/lib/focusLight';
 import { chipLight, dress, type ChipLight } from './chipShader';
@@ -42,21 +42,18 @@ function lightTexture(map: Float32Array): THREE.DataTexture {
 }
 
 function shapeOf(outer: Vec[], holes: Vec[][], place: Place): THREE.Shape {
-  const rim = outer.map(place);
-  const inner = holes.map((h) => h.map(place));
-  // ExtrudeGeometry faces the walls of a hole the right way only when the rim runs counter-clockwise.
-  if (THREE.ShapeUtils.area(rim) < 0) {
-    rim.reverse();
-    inner.forEach((h) => h.reverse());
-  }
-  const shape = new THREE.Shape(rim);
-  shape.holes = inner.map((h) => new THREE.Path(h));
+  // ExtrudeGeometry faces the walls of a hole the right way only when the rim runs counter-clockwise and the hole clockwise.
+  const ring = (points: Vec[], direction: 1 | -1) => {
+    const at = points.map(place);
+    return THREE.ShapeUtils.area(at) * direction < 0 ? at.reverse() : at;
+  };
+  const shape = new THREE.Shape(ring(outer, 1));
+  shape.holes = holes.map((h) => new THREE.Path(ring(h, -1)));
   return shape;
 }
 
-function extrude({ outer, hole }: Outline, place: Place, base: number, thickness: number): THREE.BufferGeometry {
-  const bevel = Math.min(0.014, thickness * 0.32);
-  const g = new THREE.ExtrudeGeometry(shapeOf(outer, hole ? [hole] : [], place), { depth: thickness - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 });
+function extrude(outline: Outline, place: Place, base: number, thickness: number, bevel: number): THREE.BufferGeometry {
+  const g = new THREE.ExtrudeGeometry(shapeOf(outline.outer, outline.holes ?? [], place), { depth: thickness - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 });
   g.rotateX(-Math.PI / 2).translate(0, base + bevel, 0);
   g.deleteAttribute('uv');
   return g;
@@ -123,7 +120,7 @@ export class ChipScene {
       if (shapes.length) this.rest.add(new THREE.Mesh(mergeGeometries(shapes.map((s) => new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, height, 0))), material));
     };
     sheets(model.plates.map(({ outer, holes = [] }) => shapeOf(outer, holes, place)), PLATE, polished(model.field, 0.15, this.light));
-    if (model.windows) sheets(model.windows.items.map((w) => shapeOf(w, [], place)), PLATE / 2, polished(model.windows.colour, WINDOW, this.light, 'clear'));
+    if (model.windows) sheets(model.windows.items.map(({ outer, holes = [] }) => shapeOf(outer, holes, place)), PLATE / 2, polished(model.windows.colour, WINDOW, this.light, 'clear'));
   }
 
   private buildMetal(model: ChipModel, place: Place) {
@@ -131,7 +128,8 @@ export class ChipScene {
     for (const part of model.parts) {
       const bin = bins.get(part.mat) ?? [];
       bins.set(part.mat, bin);
-      for (const o of outlines(part)) bin.push(extrude(o, place, ...heights(part)));
+      const [base, thickness] = heights(part);
+      for (const o of outlines(part)) bin.push(extrude(o, place, base, thickness, bevelOf(o, thickness, unitsPerMm(model.mm))));
     }
     const add = (to: THREE.Group, geometries: THREE.BufferGeometry[], name: Metal) => {
       const [color, roughness] = METALS[name];

@@ -19,12 +19,12 @@ test('the sizes on the page are those of the papers', () => {
   for (const f of FINGERTIP) assert.deepEqual(numbers(f.size), numbers(PRINTED[f.slug] ?? chipOf(f.slug).dieSize ?? ''), f.slug);
 });
 
-test('the dies are drawn at that size: as wide as printed, and as wide and high as the 3D model says', () => {
+test('the dies are drawn at that size: at least as wide as printed, and as wide and high as the 3D model says', () => {
   for (const f of FINGERTIP) {
     const [width] = numbers(f.size);
-    if (!f.size.startsWith('core')) assert.ok(Math.abs(f.mm / width - 1) < 0.01, `${f.slug}: drawn ${f.mm} mm, printed ${width} mm`);
+    if (!f.size.startsWith('core')) assert.ok(f.mm > 0.99 * width && f.mm < 1.09 * width, `${f.slug}: drawn ${f.mm} mm, printed ${width} mm`); // a photo may show some of what lies beside the die
     const { mm } = JSON.parse(readFileSync(`public/chips3d/${f.slug}.json`, 'utf8')) as { mm: [number, number] };
-    assert.ok(Math.abs(f.mm / mm[0] - 1) < 0.06, `${f.slug}: ${f.mm} mm here, ${mm[0]} mm in 3D`);
+    assert.ok(Math.abs(f.mm / mm[0] - 1) < 0.03, `${f.slug}: ${f.mm} mm here, ${mm[0]} mm in 3D`);
     assert.ok(Math.abs(heightOf(f) / f.mm / (mm[1] / mm[0]) - 1) < 0.03, `${f.slug}: proportions`);
   }
 });
