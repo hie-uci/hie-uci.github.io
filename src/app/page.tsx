@@ -11,27 +11,16 @@ import ChipMarquee from '@/components/ChipMarquee';
 import Logo from '@/components/Logo';
 import FilmBand from '@/components/FilmBand';
 import SpectrumTour from '@/components/spectrum/SpectrumTour';
-import ResearchVisual from '@/components/ResearchVisual';
 import { labNews } from '@/data/news';
 import NewsPanel from '@/components/NewsPanel';
 import { getPublication } from '@/data/publications';
 import { HERO_DIE_DIR, HERO_DIES } from '@/components/home/heroDies';
-import RadarLiveLayer from '@/components/home/RadarLiveLayer';
-import { Flanked } from '@/components/home/vignettes/frame';
+import CardFilm, { type CardFilmId } from '@/components/home/CardFilm';
 import ExploreStrip from '@/components/home/ExploreStrip';
 import ScrollDoppler from '@/components/home/ScrollDoppler';
-import VitalSigns from '@/components/home/vignettes/VitalSigns';
-import ThzImaging from '@/components/home/vignettes/ThzImaging';
-import AntennaPattern from '@/components/home/vignettes/AntennaPattern';
-import VcoSpectrum from '@/components/home/vignettes/VcoSpectrum';
-import SubThzLink from '@/components/home/vignettes/SubThzLink';
-import ThzSpectroscopy from '@/components/home/vignettes/ThzSpectroscopy';
-import RobotSafety from '@/components/home/vignettes/RobotSafety';
-import BridgeMonitoring from '@/components/home/vignettes/BridgeMonitoring';
-import AiLayout from '@/components/home/vignettes/AiLayout';
-import SteepSwitching from '@/components/home/vignettes/SteepSwitching';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useMotionMode } from '@/lib/useMotionMode';
+import { useTurns } from '@/lib/useTurns';
 
 const HeroDieField = dynamic(() => import('@/components/home/HeroDieField'), { ssr: false });
 
@@ -56,7 +45,9 @@ const stagger = {
 type ResearchArea = {
   title: string;
   description: string;
-  iconVariant: 'radar' | 'thz' | 'siggen' | 'ai' | 'device';
+  /** The film on its card, and what it shows. */
+  film: CardFilmId;
+  alt: string;
   projectId: number;
   gradient: string;
   eyebrow: string;
@@ -67,7 +58,8 @@ const researchAreas: ResearchArea[] = [
   {
     title: 'Multi-Band mm-Wave Radars',
     description: 'FMCW and PMCW radar architectures that resolve range, angle, motion, and micro-motion through coherent target returns.',
-    iconVariant: 'radar',
+    film: 'radar',
+    alt: 'Rendering: a 49–63 GHz radar chip on its board, with the wave leaving the antenna',
     projectId: 1,
     gradient: 'from-[#0064a4]/95 via-[#00386d]/85 to-[#203043]/95',
     eyebrow: 'Coherent Sensing',
@@ -76,7 +68,8 @@ const researchAreas: ResearchArea[] = [
   {
     title: 'Sub-THz & THz Power Generation',
     description: 'Breaking transistor frequency limits with Volterra-Wiener theory-based design methodology across MOSFET, BJT, HBT, and HEMT.',
-    iconVariant: 'thz',
+    film: 'thz',
+    alt: 'Rendering: sixteen sources on one chip join into a 0.32 THz beam inside a silicon lens',
     projectId: 2,
     gradient: 'from-[#203043]/95 via-[#0064a4]/75 to-[#528188]/90',
     eyebrow: 'Beyond fmax',
@@ -85,7 +78,8 @@ const researchAreas: ResearchArea[] = [
   {
     title: 'Wideband Signal Generation',
     description: 'Novel oscillator structures overcoming phase-noise degradation for mm-wave and THz communications and sensing.',
-    iconVariant: 'siggen',
+    film: 'oscillator',
+    alt: 'Rendering: the magnetic field of the coil in an oscillator',
     projectId: 3,
     gradient: 'from-[#00386d]/95 via-[#0064a4]/80 to-[#528188]/90',
     eyebrow: 'Low Phase Noise',
@@ -94,7 +88,8 @@ const researchAreas: ResearchArea[] = [
   {
     title: 'AI-Driven Analog/RF Design',
     description: 'Layout-aware ML pipelines, graph-based predictors, and attention-guided beam control for radar and circuit synthesis.',
-    iconVariant: 'ai',
+    film: 'layout',
+    alt: 'Illustration: the pieces of a circuit layout find their places',
     projectId: 4,
     gradient: 'from-[#0064a4]/90 via-[#203043]/90 to-[#528188]/85',
     eyebrow: 'ML + Hardware',
@@ -103,7 +98,8 @@ const researchAreas: ResearchArea[] = [
   {
     title: 'Emerging Device Technologies',
     description: 'All-spin-logic smart detector cells and Janus 2D material tunneling FETs with sub-60 mV/dec switching.',
-    iconVariant: 'device',
+    film: 'crystal',
+    alt: 'Illustration: an electron crosses a crystal three atoms thick',
     projectId: 5,
     gradient: 'from-[#528188]/95 via-[#00386d]/75 to-[#203043]/95',
     eyebrow: 'Device Physics',
@@ -188,7 +184,9 @@ export default function HomePage() {
   const wideScreen = useMediaQuery('(min-width: 640px)');
   const motionMode = useMotionMode();
   const [dieFieldShown, setDieFieldShown] = useState(false);
-  const [liveCard, setLiveCard] = useState<number | null>(null);
+  const cards = useTurns(researchAreas.length);
+  /** While the film runs, the die photographs under it wait. */
+  const [filmRuns, setFilmRuns] = useState(false);
   const pct = (v?: number) => (v === undefined ? undefined : `${v}%`);
 
   return (
@@ -284,6 +282,37 @@ export default function HomePage() {
 
       </section>
 
+      {/* ═══════ SILICON SHOWCASE ═══════ */}
+      <section id="fabricated-chips" className="relative scroll-mt-24 overflow-hidden py-20 lg:py-24 bg-background z-10 border-t border-gray-200 dark:border-gray-800">
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(0,100,164,0.08),transparent_32%),radial-gradient(circle_at_82%_64%,rgba(82,129,136,0.10),transparent_34%),linear-gradient(180deg,rgba(248,249,252,0.35),rgba(255,255,255,0.80))] dark:bg-[radial-gradient(circle_at_18%_18%,rgba(56,189,248,0.10),transparent_34%),radial-gradient(circle_at_82%_64%,rgba(255,210,0,0.07),transparent_32%),linear-gradient(180deg,rgba(9,14,23,0.72),rgba(9,14,23,0.96))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.05)_1px,transparent_1px)] bg-[size:64px_64px] opacity-70 dark:bg-[linear-gradient(rgba(125,211,252,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.07)_1px,transparent_1px)] dark:opacity-45" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            title="Our Fabricated Chips"
+            subtitle="A selection of integrated circuits designed and fabricated by the HIE Lab, from mm-wave radars to THz transmitters."
+          />
+          <FilmBand id="flight" className="mt-10 mb-14 [&>div]:rounded-2xl" onRunning={setFilmRuns} />
+          <div className="mt-10 glass-ios rounded-2xl p-2 sm:p-3">
+            <ChipMarquee still={filmRuns} />
+          </div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+            className="text-center mt-8"
+          >
+            <Link href="/chip-gallery" className="link-more">
+              View full chip gallery
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      <WaveformDivider color="blue" />
+
       {/* ═══════ ABOUT ═══════ */}
       <section className="relative py-20 lg:py-24 bg-background relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -321,39 +350,176 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══════ SILICON SHOWCASE ═══════ */}
-      <section id="fabricated-chips" className="relative scroll-mt-24 overflow-hidden py-20 lg:py-24 bg-background z-10 border-t border-gray-200 dark:border-gray-800">
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(0,100,164,0.08),transparent_32%),radial-gradient(circle_at_82%_64%,rgba(82,129,136,0.10),transparent_34%),linear-gradient(180deg,rgba(248,249,252,0.35),rgba(255,255,255,0.80))] dark:bg-[radial-gradient(circle_at_18%_18%,rgba(56,189,248,0.10),transparent_34%),radial-gradient(circle_at_82%_64%,rgba(255,210,0,0.07),transparent_32%),linear-gradient(180deg,rgba(9,14,23,0.72),rgba(9,14,23,0.96))]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.05)_1px,transparent_1px)] bg-[size:64px_64px] opacity-70 dark:bg-[linear-gradient(rgba(125,211,252,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.07)_1px,transparent_1px)] dark:opacity-45" />
+      {/* ═══════ RESEARCH HIGHLIGHTS ═══════ */}
+      <section id="research-highlights" className="relative scroll-mt-24 py-20 lg:py-24 bg-slate-warm dark:bg-transparent z-10 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-40">
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.08)_1px,transparent_1px)] bg-[size:72px_72px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0%,rgba(255,210,0,0.10)_42%,transparent_68%)]" />
         </div>
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* What the chips are for, in the margins beside the heading (wide screens only) */}
-          <Flanked left={<VitalSigns />} right={<ThzImaging />}>
-            <SectionHeader
-              title="Our Fabricated Chips"
-              subtitle="A selection of integrated circuits designed and fabricated by the HIE Lab, from mm-wave radars to THz transmitters."
-            />
-          </Flanked>
-          <FilmBand id="module" className="mt-10 mb-14 [&>div]:rounded-2xl" />
-          <div className="mt-10 glass-ios rounded-2xl p-2 sm:p-3">
-            <ChipMarquee />
-          </div>
+          <SectionHeader
+            title="Research Highlights"
+            subtitle="Five active research thrusts spanning circuit innovation, system design, and computational intelligence."
+          />
+
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={stagger}
+            className="grid md:grid-cols-2 lg:grid-cols-6 gap-6 mt-12"
+          >
+            {researchAreas.map((area, i) => (
+              <motion.div
+                key={area.title}
+                variants={fadeUp}
+                custom={i}
+                ref={cards.place(i)}
+                onHoverStart={() => cards.choose(i)}
+                onHoverEnd={() => cards.choose(null)}
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-panel-line bg-white/90 backdrop-blur-xl transition-colors duration-300 dark:bg-slate-950/75 hover:border-uci-blue/40 dark:hover:border-blue-300/30 ${
+                  i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
+                } ${
+                  i === 4 ? 'md:col-span-2 lg:col-span-2' : ''
+                }`}
+              >
+                <div className="relative h-60 overflow-hidden border-b border-slate-200/80 bg-slate-50 dark:border-white/10 dark:bg-slate-900/80">
+                  <CardFilm id={area.film} alt={area.alt} playing={cards.playing === i} turn={i} finish={cards.finish} />
+                </div>
+
+                <div className="relative flex flex-1 flex-col p-6">
+                  <p className="mb-2 text-sm font-semibold text-uci-blue dark:text-sky-300">{area.metric}</p>
+                  <h3 className="mb-2 text-xl font-bold text-eng-blue transition-colors duration-300 [text-wrap:pretty] group-hover:text-uci-blue dark:text-gray-100 dark:group-hover:text-blue-300">
+                    {area.title}
+                  </h3>
+                  <p className="mb-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">{area.description}</p>
+                  <Link
+                    href={`/research#project-${area.projectId}`}
+                    aria-label={`Explore ${area.title}`}
+                    className="link-more mt-auto w-fit"
+                  >
+                    Explore {area.eyebrow}
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════ LATEST NEWS ═══════ */}
+      <section className="relative py-20 lg:py-24 bg-background z-10 border-t border-gray-200 dark:border-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            title="Latest News"
+            subtitle="Recent highlights and achievements from the HIE Lab."
+          />
+
+          {/* One panel, one row per item: the date is a column, not a box inside a box. */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto"
+          >
+            <NewsPanel items={latestNewsItems} />
+          </motion.div>
+
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="text-center mt-8"
+            transition={{ delay: 0.5 }}
+            className="text-center mt-10"
           >
-            <Link href="/chip-gallery" className="link-more">
-              View full chip gallery
+            <Link href="/news" className="link-more">
+              View all news
             </Link>
           </motion.div>
         </div>
       </section>
 
-      <WaveformDivider color="blue" />
+      <WaveformDivider color="gold" />
+
+      {/* ═══════ PUBLICATIONS HIGHLIGHT ═══════ */}
+      <section className="relative py-20 lg:py-24 bg-slate-warm dark:bg-transparent z-10">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,100,164,0.04),transparent_60%)] pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <SectionHeader
+            title="Impactful Research Output"
+            subtitle="Our work is published in the most prestigious venues in electronics and computer science."
+          />
+
+          {/* Three papers with their silicon: pictures share one height, widths follow their shapes. */}
+          <motion.ul
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6 }}
+            className="mt-12 flex flex-col gap-10 text-left md:flex-row md:gap-6"
+          >
+            {selectedPapers.map(({ paper, slug, image, width, height, alt }) => (
+              <li key={paper.id} style={{ flex: `${width / height} 1 0%` }} className="min-w-0">
+                <Link href={`/publications/${slug}/`} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-uci-blue-light">
+                  <div className="overflow-hidden rounded-xl border border-panel-line">
+                    <Image src={image} alt={alt} width={width} height={height} sizes="(min-width: 768px) 480px, 100vw" className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  </div>
+                  <p className="mt-4 text-sm font-semibold text-uci-blue dark:text-sky-300">{paper.venue}, {paper.year}</p>
+                  <h3 className="mt-1 font-sans text-base font-semibold leading-snug text-eng-blue underline-offset-4 group-hover:underline dark:text-gray-100">
+                    {paper.title}
+                  </h3>
+                </Link>
+              </li>
+            ))}
+          </motion.ul>
+
+          {/* Venue names as type, in their own casing (NeurIPS, not NEURIPS). */}
+          <motion.ul
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.6 }}
+            className="mt-12 mb-12 flex flex-wrap items-baseline justify-center gap-x-10 gap-y-4"
+          >
+            {venues.map((venue) => (
+              <li key={venue} className="text-xl font-semibold tracking-tight text-eng-blue/75 sm:text-2xl dark:text-slate-300">
+                {venue}
+              </li>
+            ))}
+          </motion.ul>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.4 }}
+          >
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+              <Link href="/publications" className="btn btn-outline">
+                Browse All Publications
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════ FREQUENCY AXIS ═══════ */}
+      <section id="frequency-axis" className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">
+        <div className="mx-auto max-w-7xl px-4 pt-20 pb-4 sm:px-6 lg:px-8 lg:pt-24">
+          <SectionHeader title="From 1 GHz to 1 THz" subtitle="Each chip stands at the frequency where it works. Drag to travel along the axis." />
+        </div>
+        <SpectrumTour />
+        <div className="bg-[#020409] pb-12 text-center">
+          <Link href="/spectrum" className="text-sm font-semibold text-[#ffffff]/85 underline decoration-current/40 underline-offset-4 hover:decoration-current">
+            Everything on the axis, with its papers
+          </Link>
+        </div>
+      </section>
+
+      {/* ═══════ THE EXPERIMENTS ═══════ */}
+      <div className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800"><ExploreStrip /></div>
 
       {/* ═══════ TUTORIALS PREVIEW ═══════ */}
       <section className="relative scroll-mt-24 py-20 lg:py-24 bg-background z-10">
@@ -361,12 +527,10 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.1)_1px,transparent_1px)] bg-[size:40px_40px]" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Flanked left={<AntennaPattern />} right={<VcoSpectrum />}>
-            <SectionHeader
-              title="Measurements & Design Tutorials"
-              subtitle="Videos recorded at our bench: an antenna pattern sweep, a radar target demo, a VCO measurement, and an HFSS-to-KiCad walkthrough."
-            />
-          </Flanked>
+          <SectionHeader
+            title="Measurements & Design Tutorials"
+            subtitle="Videos recorded at our bench: an antenna pattern sweep, a radar target demo, a VCO measurement, and an HFSS-to-KiCad walkthrough."
+          />
           {/* Each clip keeps its own shape: the two filmed upright on a phone stand
               upright either side of the two landscape ones, instead of being
               pillarboxed into identical 16:9 cards. */}
@@ -422,185 +586,6 @@ export default function HomePage() {
           </motion.div>
         </div>
       </section>
-
-      {/* ═══════ FREQUENCY AXIS ═══════ */}
-      <section id="frequency-axis" className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">
-        <div className="mx-auto max-w-7xl px-4 pt-20 pb-4 sm:px-6 lg:px-8 lg:pt-24">
-          <SectionHeader title="From 1 GHz to 1 THz" subtitle="Each chip stands at the frequency where it works. Drag to travel along the axis." />
-        </div>
-        <SpectrumTour />
-        <div className="bg-[#020409] pb-12 text-center">
-          <Link href="/spectrum" className="text-sm font-semibold text-[#ffffff]/85 underline decoration-current/40 underline-offset-4 hover:decoration-current">
-            Everything on the axis, with its papers
-          </Link>
-        </div>
-      </section>
-
-      {/* ═══════ RESEARCH HIGHLIGHTS ═══════ */}
-      <section id="research-highlights" className="relative scroll-mt-24 py-20 lg:py-24 bg-slate-warm dark:bg-transparent z-10 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none opacity-70 dark:opacity-40">
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(0,100,164,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(0,100,164,0.08)_1px,transparent_1px)] bg-[size:72px_72px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0%,rgba(255,210,0,0.10)_42%,transparent_68%)]" />
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Flanked left={<SubThzLink />} right={<ThzSpectroscopy />}>
-            <SectionHeader
-              title="Research Highlights"
-              subtitle="Five active research thrusts spanning circuit innovation, system design, and computational intelligence."
-            />
-          </Flanked>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={stagger}
-            className="grid md:grid-cols-2 lg:grid-cols-6 gap-6 mt-12"
-          >
-            {researchAreas.map((area, i) => (
-              <motion.div
-                key={area.title}
-                variants={fadeUp}
-                custom={i}
-                onHoverStart={() => setLiveCard(i)}
-                onHoverEnd={() => setLiveCard((c) => (c === i ? null : c))}
-                onFocus={() => setLiveCard(i)}
-                onBlur={() => setLiveCard((c) => (c === i ? null : c))}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-panel-line bg-white/90 backdrop-blur-xl transition-colors duration-300 dark:bg-slate-950/75 hover:border-uci-blue/40 dark:hover:border-blue-300/30 ${
-                  i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
-                } ${
-                  i === 4 ? 'md:col-span-2 lg:col-span-2' : ''
-                }`}
-              >
-                <div className="relative h-60 overflow-hidden border-b border-slate-200/80 bg-slate-50 dark:border-white/10 dark:bg-slate-900/80">
-                  <ResearchVisual variant={area.iconVariant} />
-                  {area.iconVariant === 'radar' && <RadarLiveLayer active={liveCard === i} />}
-                </div>
-
-                <div className="relative flex flex-1 flex-col p-6">
-                  <p className="mb-2 text-sm font-semibold text-uci-blue dark:text-sky-300">{area.metric}</p>
-                  <h3 className="mb-2 text-xl font-bold text-eng-blue transition-colors duration-300 [text-wrap:pretty] group-hover:text-uci-blue dark:text-gray-100 dark:group-hover:text-blue-300">
-                    {area.title}
-                  </h3>
-                  <p className="mb-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">{area.description}</p>
-                  <Link
-                    href={`/research#project-${area.projectId}`}
-                    aria-label={`Explore ${area.title}`}
-                    className="link-more mt-auto w-fit"
-                  >
-                    Explore {area.eyebrow}
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════ LATEST NEWS ═══════ */}
-      <section className="relative py-20 lg:py-24 bg-background z-10 border-t border-gray-200 dark:border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Flanked left={<RobotSafety />} right={<BridgeMonitoring />}>
-            <SectionHeader
-              title="Latest News"
-              subtitle="Recent highlights and achievements from the HIE Lab."
-            />
-          </Flanked>
-
-          {/* One panel, one row per item: the date is a column, not a box inside a box. */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl mx-auto"
-          >
-            <NewsPanel items={latestNewsItems} />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5 }}
-            className="text-center mt-10"
-          >
-            <Link href="/news" className="link-more">
-              View all news
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      <WaveformDivider color="gold" />
-
-      {/* ═══════ PUBLICATIONS HIGHLIGHT ═══════ */}
-      <section className="relative py-20 lg:py-24 bg-slate-warm dark:bg-transparent z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,100,164,0.04),transparent_60%)] pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Flanked left={<AiLayout />} right={<SteepSwitching />}>
-            <SectionHeader
-              title="Impactful Research Output"
-              subtitle="Our work is published in the most prestigious venues in electronics and computer science."
-            />
-          </Flanked>
-
-          {/* Three papers with their silicon: pictures share one height, widths follow their shapes. */}
-          <motion.ul
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6 }}
-            className="mt-12 flex flex-col gap-10 text-left md:flex-row md:gap-6"
-          >
-            {selectedPapers.map(({ paper, slug, image, width, height, alt }) => (
-              <li key={paper.id} style={{ flex: `${width / height} 1 0%` }} className="min-w-0">
-                <Link href={`/publications/${slug}/`} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-uci-blue-light">
-                  <div className="overflow-hidden rounded-xl border border-panel-line">
-                    <Image src={image} alt={alt} width={width} height={height} sizes="(min-width: 768px) 480px, 100vw" className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-                  </div>
-                  <p className="mt-4 text-sm font-semibold text-uci-blue dark:text-sky-300">{paper.venue}, {paper.year}</p>
-                  <h3 className="mt-1 font-sans text-base font-semibold leading-snug text-eng-blue underline-offset-4 group-hover:underline dark:text-gray-100">
-                    {paper.title}
-                  </h3>
-                </Link>
-              </li>
-            ))}
-          </motion.ul>
-
-          {/* Venue names as type, in their own casing (NeurIPS, not NEURIPS). */}
-          <motion.ul
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.6 }}
-            className="mt-12 mb-12 flex flex-wrap items-baseline justify-center gap-x-10 gap-y-4"
-          >
-            {venues.map((venue) => (
-              <li key={venue} className="text-xl font-semibold tracking-tight text-eng-blue/75 sm:text-2xl dark:text-slate-300">
-                {venue}
-              </li>
-            ))}
-          </motion.ul>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-          >
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-              <Link href="/publications" className="btn btn-outline">
-                Browse All Publications
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════ THE EXPERIMENTS ═══════ */}
-      <div className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800"><ExploreStrip /></div>
 
       {/* ═══════ THE PAGE CLOCKS ITS READER ═══════ */}
       <section className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">

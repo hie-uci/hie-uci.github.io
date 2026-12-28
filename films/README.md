@@ -1,6 +1,6 @@
 # Films
 
-Four path-traced films for the website, written in Python for Blender's Cycles renderer. Nothing here is part of the site's
+Path-traced films for the website, written in Python for Blender's Cycles renderer. Nothing here is part of the site's
 build: the finished files are in `public/films/`, two cuts each (`wide` 1920 × 816, `tall` 1080 × 1350 for phones) with a
 WebP of the last frame. `src/data/films.ts` holds their captions and labels, `src/components/FilmBand.tsx` plays them.
 
@@ -10,6 +10,8 @@ WebP of the last frame. `src/data/films.ts` holds their captions and labels, `sr
 | `module` | the 49–63 GHz radar module and one wavelength beside it | JSSC 2025, 10.1109/JSSC.2025.3556649 |
 | `sixteen` | sixteen 320 GHz radiators falling into step | JSSC 2015, 10.1109/JSSC.2015.2471847 |
 | `coil` | energy swinging in the class-D VCO's tank | TCAS-II 2024, 10.1109/TCSII.2024.3407842 |
+| `flight` | low over three of our chips, then six at one scale (`flight.py`, uses the models of the chip pages) | the chips' own papers |
+| `card-*` | five short films on Home's research cards (`cards.py`): parts of the three films above, a layout that builds itself, a layer of PtSSe | see its docstring |
 
 Each film's docstring says what is measured, what is computed and what is chosen by eye. Keep the caption in step with it.
 

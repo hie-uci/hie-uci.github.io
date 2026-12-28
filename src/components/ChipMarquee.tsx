@@ -25,13 +25,13 @@ function ChipCard({ chip, copy }: { chip: Chip; copy: boolean }) {
   );
 }
 
-/** Two rows of die photos drifting in opposite directions; each opens its chip's page. */
-export default function ChipMarquee() {
+/** Two rows of die photos drifting in opposite directions; each opens its chip's page. `still`: they wait while something beside them moves. */
+export default function ChipMarquee({ still = false }: { still?: boolean }) {
   return (
     <div className="relative w-full space-y-4 overflow-hidden rounded-xl py-4 sm:py-5">
       {rows.map((row) => (
         <div key={row.animation} className="chip-marquee-row">
-          <div className="chip-marquee-track flex w-max gap-4 focus-within:[animation-play-state:paused] hover:[animation-play-state:paused]" style={{ animation: row.animation }}>
+          <div className="chip-marquee-track flex w-max gap-4 focus-within:[animation-play-state:paused] hover:[animation-play-state:paused]" style={{ animation: row.animation, ...(still && { animationPlayState: 'paused' }) }}>
             {[false, true].flatMap((copy) => row.chips.map((chip) => <ChipCard key={`${chip.slug}-${copy}`} chip={chip} copy={copy} />))}
           </div>
         </div>

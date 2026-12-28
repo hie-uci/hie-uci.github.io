@@ -2,8 +2,11 @@
 
 ## Current state
 
-- **Live** on https://hie.eng.uci.edu: `main`, third release of the day. The branch `feature/ideas-merge` is merged; nothing waits.
-- New in it, asked for by the maintainer: a tour of every part of 13 chips with path-traced pictures; `/topics/` as "Explore" in the
+- **Live** on https://hie.eng.uci.edu: `main`, fourth release of the day (`feature/home-order` merged); nothing waits.
+- Home, asked for by the maintainer: the chips come first, with a path-traced flight over three of them that ends on six at one scale,
+  each name a link; five short films on the research cards, one at a time; the tutorials near the end; the line drawings beside the
+  headings only on the chip pages. What plays when: `STATE.md`, "Code". Not checked on a real phone or in a real Safari.
+- Third release, asked for by the maintainer: a tour of every part of 13 chips with path-traced pictures; `/topics/` as "Explore" in the
   menu; the new logo; eleven chips on a fingertip; the paper sky on `/spectrum`; a playable figure on each topic page; the scroll clock
   on Home; news of 2026; corrected numbers. Table in `STATE.md`, "Added in the third release".
 - Six of the 3D models were made anew and are closer to the real chips; the others are traced from their photos. How they are made is in

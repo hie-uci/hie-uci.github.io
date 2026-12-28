@@ -13,6 +13,9 @@ Last updated: 2026-12-27
 > their parts, "Explore", the new logo, the fingertip, the paper sky, and the confirmed errors of a page-by-page check corrected.
 > New parts were added to the existing pages, nothing was replaced. See "Added in the third release" below.
 
+> **2026-12-27, fourth release, live** (branch `feature/home-order`, fast-forwarded into `main`): Home in a new order, the chips first,
+> with films that play by themselves; see `src/components/home/` under "Code".
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -128,7 +131,7 @@ line in `ToolView.tsx` (the type checker asks for it).
 | Films: captions, labels on the last frame | `src/data/films.ts`; files in `public/films/`, source in `films/` |
 | Work on the frequency axis | `src/data/spectrumWorks.ts` |
 | News | `src/data/news.ts` (Home shows the first seven) |
-| Research thrusts, figure captions | `src/app/research/page.tsx`; Home's cards and three papers in `src/app/page.tsx` |
+| Research thrusts, figure captions | `src/app/research/page.tsx`; Home's cards, their films, the order of Home and its three papers in `src/app/page.tsx` |
 | Team | `src/app/team/page.tsx` |
 | RF Toolbox | `src/app/rf-toolbox/tools.ts` and `data.ts`, `src/components/rf/tools/` |
 | Videos | `src/app/measurement-tutorial/page.tsx` |
@@ -158,18 +161,15 @@ line in `ToolView.tsx` (the type checker asks for it).
   `SystemCascadeBuilder` on XYFlow). `FallingChipsBackground`, `ParticleField` and
   `WaveInterferenceBackground` are not rendered anywhere; `FluidPlasmaBackground` was
   moved to `archive/components/` when Home stopped using it.
-- `src/components/home/` — Home's 3D pieces, on the RF Toolbox's stage runtime:
-  `HeroDieField` (the hero's die photos as slabs in depth, from the list in `heroDies.ts`;
-  the flat mosaic stays as first paint and fallback) and `RadarScene` with
-  `RadarLiveLayer` (the radar card's live FMCW scene over its photo; readouts from
-  `fmcw.ts` and the drawn geometry). Both pass `requireGpu`, so a software WebGL context
-  falls back to the photos, and neither mounts on phones or under reduced motion
-  (the radar card offers a tap button on touch screens).
-- `src/components/home/vignettes/` — ten line drawings of the lab's chips in use, a pair
-  beside each of five Home headings, xl screens and up. `frame.tsx` holds the shared clock,
-  `Vignette` (drawn on the client only, paused off screen, a still frame under reduced
-  motion, captioned "Illustration, <chip>") and `Flanked`, which keeps the heading in a
-  704 px column between the pair. Home's news and the News page share `NewsPanel`.
+- `src/components/home/` — `HeroDieField`: the hero's die photos as slabs in depth, on the RF Toolbox's stage runtime, from the list in
+  `heroDies.ts` (the flat mosaic stays as first paint and fallback; `requireGpu`, not on phones or under reduced motion). `CardFilm`: the
+  short films on the five research cards. The live radar scene that stood on the radar card until 2026-12-27 is in `archive/components/`.
+- **What plays by itself on Home, and when** (maintainer, 2026-12-27: "根据人们看这个网页的观感来"): a film starts when half of it is in view, waits
+  while it is out of sight, rests on its best picture, and plays again for a reader who comes back (`FilmBand`). On the research cards one
+  film runs at a time (`lib/useTurns.ts`); the one under the pointer goes first. Nothing needs a hover to be found.
+- `src/components/home/vignettes/` — line drawings of the lab's chips in use, on the chip pages under "What it is for" (`ChipInUse`).
+  `frame.tsx` holds the shared clock and `Vignette` (drawn on the client only, paused off screen, a still frame under reduced motion).
+  Until 2026-12-27 they also stood beside five headings on Home. Home's news and the News page share `NewsPanel`.
 - `src/components/rf/` — the RF Toolbox instruments: `controls.tsx` and `ui.tsx` (the shared
   fields, result rows, tables and calculator frame), `tools/` (one module per calculator or
   reference), `SubstrateSelector`,

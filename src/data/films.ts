@@ -2,7 +2,7 @@
  * The path-traced films (source and briefs in films/, positions from its `anchors`). Each has two cuts under public/films:
  * <id>-wide.mp4 (1920 × 816) and <id>-tall.mp4 (1080 × 1350, phones), and a .webp of each last frame.
  */
-export type FilmId = 'pmcw' | 'module' | 'sixteen' | 'coil';
+export type FilmId = 'flight' | 'pmcw' | 'module' | 'sixteen' | 'coil';
 
 export type FilmCut = 'wide' | 'tall';
 
@@ -14,6 +14,8 @@ export const FILM_SIZE: Record<FilmCut, { width: number; height: number }> = {
 /** A name set over the last frame, at a point in percent of the picture. */
 export interface FilmLabel {
   text: string;
+  /** Where the name leads. */
+  href?: string;
   wide: [number, number];
   /** Left out where the phone's cut has no room for it. */
   tall?: [number, number];
@@ -44,6 +46,19 @@ export interface Film {
 }
 
 export const films: Record<FilmId, Film> = {
+  flight: {
+    headline: 'Our chips, up close',
+    caption: 'Drawn after the real chips and simplified: widths and heights are not to scale. At the end, six of them lie on one table at the same scale.',
+    labels: [
+      { text: '49–63 GHz radar', href: '/chip-gallery/49-63-ghz-fmcw-radar', wide: [34.5, 46], tall: [53.7, 39] },
+      { text: '25 and 75 GHz radar', href: '/chip-gallery/dual-band-mimo-radar', wide: [69.2, 59.5], tall: [34, 58] },
+      { text: '0.32 THz transmitter', href: '/chip-gallery/320-ghz-transmitter', wide: [15.5, 71], tall: [24, 79.6] },
+      { text: '76 GHz radar', href: '/chip-gallery/doppler-pmcw-radar', wide: [37.5, 76], tall: [69, 75.4] },
+      { text: '110–142 GHz amplifier', href: '/chip-gallery/110-142-ghz-power-amplifier', wide: [58.5, 87.5], tall: [63, 94.4] },
+      { text: '80 GHz oscillator', href: '/chip-gallery/76-82-ghz-vco', wide: [79, 94], tall: [78, 55] },
+    ],
+    scales: [{ text: '1 mm', wide: { from: [4, 80.9], to: [15.6, 86.4], label: [8, 88] }, tall: { from: [3, 87.2], to: [24.9, 89.7], label: [13, 92] } }],
+  },
   pmcw: {
     headline: 'A 76 GHz radar transceiver on one chip',
     caption:

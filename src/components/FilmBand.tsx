@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
+import Link from '@/components/Link';
 import { FILM_SIZE, films, type FilmCut, type FilmId } from '@/data/films';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useMotionMode } from '@/lib/useMotionMode';
@@ -41,8 +42,14 @@ function Overlay({ id, cut, shown }: { id: FilmId; cut: FilmCut; shown: boolean 
       {film.labels.map((l) => {
         const at = l[cut];
         if (!at) return null;
-        return (
-          <span key={l.text} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-[#ffffff]/90 sm:text-xs" style={{ left: `${at[0]}%`, top: `${at[1]}%` }}>
+        const place = { style: { left: `${at[0]}%`, top: `${at[1]}%` } };
+        const look = 'absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-black/55 text-[11px] font-medium text-[#ffffff]/90 sm:text-xs';
+        return l.href ? (
+          <Link key={l.text} href={l.href} tabIndex={shown ? undefined : -1} {...place} className={`${look} px-2 py-1.5 underline decoration-[#ffffff]/35 underline-offset-4 transition-colors hover:bg-black/80 hover:text-uci-gold hover:decoration-current focus-visible:outline-2 focus-visible:outline-[#ffffff] sm:text-sm ${shown ? 'pointer-events-auto' : ''}`}>
+            {l.text}
+          </Link>
+        ) : (
+          <span key={l.text} {...place} className={`${look} px-1.5 py-0.5`}>
             {l.text}
           </span>
         );
@@ -52,26 +59,37 @@ function Overlay({ id, cut, shown }: { id: FilmId; cut: FilmCut; shown: boolean 
 }
 
 /**
- * A film in its own dark band. It loads when it comes near, plays once when half of it is on screen and
- * rests on its last frame, where the labels appear. Until it runs, under reduced motion, and where the
- * browser refuses to play, a still of that last frame stands in for it.
+ * A film in its own dark band. It loads when it comes near and plays by itself when half of it is on screen. It waits while it is out
+ * of sight, so nobody misses a part, and rests on its last frame, where the labels appear. Who comes back later sees it again. Until
+ * it runs, under reduced motion, and where the browser refuses to play, a still of that last frame stands in for it.
  */
-export default function FilmBand({ id, className = '' }: { id: FilmId; className?: string }) {
+export default function FilmBand({ id, className = '', onRunning }: { id: FilmId; className?: string; onRunning?: (running: boolean) => void }) {
   const film = films[id];
   const cut: FilmCut = useMediaQuery('(max-width: 639px)') ? 'tall' : 'wide';
   const still = useMotionMode() === 'reduced';
   const boxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const near = useInView(boxRef, { once: true, margin: '600px 0px' });
-  const watched = useInView(boxRef, { once: true, amount: 0.5 });
+  const near = useInView(boxRef, { once: true, margin: '300px 0px' }); // its picture
+  const close = useInView(boxRef, { once: true, margin: '60px 0px' }); // the film itself: on Home it lies right under the first screen, which must not wait for it
+  const watched = useInView(boxRef, { amount: 0.5 });
+  const inSight = useInView(boxRef);
+  const left = useRef(false);
   const [ended, setEnded] = useState(false);
   const [refused, setRefused] = useState(false);
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    if (!watched || still) return;
-    videoRef.current?.play().catch(() => setRefused(true)); // Low Power Mode and some browsers block autoplay
-  }, [watched, still, cut]);
+    const video = videoRef.current;
+    if (!video || still) return;
+    if (!inSight) {
+      left.current = true;
+      return video.pause();
+    }
+    if (!watched || (video.ended && !left.current)) return;
+    if (video.ended) setEnded(false);
+    left.current = false;
+    video.play().catch(() => setRefused(true)); // Low Power Mode and some browsers block autoplay
+  }, [watched, inSight, still, cut]);
 
   const { width, height } = FILM_SIZE[cut];
   const atEnd = still || refused || ended;
@@ -88,7 +106,7 @@ export default function FilmBand({ id, className = '' }: { id: FilmId; className
     <figure className={className}>
       <div ref={boxRef} className="relative w-full overflow-hidden bg-[#020305]" style={{ aspectRatio: `${width} / ${height}` }}>
         {!still && (
-          <video key={cut} ref={videoRef} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload={near ? 'auto' : 'none'} src={near ? `/films/${id}-${cut}.mp4` : undefined} onPlaying={() => setStarted(true)} onEnded={() => setEnded(true)} onError={() => setRefused(true)} aria-label={film.headline} />
+          <video key={cut} ref={videoRef} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload={close ? 'auto' : 'none'} src={close ? `/films/${id}-${cut}.mp4` : undefined} onPlaying={() => { setStarted(true); onRunning?.(true); }} onPause={() => onRunning?.(false)} onEnded={() => setEnded(true)} onError={() => setRefused(true)} aria-label={film.headline} />
         )}
         {/* The last frame stands in until the film runs, so its dark opening does not look like a video that failed to load. */}
         {near && (
