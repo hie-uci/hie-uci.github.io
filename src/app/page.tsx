@@ -18,6 +18,7 @@ import { getPublication } from '@/data/publications';
 import { HERO_DIE_DIR, HERO_DIES } from '@/components/home/heroDies';
 import RadarLiveLayer from '@/components/home/RadarLiveLayer';
 import { Flanked } from '@/components/home/vignettes/frame';
+import ExploreStrip from '@/components/home/ExploreStrip';
 import ScrollDoppler from '@/components/home/ScrollDoppler';
 import VitalSigns from '@/components/home/vignettes/VitalSigns';
 import ThzImaging from '@/components/home/vignettes/ThzImaging';
@@ -597,6 +598,9 @@ export default function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      {/* ═══════ THE EXPERIMENTS ═══════ */}
+      <div className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800"><ExploreStrip /></div>
 
       {/* ═══════ THE PAGE CLOCKS ITS READER ═══════ */}
       <section className="relative z-10 border-t border-gray-200 bg-background dark:border-gray-800">

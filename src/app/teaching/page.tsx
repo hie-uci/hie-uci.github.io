@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import Link from '@/components/Link';
 import PageWrapper from '@/components/PageWrapper';
 import PageHero from '@/components/PageHero';
 
@@ -88,6 +89,13 @@ export default function TeachingPage() {
               role="Instructor, ECE Department"
             />
             <CourseList courses={cornellCourses} />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-eng-blue">For the classroom</h2>
+            <p className="mt-3 leading-relaxed text-gray-700">
+              Eleven small experiments show the ideas behind mm-wave and terahertz chips, from the first wave to the finished circuit. They run in the browser, need no formulas, and are free to use in class.
+            </p>
+            <p className="mt-4"><Link href="/topics" className="link-more">Open the experiments</Link></p>
           </div>
         </div>
       </section>

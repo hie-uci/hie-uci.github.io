@@ -16,6 +16,7 @@ const PORTAL_URL = 'https://portal.ai4circuit.com';
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'Research', href: '/research' },
+  { name: 'Explore', href: '/topics' },
   { name: 'RF Toolbox', href: '/rf-toolbox' },
   { name: 'Measurements & Design', href: '/measurement-tutorial' },
   { name: 'Publications', href: '/publications' },
@@ -69,7 +70,7 @@ export default function Navbar() {
         {/* ---- Institutional rail. Affiliation and account live here, off the
              navigation row entirely. It recedes on scroll: the chrome goes, the
              navigation stays. ---- */}
-        <div className="hidden border-b border-navy/10 bg-navy/[0.03] lg:block dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="hidden border-b border-navy/10 bg-navy/[0.03] min-[1180px]:block dark:border-white/10 dark:bg-white/[0.03]">
           <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8"
                style={{ height: RAIL_H }}>
             <a
@@ -105,12 +106,10 @@ export default function Navbar() {
               aria-label="HIE Lab home"
               className="group flex shrink-0 items-center"
             >
-              {/* Between 1024 and 1100 px the full menu leaves room for the chip alone. */}
-              <Logo className="h-8 w-auto transition-opacity duration-300 group-hover:opacity-85 lg:h-9 lg:max-[1100px]:hidden" />
-              <Logo mark className="hidden h-9 w-auto transition-opacity duration-300 group-hover:opacity-85 lg:max-[1100px]:block" />
+              <Logo className="h-8 w-auto transition-opacity duration-300 group-hover:opacity-85 lg:h-9" />
             </Link>
 
-            <div className="hidden items-center lg:flex">
+            <div className="hidden items-center min-[1180px]:flex">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
                 return (
@@ -137,7 +136,7 @@ export default function Navbar() {
               })}
             </div>
 
-            <div className="flex shrink-0 items-center gap-3 lg:hidden">
+            <div className="flex shrink-0 items-center gap-3 min-[1180px]:hidden">
               <ThemeSwitcher />
               <button
                 type="button"
@@ -165,7 +164,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className="border-t border-white/20 bg-white/90 shadow-xl backdrop-blur-2xl lg:hidden dark:border-white/5 dark:bg-slate-900/95"
+              className="border-t border-white/20 bg-white/90 shadow-xl backdrop-blur-2xl min-[1180px]:hidden dark:border-white/5 dark:bg-slate-900/95"
             >
               <div className="space-y-1 px-4 py-4">
                 {navLinks.map((link, index) => (

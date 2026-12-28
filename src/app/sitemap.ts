@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/team',
     '/chip-gallery',
     '/spectrum',
+    '/topics',
     '/news',
     '/teaching',
     '/rf-toolbox',

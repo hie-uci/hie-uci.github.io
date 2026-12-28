@@ -1,3 +1,4 @@
+import Link from '@/components/Link';
 import PageHero from '@/components/PageHero';
 import PageWrapper from '@/components/PageWrapper';
 import { createPageMetadata } from '@/lib/metadata';
@@ -25,6 +26,9 @@ export default function RFToolboxPage() {
             </a>
           ))}
         </nav>
+        <p className="mt-5 text-center text-sm text-white/80">
+          New to the field? <Link href="/topics" className="font-medium text-white underline decoration-current/40 underline-offset-4 hover:decoration-current">Start with eleven small experiments</Link>
+        </p>
       </PageHero>
 
       <section className="py-10 sm:py-14">
