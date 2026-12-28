@@ -29,7 +29,7 @@ export const FINGERTIP: FingertipChip[] = [
   { slug: 'dual-band-mimo-radar', label: '25/75 GHz radar', short: '25/75 GHz', mm: 2.16, x: 2.3, y: -6.4, size: '2 × 1.55 mm', fact: 'Two of these chips resolve angles of 5.1°.' },
   { slug: '320-ghz-transmitter', label: '0.32 THz transmitter', short: '0.32 THz', mm: 1.6, x: -4.4, y: -3, size: '1.6 × 1.3 mm', fact: 'Sixteen radiators, locked into one beam.' },
   { slug: 'doppler-pmcw-radar', label: '76 GHz radar', short: '76 GHz', mm: 1.56, x: -0.3, y: -3.1, size: '1.55 × 1 mm', fact: 'Its Doppler part refines a distance to 50 µm.' },
-  { slug: '110-142-ghz-power-amplifier', label: '110–142 GHz amplifier', short: '110–142 GHz', mm: 1.41, ratio: 0.774, x: 4, y: -2.9, size: 'core 0.99 × 0.48 mm', fact: 'Delivers up to 19 dBm, at 120 GHz, in standard CMOS.' },
+  { slug: '110-142-ghz-power-amplifier', label: '110–142 GHz power amplifier', short: '110–142 GHz', mm: 1.41, ratio: 0.774, x: 4, y: -2.9, size: 'core 0.99 × 0.48 mm', fact: 'Delivers up to 19 dBm, at 120 GHz, in standard CMOS.' },
   { slug: '76-82-ghz-vco', label: 'two oscillators', short: '2 oscillators', mm: 1.02, ratio: 1, x: -3.7, y: 0.7, size: 'about 1 × 1 mm', fact: 'Two circuits share this die: 76–82 GHz above, 3.1–4.7 GHz below.' },
   { slug: '920-ghz-quadrupler', label: '0.92 THz source', short: '0.92 THz', mm: 0.67, x: 0, y: 0.6, size: '0.67 × 0.56 mm', fact: 'Radiates between 920 and 944 GHz.' },
   { slug: '480-ghz-doubler', label: '0.48 THz doubler', short: '0.48 THz', mm: 0.65, ratio: 0.86, x: 3.7, y: 0.7, size: '0.65 × 0.56 mm', fact: 'Takes about 240 GHz and gives its second harmonic.' },

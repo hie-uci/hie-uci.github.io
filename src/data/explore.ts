@@ -16,7 +16,7 @@ export const CHAPTERS: { title: string; text: string; steps: ExploreStep[] }[] =
     steps: [
       { topic: 'vco', title: 'Start with a wave', text: 'An oscillator makes the wave, and a voltage sets how fast it swings. Turn the knob and the rings squeeze together. Then add noise and see how a faint signal beside it drowns.' },
       { topic: 'frequency-multiplier', title: 'Make it faster', text: 'Beyond a few hundred gigahertz a transistor can no longer swing by itself. So we take a slower wave and bend it, until a faster one is hidden inside. Each bend adds one.' },
-      { topic: 'power-amplifier', title: 'Make it stronger', text: 'A fresh wave is weak. An amplifier gives it power, but if you push too hard, the message breaks. Find the point where it reaches furthest.' },
+      { topic: 'power-amplifier', title: 'Make it stronger', text: 'A fresh wave is weak. A power amplifier makes it strong, but if you push too hard, the message breaks. Find the point where it reaches furthest.' },
     ],
   },
   {

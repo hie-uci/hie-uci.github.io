@@ -11,7 +11,7 @@ import { createPageMetadata, serializeJsonLd, SITE_URL } from '@/lib/metadata';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Explore: How mm-Wave and Terahertz Chips Work',
-  description: 'Eleven small experiments in the browser, from the first wave to the finished circuit: oscillators, amplifiers, antennas, radar, terahertz imaging and more. No formulas needed.',
+  description: 'Eleven small experiments in the browser, from the first wave to the finished circuit: oscillators, power amplifiers, antennas, radar, terahertz imaging and more. No formulas needed.',
   path: '/topics/',
 });
 

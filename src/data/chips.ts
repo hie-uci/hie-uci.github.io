@@ -196,7 +196,7 @@ export const chips: Chip[] = [
     width: 620,
     height: 507,
     summary: [
-      'A three-stage amplifier that delivers up to 19 dBm above 100 GHz in standard CMOS.',
+      'A three-stage power amplifier that delivers up to 19 dBm above 100 GHz in standard CMOS.',
       'A third transistor in the output stage reuses the supply current for more gain and power, and a slotline combiner joins four differential paths.',
     ],
     specs: [

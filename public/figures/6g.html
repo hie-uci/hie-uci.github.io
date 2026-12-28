@@ -123,10 +123,10 @@ const kmText = d => d < 995 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixe
 
 function layout() {
   W = main.clientWidth;
-  const phone = W < 560, mid = W < 900, head = $('head'), top = head.offsetTop + head.offsetHeight, fh = phone ? 8.1 : mid ? 9.2 : 9.8;
+  const phone = W < 560, mid = W < 900, two = W < 1116 /* the names over the strip need two rows */, head = $('head'), top = head.offsetTop + head.offsetHeight, fh = phone ? 8.1 : mid ? 9.2 : 9.8;
   const peak = top + (phone ? 13 : 14), roof = peak + 40, ground = Math.round(roof + 26.3 * fh), sea = ground + (phone ? 22 : 26), shore = sea + (phone ? 24 : 38);
-  const names = shore + (mid ? 32 : 18), s0 = names + 9, s1 = s0 + 36;
-  L = { phone, mid, fh, peak, roof, ground, sea, shore, names, s0, s1, pad: phone ? 14 : 20, mast: phone ? 34 : 88, x0: phone ? 58 : 130, x1: W - (phone ? 26 : 34), touch: shore + 2 };
+  const names = shore + (two ? 32 : 18), s0 = names + 9, s1 = s0 + 36;
+  L = { phone, mid, two, fh, peak, roof, ground, sea, shore, names, s0, s1, pad: phone ? 14 : 20, mast: phone ? 34 : 88, x0: phone ? 58 : 130, x1: W - (phone ? 26 : 34), touch: shore + 2 };
   H = s1 + (phone ? 46 : 52); K = clamp(devicePixelRatio || 1, 1, phone ? 3 : 2);
   cv.width = Math.round(W * K); cv.height = Math.round(H * K); cv.style.height = H + 'px';
   stage.style.height = H - top + 'px'; stage.dataset.top = top;
@@ -308,14 +308,15 @@ function drawStrip() {
   lamp(xf(star), (L.s0 + L.s1) / 2, '#ffffff', 13);
 }
 function drawNames() {
-  const y = L.names, small = L.mid, tick = (v, from) => { X.fillStyle = SOFT; X.fillRect(Math.round(xf(v)), from, 1, L.s0 - from); };
+  const y = L.names, small = L.two, tick = (v, from) => { X.fillStyle = SOFT; X.fillRect(Math.round(xf(v)), from, 1, L.s0 - from); };
   const up = small ? y - 16 : y;
-  X.fillStyle = SOFT; X.fillRect(L.pad, L.s0 - 3, xf(7.125) - L.pad, 2); text(L.phone ? 'phones, Wi-Fi' : 'phones, Wi-Fi, TV', L.pad, up, SOFT, 'left'); if (small) tick(1, up + 4);
+  X.fillStyle = SOFT; X.fillRect(L.pad, L.s0 - 3, xf(7.125) - L.pad, 2); const first = L.phone ? 'phones, Wi-Fi' : 'phones, Wi-Fi, TV'; text(first, L.pad, up, SOFT, 'left'); if (small) tick(1, up + 4);
+  const free = L.pad + X.measureText(first).width + 12; // where the next name of this row may begin
   const d = towers[chosen].d, blocked = v => !L.phone && through(v, d) < .1 ? 'blocked by ' : ''; // blocked: less than a tenth gets through
   text(blocked(60) + 'oxygen', xf(60) + (L.phone ? 6 : 0), y); tick(60, y + 4);
   text(blocked(183.3) + 'water vapour', xf(183.3), y); tick(183.3, y + 4);
   text('water vapour', W - L.pad, y, SOFT, 'right'); tick(325.2, y + 4);
-  X.fillStyle = GOLD; X.fillRect(xf(116.3), L.s0 - 3, xf(142.8) - xf(116.3), 2); text('our amplifier', xf(129.5), up, GOLD); if (small) { X.fillRect(Math.round(xf(129.5)), up + 4, 1, L.s0 - up - 6); }
+  X.fillStyle = GOLD; X.fillRect(xf(116.3), L.s0 - 3, xf(142.8) - xf(116.3), 2); const ours = 'our power amplifier'; text(ours, Math.max(xf(129.5), free + X.measureText(ours).width / 2), up, GOLD); if (small) { X.fillRect(Math.round(xf(129.5)), up + 4, 1, L.s0 - up - 6); }
 }
 function drawBand() {
   const x = xf(f), bw = Math.max(3, .1 * f * (W - 2 * L.pad) / FMAX), y = L.s1 + 22, big = `600 ${L.phone ? 18 : 20}px`, label = Math.round(f) + ' GHz', sub = `channel ${f < 99.5 ? (f / 10).toFixed(1) : Math.round(f / 10)} GHz wide`;

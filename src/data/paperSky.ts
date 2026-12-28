@@ -24,7 +24,7 @@ export const SKY_WORKS: SkyWork[] = [
   { paper: 'esscirc23-fmcw', when: 2023.7, ghz: 55.6, label: '49–63 GHz radar', kind: 1 },
   { paper: 'tcas2-24-class-d', when: 2024.4, ghz: 3.8, label: '3.1–4.7 GHz oscillator', kind: 2 },
   { paper: 'jssc25-vco', when: 2025, ghz: 201, label: '174–232 GHz oscillator', kind: 2, named: true },
-  { paper: 'rww26-pa', when: 2026.05, ghz: 125, label: '110–142 GHz amplifier', kind: 3 },
+  { paper: 'rww26-pa', when: 2026.05, ghz: 125, label: '110–142 GHz power amplifier', kind: 3 },
   { paper: 'tmtt26-mimo', when: 2026.3, ghz: 25, label: '25/75 GHz radar', kind: 1 },
   { paper: 'tmtt26-mimo', when: 2026.3, ghz: 75, label: '25/75 GHz radar', kind: 1 },
   { paper: 'rfic26-pmcw', when: 2026.45, ghz: 76, label: '76 GHz radar', kind: 1 },
