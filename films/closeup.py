@@ -5,7 +5,7 @@ with the light on it and dusk around. Shapes, cameras and lamps come from the si
 picture fits exactly over the live 3D view that flies between them.
 
     npx tsx films/closeup_export.ts                       what to draw, after any change to a model, a tour or a camera
-    venv/bin/python films/closeup.py stills [slug ...]    public/chips3d/stills/<slug>/<shape>-<stop>.webp, about 90 s a chip
+    venv/bin/python films/closeup.py stills [slug ...]    public/chips3d/stills/<slug>/<shape>-<stop>.webp, about 3 min a chip
     venv/bin/python films/closeup.py shade  [slug ...]    public/chips3d/shade/<slug>.webp, contact shadows for the live view
     venv/bin/python films/closeup.py look                 public/chips3d/look.bin, the tone curve for the live view
 
@@ -26,7 +26,8 @@ from PIL import Image
 ROOT = Path(__file__).parent.parent
 SCENES = ROOT / "films/out/closeup/scene"
 PUBLIC = ROOT / "public/chips3d"
-SIZE = {"wide": (2400, 1334), "tall": (1080, 1350)}
+SIZE = {"wide": (3840, 2134), "tall": (1080, 1350)}
+WIDTHS = {"-l": 3840, "": 2400, "-s": 1200}  # the wide pictures: for 4K screens, for most, for small ones
 SLAB = 0.72  # thickness of the die, as in src/lib/chipModel.ts
 WINDOW = 0.3  # light given back where no metal lies, as in chipScene.ts
 DUSK, LIT, WHOLE = 0.075, 1.45, 1.08  # light beside a chosen part, on it, and on a chip shown whole
@@ -335,10 +336,10 @@ def render(scene, path):
     return Image.open(path).convert("RGB")
 
 
-def stills(slug, samples, only):
+def stills(slug, samples, only, shapes):
     out = PUBLIC / "stills" / slug
     out.mkdir(parents=True, exist_ok=True)
-    for shape, size in SIZE.items():
+    for shape, size in ((k, v) for k, v in SIZE.items() if k in shapes):
         chip = json.loads((SCENES / f"{slug}.json").read_text())
         scene = new_scene(size, samples)
         build(scene, chip)
@@ -349,9 +350,12 @@ def stills(slug, samples, only):
             dim(light_on(chip, stop["areas"]))
             aim(scene, chip, stop)
             picture = render(scene, ROOT / f"films/out/closeup/{slug}/{shape}-{i}.png")
-            picture.save(out / f"{shape}-{i}.webp", quality=80, method=6)
-            if shape == "wide":
-                picture.resize((1200, 667), Image.LANCZOS).save(out / f"{shape}-{i}-s.webp", quality=80, method=6)
+            if shape == "tall":
+                picture.save(out / f"{shape}-{i}.webp", quality=80, method=6)
+                continue
+            for name, width in WIDTHS.items():
+                size = (width, round(width * picture.height / picture.width))
+                picture.resize(size, Image.LANCZOS).save(out / f"{shape}-{i}{name}.webp", quality=74 if name == "-l" else 80, method=6)
 
 
 def shade(slug):
@@ -418,12 +422,13 @@ def main():
     ap.add_argument("slugs", nargs="*")
     ap.add_argument("--samples", type=int, default=160)
     ap.add_argument("--only", type=int, nargs="+", help="stops to draw, 0 is the whole chip")
+    ap.add_argument("--shapes", nargs="+", default=list(SIZE), choices=list(SIZE))
     a = ap.parse_args()
     if a.what == "look":
         return look()
     for slug in a.slugs or sorted(p.stem for p in SCENES.glob("*.json") if p.stem != "studio"):
         started = time.time()
-        stills(slug, a.samples, a.only) if a.what == "stills" else shade(slug)
+        stills(slug, a.samples, a.only, a.shapes) if a.what == "stills" else shade(slug)
         print(f"{slug}: {time.time() - started:.0f} s", flush=True)
 
 

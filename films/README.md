@@ -31,12 +31,12 @@ frame and the label positions to `films/out/`, which git ignores. It needs ffmpe
 ## Pictures of the chips' tours
 
 `closeup.py` draws every stop of the tours on the chip pages (`src/data/chipTours.ts`): the whole chip, then each part with the
-light on it, as `wide` (2400 × 1334, and 1200 × 667) and `tall` (1080 × 1350) WebP files in `public/chips3d/stills/`. The page
+light on it, as `wide` (3840 × 2134 for 4K screens, 2400 and 1200 wide for the others) and `tall` (1080 × 1350) WebP files in `public/chips3d/stills/`. The page
 flies between them with a live three.js view of the same model. Shapes, cameras and lamps come from the site's own code, so the
 picture lies exactly over the live view. From the root of the repository:
 
     npx tsx films/closeup_export.ts [chip ...]             # what to draw; no chip means all
-    venv/bin/python films/closeup.py stills [chip ...]     # about 100 s a chip on an M3 Max
+    venv/bin/python films/closeup.py stills [chip ...]     # about 3 min a chip on an M3 Max; --samples 96 is enough for `wide`
     venv/bin/python films/closeup.py stills <chip> --only 3 5
 
 | After a change to | Run |

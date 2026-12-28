@@ -2,8 +2,12 @@
 
 ## Current state
 
-- **Live** on https://hie.eng.uci.edu: `main`, fourth release of the day (`feature/home-order` merged); nothing waits.
-- Home, asked for by the maintainer: the chips come first, with a path-traced flight over three of them that ends on six at one scale,
+- **Live** on https://hie.eng.uci.edu: `main`, fifth release of the day (`feature/smoother-film` merged); nothing waits.
+- In it: a new film on the AI card (a two-stage amplifier, `films/amplifier.py`, is placed, grown and routed, because the first one was
+  "毫无章法"); the flight on Home at 60 pictures a second; every chip picture also in 4K; chip pages that open in short steps on slow
+  phones (longest block on a six times slower processor 378 to about 145 ms). Not checked on a real phone or in a real Safari.
+- Could follow: the other four card films at 60 (now 24); the eight older films in H.264 level 4.2 instead of 5.0, for old phones.
+- Fourth release, asked for by the maintainer: on Home the chips come first, with a path-traced flight over three of them that ends on six at one scale,
   each name a link; five short films on the research cards, one at a time; the tutorials near the end; the line drawings beside the
   headings only on the chip pages. What plays when: `STATE.md`, "Code". Not checked on a real phone or in a real Safari.
 - Third release, asked for by the maintainer: a tour of every part of 13 chips with path-traced pictures; `/topics/` as "Explore" in the
@@ -12,15 +16,6 @@
 - Six of the 3D models were made anew and are closer to the real chips; the others are traced from their photos. How they are made is in
   the maintainer's private notes.
 - Gates: see `STATE.md`, "Quality gates".
-
-## In work: branch `feature/smoother-film` (2026-12-27, night, not deployed)
-
-- The maintainer asked for smoother motion without a change to the design, and found the AI card's film "毫无章法": devices must look like
-  real transistors, transformers and inductors, and placement and routing must follow how such circuits are laid out.
-- Done: `films/amplifier.py` (the drawing: GSG pads, input transformer, transistor pair, spiral loads, series capacitors, second pair,
-  output transformer, all mirrored about the axis), the new film `layout` in `films/cards.py` (60 a second), `flight.py` at 60 a second,
-  the live view's opening in short steps. Longest block on a six times slower processor: 378 to 127 ms and 326 to 109 ms.
-- Left: encode both films, look at them, all gates, show the maintainer, deploy after their yes. Then perhaps the other card films at 60.
 
 ## Important context
 

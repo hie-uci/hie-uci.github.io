@@ -65,7 +65,7 @@ test('a flight starts at one stand and ends at the other', () => {
 test('every stop of every tour has its pictures', () => {
   for (const [slug, tour] of Object.entries(chipTours)) {
     const files = new Set(readdirSync(`public/chips3d/stills/${slug}`));
-    for (let i = 0; i <= tour.parts.length; i++) for (const name of [`wide-${i}.webp`, `wide-${i}-s.webp`, `tall-${i}.webp`]) assert.ok(files.has(name), `${slug}: ${name} is missing; see films/README.md`);
+    for (let i = 0; i <= tour.parts.length; i++) for (const name of [`wide-${i}.webp`, `wide-${i}-s.webp`, `wide-${i}-l.webp`, `tall-${i}.webp`]) assert.ok(files.has(name), `${slug}: ${name} is missing; see films/README.md`);
   }
 });
 

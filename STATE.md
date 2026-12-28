@@ -16,6 +16,9 @@ Last updated: 2026-12-27
 > **2026-12-27, fourth release, live** (branch `feature/home-order`, fast-forwarded into `main`): Home in a new order, the chips first,
 > with films that play by themselves; see `src/components/home/` under "Code".
 
+> **2026-12-27, fifth release, live** (branch `feature/smoother-film`, fast-forwarded into `main`): a realistic amplifier on the AI card,
+> the flight on Home at 60 pictures a second, chip pictures in 4K for the screens that show it, smoother chip pages on slow phones.
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -217,6 +220,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 - **A chip without a paper shows no more than its photograph** (maintainer, 2026-12-27): the page of the MEMS TIA has the photo and no
   tour (`PHOTO_ONLY` in `chipTours.test.ts`), and the model of the 50–60 GHz radar is traced from its photo.
 - **Words and picture must agree.** A tour says "in the photo" or "in the 3D view" where only one of the two shows a thing.
+- **Three sizes of every wide picture:** 3840, 2400 and 1200 points; the browser takes the one its screen needs, phones take `tall`.
 - **Every stop of a tour is a path-traced picture; the live view flies between them.** Both use the same model, cameras and lamps, so
   they lie on top of each other. Without WebGL the pictures alone tell the tour. A changed camera, lamp, model or box means new
   pictures: `films/README.md` says which.
@@ -232,7 +236,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **150 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **151 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |

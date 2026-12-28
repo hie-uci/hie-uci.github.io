@@ -34,14 +34,14 @@ const ROUND = 'grid size-11 place-items-center rounded-full border border-[#ffff
 const readingTime = (text: string) => Math.min(11500, 3400 + 40 * text.length);
 /** Long values, such as a range with its unit, are set smaller, so that they stay on one line. */
 const valueSize = (value: string) => (value.length > 12 ? 'text-[13px] [--size:0.65]' : value.length > 9 ? 'text-[15px] [--size:0.77]' : 'text-lg [--size:1]');
-const picture = (slug: string, cut: Cut, stop: number, small = false) => `${BASE_PATH}/chips3d/stills/${slug}/${cut}-${stop}${small ? '-s' : ''}.webp`;
+const picture = (slug: string, cut: Cut, stop: number, size: '' | '-s' | '-l' = '') => `${BASE_PATH}/chips3d/stills/${slug}/${cut}-${stop}${size}.webp`;
 
 /** The path-traced picture of one stop, in the shape that suits the screen. */
 function Still({ slug, stop, shown, alt }: { slug: string; stop: number; shown: boolean; alt: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <picture className={`absolute inset-0 transition-opacity ${shown && loaded ? 'opacity-100 duration-500' : 'opacity-0 duration-200'}`}>
-      <source media="(min-width: 1024px)" srcSet={`${picture(slug, 'wide', stop, true)} 1200w, ${picture(slug, 'wide', stop)} 2400w`} sizes="100vw" />
+      <source media="(min-width: 1024px)" srcSet={`${picture(slug, 'wide', stop, '-s')} 1200w, ${picture(slug, 'wide', stop)} 2400w, ${picture(slug, 'wide', stop, '-l')} 3840w`} sizes="100vw" />
       <img src={picture(slug, 'tall', stop)} alt={shown ? alt : ''} onLoad={() => setLoaded(true)} decoding="async" className="h-full w-full" />
     </picture>
   );

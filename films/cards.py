@@ -262,7 +262,7 @@ def encode():
             continue
         target = c.ROOT / f"public/films/card-{name}"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(LAYOUT_FPS if name == "layout" else FPS), "-start_number", str(first), "-i", str(folder / "%04d.png"), "-frames:v", str(last - first + 1), "-vf", f"scale={SIZE[0]}:{SIZE[1]}:flags=lanczos", "-c:v", "libx264",
-                        "-preset", "veryslow", "-crf", "28" if name == "layout" else "25", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", "-an", f"{target}.mp4"], check=True)
+                        "-preset", "veryslow", "-crf", "28" if name == "layout" else "25", "-pix_fmt", "yuv420p", "-level:v", "4.2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", "-an", f"{target}.mp4"], check=True)
         Image.open(folder / f"{last:04d}.png").convert("RGB").resize(SIZE, Image.LANCZOS).save(f"{target}.webp", quality=80, method=6)
         print(name, last - first + 1, "frames", round(Path(f"{target}.mp4").stat().st_size / 1e3), "kB")
 

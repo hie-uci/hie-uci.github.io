@@ -39,6 +39,8 @@ export interface FilmScale {
 
 export interface Film {
   headline: string;
+  /** The wide picture it rests on also exists 2880 points wide, for sharp screens. */
+  sharpRest?: boolean;
   /** What is to scale, what is computed and what is exaggerated or slowed. */
   caption: string;
   labels: FilmLabel[];
@@ -48,6 +50,7 @@ export interface Film {
 export const films: Record<FilmId, Film> = {
   flight: {
     headline: 'Our chips, up close',
+    sharpRest: true,
     caption: 'Drawn after the real chips and simplified: widths and heights are not to scale. At the end, six of them lie on one table at the same scale.',
     labels: [
       { text: '49–63 GHz radar', href: '/chip-gallery/49-63-ghz-fmcw-radar', wide: [34.5, 46], tall: [53.7, 39] },

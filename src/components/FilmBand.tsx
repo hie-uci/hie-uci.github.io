@@ -111,7 +111,13 @@ export default function FilmBand({ id, className = '', onRunning }: { id: FilmId
         {/* The last frame stands in until the film runs, so its dark opening does not look like a video that failed to load. */}
         {near && (
           // eslint-disable-next-line @next/next/no-img-element -- the film's own last frame, already sized for this cut
-          <img src={`/films/${id}-${cut}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${still || refused || !started ? 'opacity-100' : 'opacity-0'}`} />
+          <img
+            src={`/films/${id}-${cut}.webp`}
+            srcSet={film.sharpRest && cut === 'wide' ? `/films/${id}-wide.webp 1920w, /films/${id}-wide-l.webp 2880w` : undefined}
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            alt=""
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${atEnd || !started ? 'opacity-100' : 'opacity-0'}`}
+          />
         )}
         <Overlay id={id} cut={cut} shown={atEnd} />
         {!still && atEnd && (
