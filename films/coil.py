@@ -6,48 +6,45 @@ Measured: every outline in the plane (coil_data.py) is traced from the chip phot
 choke, 603 um x 360 um (Fig. 6a). 1 film unit = 10 um.
 Computed: the field lines (coil_field.py), Biot-Savart over the traced turns with uniform current. A drawn line
 encloses a fixed amount of flux, so it swells out of the copper as the current grows and shrinks back into it;
-twelve are drawn, brighter where the field is stronger. Current = sin, varactor voltage = cos: the field's light
-follows sin^2, the varactors' light cos^2, the two halves of one constant energy (the first quarter cycle is the
-start: the varactors stay dark until the field has peaked once). The last frame lies near an eighth of a cycle
-after a peak: about half of the energy in each place.
-By eye: all heights (exaggerated), colours and wear of the metal, the small varactor cells inside their traced
-windows, the brightness of field and varactors, how a line thins out before it reaches the copper, that a line
-fades from view where it dips into the coil (its light on the walls stays), the way light runs into a line when the
-current turns (from the end where the field comes from), and the time scale: one cycle takes 3.7 s here, about
-0.26 ns on the chip. The insulator around the metal is not drawn, nor is the field inside the silicon.
-Light: like in a studio, cards are flagged off some objects (light linking), so the ground stays dark.
+eighteen are drawn, brighter where the field is stronger. Current = sin, varactor voltage = cos: the field's light
+follows sin^2, the varactors' light cos^2, the two halves of one constant energy. The film begins with a full field;
+the last frame lies near an eighth of a cycle after a peak: about half of the energy in each place.
+By eye: all heights (exaggerated), colours, crystal grains and wear of the metal, the small varactor cells inside
+their traced windows, the brightness of field and varactors, how a line thins out before it reaches the copper, that
+a line fades from view where it dips into the coil (its light on the walls stays), the way light runs into a line
+when the current turns (from the end where the field comes from), and the time scale: one cycle takes 3.8 s here,
+about 0.26 ns on the chip. The insulator around the metal is not drawn, nor is the field inside the silicon.
+Camera: one take. It starts low over the turns of the coil, follows them slowly round a corner while the light passes
+from the varactors to the field and back, climbs over the coil, and circles outward until the whole oscillator is in the
+picture.
+Light: like in a studio, cards are flagged off some objects (light linking), so the ground stays dark; one graded card
+goes with the camera, so the copper is drawn also while no field shines on it.
 """
 import hashlib
 import math
 from pathlib import Path
 
 import bpy
-import numpy as np
-from mathutils import Vector
-from mathutils.geometry import tessellate_polygon
-
 import coil_data as d
 import coil_field as field
 import kit
-from kit import FPS, mix, smooth
+import numpy as np
+from kit import FPS, SKY, fade_card, grains, guide, mix, path, smooth
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
 
-NAME, SECONDS = "coil", 10
+NAME, SECONDS = "coil", 10.0
 Z0, Z1 = field.Z_LOW, field.Z_TOP      # thick metal
 SIDES = 8                              # faces around a field line
 SILICON = -0.45                        # silicon surface, seen through the windows in the metal stack
-T_START = 3.0                          # first moment of zero current
-PERIOD = (SECONDS - T_START) / 1.875                     # ends at an eighth of a cycle: half the energy in each place
+PERIOD = 3.79                          # seconds that one cycle takes here
+T_START = SECONDS - 2.875 * PERIOD     # a moment of zero current, 0.9 s before the first picture: that shows a full field, the last one half the energy in each place
 BLUE, GOLD = (0.03, 0.36, 1.0), (1.0, 0.45, 0.05)
 
 
 # ---------------------------------------------------------------- the oscillation
-def level(t):
-    """Display level of the oscillation: silent, then full."""
-    return smooth(t, T_START - 0.1, T_START + 0.8)
-
-
 def current(t):
-    return math.sin(2 * math.pi * (t - T_START) / PERIOD) if t > T_START else 0.0
+    return math.sin(2 * math.pi * (t - T_START) / PERIOD)
 
 
 def electric(t):
@@ -96,19 +93,25 @@ def materials(film):
     """Every surface of the film. Colours by eye, after the photograph."""
     violet = {"film_nm": 42, "film_ior": 1.6}      # thin oxide: violet that turns blue at a flat angle
     m = {
-        "copper": worn(film.metal("copper", (0.88, 0.46, 0.28), 0.17), 0.14, 0.21),
-        "lower": worn(film.metal("lower copper", (0.66, 0.38, 0.28), 0.28), 0.22, 0.34),
+        "copper": worn(film.metal("copper", (0.92, 0.45, 0.24), 0.14), 0.09, 0.17),
+        "lower": worn(film.metal("lower copper", (0.66, 0.38, 0.28), 0.28), 0.20, 0.32),
         "silicon": film.metal("silicon", (0.085, 0.105, 0.115), 0.30, film_nm=322, film_ior=1.46),
         "stack": matt(film.metal("stack", (0.115, 0.078, 0.185), 0.30, grain=0.12, grain_scale=9, **violet)),
         "mesh": matt(film.metal("ground mesh", (0.23, 0.145, 0.29), 0.36, **violet)),
         "guard": film.metal("guard", (0.17, 0.18, 0.17), 0.34, grain=0.3, grain_scale=12),
-        "pad": probed(film.metal("pad", (0.86, 0.74, 0.55), 0.30)),
+        "pad": probed(film.metal("pad", (0.88, 0.70, 0.44), 0.24)),
         "cell": film.metal("varactor", (0.80, 0.60, 0.34), 0.33, grain=0.3, grain_scale=12),
         "field": film.glow("field", BLUE, 0.0),
     }
     glow = next(n for n in m["cell"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     glow.inputs["Emission Color"].default_value = (*GOLD, 1)
+    g = kit.Graph(m["cell"])
+    level = g.node("ShaderNodeValue", name="level").outputs[0]
+    seen = g.node("ShaderNodeLightPath").outputs["Is Camera Ray"]              # like the field, it lights the metal more than the lens is shown
+    g.link(g.math("MULTIPLY", level, g.math("SUBTRACT", CELL_LIGHT, g.math("MULTIPLY", seen, CELL_LIGHT - 1.0))), glow.inputs["Emission Strength"])
     weave(m["mesh"])
+    for metal in (m["copper"], m["lower"]):
+        film.bake(grains(metal, 0.10, 0.022, 0.03, name="grains"), "default_value", lambda t: 1 - smooth(t, 3.0, 5.0))
     return m
 
 
@@ -161,8 +164,8 @@ def probed(material):
     nt = material.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     coord, noise, bump = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeTexNoise", "ShaderNodeBump"))
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 3.4, 2
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.8, 0.06
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 5.0, 5
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.35, 0.03
     nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
     nt.links.new(noise.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
@@ -221,8 +224,8 @@ def build_slots(film, m):
 def build_metal(film, m):
     """The thick metal: coil, feed, choke, buffer outputs, with their vias and lower-metal crossings."""
     h = Z1 - Z0
-    for name, path in d.TOP_RUNS.items():
-        film.trace(name, path, d.TURN_W, Z0, h, m["copper"], 0.055)
+    for name, run in d.TOP_RUNS.items():
+        film.trace(name, run, d.TURN_W, Z0, h, m["copper"], 0.055)
     for sy in (1, -1):
         film.trace("feed", [(d.FEED_X - 0.35, sy * d.FEED_Y), (d.FEED_X, sy * d.FEED_Y), (d.FEED_WIDE_X, sy * d.FEED_WIDE_Y),
                             (d.FEED_END_X, sy * d.FEED_WIDE_Y)], d.FEED_WIDE_W, Z0, h, m["copper"], 0.055)
@@ -233,9 +236,9 @@ def build_metal(film, m):
         film.trace("output", lower, d.OUTPUT_W, Z0, h, m["copper"], 0.055)
         film.trace("output under", [upper[-1], lower[0]], d.OUTPUT_W, 0.05, 0.16, m["lower"], 0.03)
         vias += [(x + dx, y + dy) for x, y in (upper[-1], lower[0]) for dx in (-0.18, 0.18) for dy in (-0.15, 0.15)]
-    for path in (d.LEFT_UNDER, d.RIGHT_UNDER):
-        film.trace("crossing", path, 0.95, 0.05, 0.16, m["lower"], 0.03)
-        vias += [(x + dx, y + dy) for x, y in path for dx in (-0.2, 0.2) for dy in (-0.2, 0.2)]
+    for run in (d.LEFT_UNDER, d.RIGHT_UNDER):
+        film.trace("crossing", run, 0.95, 0.05, 0.16, m["lower"], 0.03)
+        vias += [(x + dx, y + dy) for x, y in run for dx in (-0.2, 0.2) for dy in (-0.2, 0.2)]
     film.trace("supply", d.SUPPLY_TAP, 0.9, 0.05, 0.16, m["lower"], 0.03)
     vias += [(d.SUPPLY_TAP[0][0] + dx, dy) for dx in (-0.15, 0.15) for dy in (-0.25, 0, 0.25)]
     film.copies(film.slab("via", (0, 0, 0), (0.17, 0.17, 0.2), m["lower"], 0.02), [(x, y, 0.18) for x, y in vias])
@@ -263,8 +266,7 @@ def build_details(film, m):
 # ---------------------------------------------------------------- the field
 def front(t):
     """How far the light has run along the lines in this half cycle (0 to 1), and which way: with the current's sign."""
-    half = (t - T_START) / (PERIOD / 2)
-    return smooth(half % 1.0, 0.0, 0.64) if half > 0 else 0.0
+    return smooth((t - T_START) / (PERIOD / 2) % 1.0, 0.0, 0.64)
 
 
 def field_lines():
@@ -278,8 +280,8 @@ def field_lines():
 
 
 def lines_at(shape, k, t):
-    """The eight lines of set k at time t, and their psi: a line sits where current * psi = CONTOURS[k]."""
-    i = max(1e-6, abs(current(t)) * smooth(t, T_START - 0.1, T_START + 0.3))
+    """The lines of set k at time t, and their psi: a line sits where current * psi = CONTOURS[k]."""
+    i = max(1e-6, abs(current(t)))
     psi = min(field.LEVELS[-1], max(field.LEVELS[0], field.CONTOURS[k] / i))
     x = (psi - field.LEVELS[0]) / (field.LEVELS[1] - field.LEVELS[0])
     j = min(len(field.LEVELS) - 2, int(x))
@@ -293,7 +295,7 @@ def tubes_at(shape, t, radius):
         line, psi = lines_at(shape, k, t)
         thick = np.full(field.AZIMUTHS, radius * (1 - smooth(psi, field.CONTOURS[k] / 0.85, 0.90)))   # thins out on its way to the copper
         if k == 1:
-            thick[::2] = 0           # of the inner set only the four over the corners: the others hide feed and crossings
+            thick[::2] = 0           # of the inner set every second one: all of them would hide feed and crossings
         tangent = np.gradient(line, axis=1)
         tangent /= np.linalg.norm(tangent, axis=2, keepdims=True)
         flat = line[:, -1:, :] - line[:, :1, :]
@@ -318,7 +320,7 @@ def build_field(film, m, radius):
     ob.shape_key_add(name="base")
     keys = ob.data.shape_keys
     keys.use_relative = False
-    frames = range(0, film.frames + 1)
+    frames = range(film.frames + 1)
     for f in frames:
         block = ob.shape_key_add(name=f"{f}", from_mix=False)
         block.data.foreach_set("co", tubes_at(shape, f / FPS, radius(f / FPS)).astype(np.float32).ravel())
@@ -326,7 +328,7 @@ def build_field(film, m, radius):
     film.bake(keys, "eval_time", lambda t: first + step * min(film.frames, t * FPS))
     fade_with_distance(m["field"])
     nodes = m["field"].node_tree.nodes
-    film.bake(nodes["level"].outputs[0], "default_value", lambda t: level(t) * current(t) ** 2)
+    film.bake(nodes["level"].outputs[0], "default_value", lambda t: current(t) ** 2)
     film.bake(nodes["front"].outputs[0], "default_value", front)
     film.bake(nodes["sign"].outputs[0], "default_value", lambda t: 1.0 if current(t) >= 0 else 0.0)
     return ob
@@ -392,98 +394,116 @@ def fade_with_distance(material):
 
 FIELD_GAIN = 1.0           # as the lens sees the lines
 FIELD_LIGHT = 6.0          # how much more they light the metal than the lens is shown
+CELL_LIGHT = 7.0           # the same for the varactors
 
 
 # ---------------------------------------------------------------- camera
-def spline(times, values):
-    """Smooth curve through (time, value): already moving at the first key, at rest at the last, no stop between."""
-    x, y = np.array(times, float), np.array(values, float)
-    h, n = np.diff(x), len(x)
-    m = np.zeros((n, n))
-    r = np.zeros(n)
-    m[0, 0], m[0, 1], r[0] = 2, 1, 3 * (y[1] - y[0]) / h[0]
-    m[-1, -1] = 1
-    for i in range(1, n - 1):
-        m[i, i - 1], m[i, i], m[i, i + 1] = h[i], 2 * (h[i - 1] + h[i]), h[i - 1]
-        r[i] = 3 * (h[i] * (y[i] - y[i - 1]) / h[i - 1] + h[i - 1] * (y[i + 1] - y[i]) / h[i])
-    v = np.linalg.solve(m, r)
-
-    def at(t):
-        t = min(x[-1], max(x[0], t))
-        i = min(n - 2, int(np.searchsorted(x, t, "right")) - 1)
-        u = (t - x[i]) / h[i]
-        return float((1 + 2 * u) * (1 - u) ** 2 * y[i] + u * (1 - u) ** 2 * h[i] * v[i]
-                     + u * u * (3 - 2 * u) * y[i + 1] + u * u * (u - 1) * h[i] * v[i + 1])
-    return at
+GROOVE = tuple((a + b) / 2 for a, b in zip(d.RINGS[0], d.RINGS[1]))       # half width and height of the groove between the outer and the middle turn
+GROOVE_CUT = d.RING_CUT - 0.5 * 1.32 * 0.586
 
 
-#            t    target x, y, z       distance  height angle  azimuth  opening
-WIDE = [(0.0, (-7.0, 2.0, 1.45), 12.4, 7.4, 11.8, 0.12),
-        (2.0, (-6.6, 1.6, 1.5), 18.0, 8.5, 11.0, 0.16),
-        (4.0, (0.5, 0.5, 3.8), 130.0, 19.0, 5.0, 0.6),
-        (5.8, (4.0, 0.5, 4.0), 180.0, 30.0, -1.0, 0.7),
-        (8.55, (-2.5, 0.0, 0.0), 256.0, 50.0, -9.0, 0.7)]
-TALL = [(0.0, (1.5, 7.6, 1.0), 12.9, 10.7, 100.0, 0.12),
-        (2.0, (0.5, 7.2, 1.2), 19.0, 12.0, 98.0, 0.16),
-        (4.0, (5.0, 1.2, 4.6), 122.0, 21.0, 90.0, 0.6),
-        (5.8, (7.5, 1.0, 5.0), 166.0, 31.0, 85.0, 0.7),
-        (8.55, (7.5, 4.4, 0.0), 214.0, 54.0, 79.0, 0.7)]
-LENS = 100
+def groove(cut):
+    """The middle of the groove at the distance s from one of its corners (s < 0 before it), and the heading there in degrees from +x:
+    a diagonal, a turn of 45 degrees to the left, a straight side. The way cuts the corner just enough to stay clear of the walls;
+    the eye turns earlier and more gently."""
+    hx, hy, c = *GROOVE, GROOVE_CUT
+    corner, first = (np.array((-(hx - c), -hy)), -45) if cut == "wide" else (np.array((-hx, hy - c)), 225)
+    one, two = (np.array((math.cos(math.radians(a)), math.sin(math.radians(a)))) for a in (first, first + 45))
+
+    def at(s, w=1.7):
+        u = min(1.0, max(0.0, (s + w) / (2 * w)))
+        after = s if s > w else 2 * w * (u ** 6 - 3 * u ** 5 + 2.5 * u ** 4)
+        return corner + one * (s - after) + two * after
+
+    return at, lambda s: first + 45 * smooth(s, -4.2, 2.2)
+
+
+# The orbit: t, azimuth of the camera (0 = it looks along +y, 90 = along +x), degrees above the chip, width of the picture, lens
+WIDE = [(1.6, 9, 5, 9, 25), (2.5, 5, 14, 17, 28), (3.5, 0, 20, 32, 34), (4.9, -8, 25, 52, 46), (6.5, -17, 34, 80, 62), (8.3, -24, 41, 101, 72), (10.0, -26, 42, 101, 72)]
+TALL = [(1.6, 99, 5, 8, 25), (2.5, 95, 14, 14, 28), (3.5, 90, 20, 25, 34), (4.9, 82, 26, 40, 46), (6.5, 73, 38, 58, 62), (8.3, 66, 47, 69, 72), (10.0, 64, 48, 69, 72)]
+
+
+# How far the camera is on its way at film time t; the way itself, and the light along it, are written for a clock that runs evenly.
+pace = path([(0, 1.7), (2.2, 2.85), (4.7, 4.7), (SECONDS, SECONDS)], start=0.5, end=1.0)
 
 
 def camera_path(cut):
-    """Functions of time: eye, target, focus, distance, opening. Azimuth 0 looks along +y, 90 along +x."""
+    """Functions of time: eye, target, focus, lens, opening. The camera follows the current: over the groove between two turns, round a
+    corner, and on a widening spiral about the coil, always turning the same way."""
     keys = WIDE if cut == "wide" else TALL
-    times = [k[0] for k in keys]
-    aim = [spline(times, [k[1][c] for k in keys]) for c in range(3)]
-    far = spline(times, [math.log(k[2]) for k in keys])
-    height, turn, opening = (spline(times, [k[c] for k in keys]) for c in (3, 4, 5))
-    near = (-7.6, -0.8, Z1) if cut == "wide" else (-3.4, 8.4, Z1)
+    azimuth, height = (path([(k[0], k[c]) for k in keys], start=v) for c, v in ((1, -2), (2, 8)))
+    log_width = path([(k[0], math.log(k[3])) for k in keys], start=.55)
+    lens = path([(0, 24)] + [(k[0], k[4]) for k in keys])
+    centre = path([(1.6, (0, 0, 1.0)), (3.5, (0, 0, 2.6)), (4.9, (1.5, 0, 2.2)), (8.3, (6.0, -1.6, 0)), (10.0, (6.0, -1.6, 0))] if cut == "wide" else
+                  [(1.6, (0, 0, 1.0)), (3.5, (0, 0, 2.6)), (4.9, (3, 0, 2.2)), (8.3, (8, 0, 0)), (10.0, (8, 0, 0))])
+    along, heading = groove(cut)
+    tilt = (-7, -10) if cut == "wide" else (-13, -16)
+    way = lambda t: -5.6 + 3.7 * t
+    lift = path([(0, 1.86), (1.1, 2.12), (2.0, 3.0), (3.2, 5.0)], start=.12)
+    distance = lambda t: math.exp(log_width(t)) * lens(t) / 36 * (1 if cut == "wide" else 1800 / 1440)
 
-    def target(t):
-        return tuple(a(t) for a in aim)
-
-    def distance(t):
-        return math.exp(far(t)) * (1 + 0.012 * smooth(t, 7.0, 13.0))     # the crane never quite stops
+    def orbit(t):
+        e, a, r, (x, y, z) = math.radians(height(t)), math.radians(azimuth(t)), distance(t), centre(t)
+        return np.array((x - r * math.cos(e) * math.sin(a), y - r * math.cos(e) * math.cos(a), z + r * math.sin(e)))
 
     def eye(t):
-        e, a, r = math.radians(height(t)), math.radians(turn(t)), distance(t)
-        x, y, z = target(t)
-        return x - r * math.cos(e) * math.sin(a), y - r * math.cos(e) * math.cos(a), z + r * math.sin(e)
+        x, y = along(way(t))
+        return tuple(mix((x, y, lift(t)), orbit(max(t, keys[0][0])), smooth(t, 1.5, 3.9)))
+
+    def target(t):
+        """Gaze by its two angles: ahead along the turns, then to the left, at the coil."""
+        e = np.array(eye(t))
+        to = np.array(centre(t)) - e
+        share, ahead = smooth(t, 1.1, 4.2), heading(way(t))
+        yaw = ahead + (math.degrees(math.atan2(to[1], to[0])) - ahead) % 360 * share
+        dip = mix(mix(*tilt, smooth(t, 0, 1.6)), math.degrees(math.atan2(to[2], math.hypot(to[0], to[1]))), share)
+        yaw, dip, far = math.radians(yaw), math.radians(dip), mix(6.0, float(np.linalg.norm(to)), share)
+        return tuple(e + far * np.array((math.cos(dip) * math.cos(yaw), math.cos(dip) * math.sin(yaw), math.sin(dip))))
 
     def focus(t):
-        return mix(near, (3.0, 0.0, Z1), smooth(t, 2.0, 4.2))
+        e, ahead = np.array(eye(t)), np.array(target(t))
+        near = e + (ahead - e) / np.linalg.norm(ahead - e) * mix(2.2, 6.0, smooth(t, .2, 2.0))
+        return tuple(mix(near, (0, 0, Z1), smooth(t, 1.9, 3.7)))
 
-    return eye, target, focus, distance, lambda t: max(0.0, opening(t))
+    opening = path([(0, .012), (1.6, .017), (3.5, .08), (6.5, .32), (10.0, .4)])
+    return tuple(lambda t, way=way: way(pace(t)) for way in (eye, target, focus, lens, opening))
 
 
 # ---------------------------------------------------------------- light
 def lights(film):
-    """Three cards and two weak helpers. A tall narrow strip behind the coil draws its edges; a long one above keeps them drawn while the
-    camera backs away; a large soft one, placed where the last picture mirrors it, comes up with the crane."""
+    """Written for the wide picture; for the tall one, whose camera stands a quarter turn further, everything is turned with it."""
     wide = film.cut == "wide"
-    home = (-7.0, 0.0, 1.0) if wide else (0.0, 8.0, 1.0)
 
-    def around(azimuth, distance, z):
+    def around(azimuth, distance, z, home=(0.0, 0.0)):
         a = math.radians(azimuth + (0 if wide else 90))
         return home[0] + distance * math.sin(a), home[1] + distance * math.cos(a), z
 
-    upright = film.card((0, 1, 0), (0, 0, 0), (1.6, 60), 1, (1, 0.80, 0.60))
-    film.bake_aim(upright, lambda t: around(mix(46 if wide else 38, 5, smooth(t, -1.3, 3.0)), 80, 30), lambda t: home)
-    film.bake(upright.data, "energy", lambda t: 3000 * smooth(t, -1.0, 0.6) * (1 - 0.5 * smooth(t, 0.9, 2.4)) * (1 - smooth(t, 2.5, 3.6)))
-    flag(film, upright, GROUND)
-    long = film.card(around(8, 30, 74), (0, 0, 0), (44, 1.6), 1, (1, 0.93, 0.85))
+    corner = groove(film.cut)[0](0)
+    for azimuth, watts in ((78, 5200), (108, 4200), (138, 5200), (168, 4600)):       # ahead of the camera in the groove: walls, tops and floor mirror them
+        ahead = film.card(around(azimuth, 70, 15, corner), (*corner, 1), (38, 26), 1, (1, 0.88, 0.76))
+        fade_card(ahead, (0, 0.9), (0, 0.3), 1.1, bands=2.4, low=0.12)
+        flag(film, ahead, COIL + GROUND, "INCLUDE")
+        film.bake(ahead.data, "energy", lambda t, watts=watts: watts * (1 - smooth(pace(t), 1.8, 3.8)))
+    long = film.card(around(8, 30, 74), (0, 0, 0), (60, 2.4), 1, (1, 0.93, 0.85))              # keeps the edges drawn while the camera backs away
     long.data.spread = math.radians(75)
     flag(film, long, ("pad", "silicon", "varactors") + GROUND)
-    fade = (6.2, 8.6) if wide else (5.3, 7.3)                         # gone before the nearest copper mirrors it
-    film.bake(long.data, "energy", lambda t: 7000 * smooth(t, 1.8, 3.8) * (1 - 0.94 * smooth(t, *fade)))
-    low = film.card(around(8, 30, 74), (0, 0, 0), (44, 12), 1, (1, 0.93, 0.85))              # just enough to see what the metal stands on
+    film.bake(long.data, "energy", lambda t: 12000 * smooth(pace(t), -1.0, 1.6) * (1 - 0.75 * smooth(t, 6.3, 8.7)))
+    eye, target, *_ = camera_path(film.cut)
+
+    size, rest = (150, 74) if wide else (140, 150), lambda t: smooth(t, 6.4, 8.8)
+    guide(film, eye, target, COIL + ("choke", "output", "supply"), lambda t: smooth(pace(t), *((0.6, 2.4) if wide else (-1.0, 0.8))) * mix(3.6, 2.4, rest(t)), size, 90, (1, 0.90, 0.80), bands=2.6, low=0.10)
+    guide(film, eye, target, FLOOR, lambda t: 3.4 * (1 - rest(t)), size, 90, bands=1.6, low=0.22, sky=SKY)
+    guide(film, eye, target, FLOOR, lambda t: 3.6 * rest(t), size, 90, (0.80, 0.88, 1), bands=1.6, low=0.30)     # at the end the colours of the photograph
+    low = film.card(around(8, 30, 74), (0, 0, 0), (60, 20), 1, (1, 0.93, 0.85))                # what the metal stands on
     flag(film, low, GROUND, "INCLUDE")
-    film.bake(low.data, "energy", lambda t: mix(14000, 8500, smooth(t, 6.4, 8.8)) * smooth(t, 1.8, 3.8))
-    rim = film.card(around(-70, 75, 14), (0, 0, 0), (2, 50), 1, (0.55, 0.75, 1))
+    film.bake(low.data, "energy", lambda t: 30000 * smooth(pace(t), -1.0, 2.0))
+    rim = film.card(around(-70, 75, 14), (0, 0, 0), (3, 60), 1, (0.55, 0.75, 1))
     flag(film, rim, ("pad",))
-    film.bake(rim.data, "energy", lambda t: mix(300, 3600, smooth(t, 1.8, 4.0)) * (1 - 0.85 * smooth(t, 6.5, 8.7)))
-    overhead(film, (22.0, 10.0) if wide else (20.0, 7.0))
+    film.bake(rim.data, "energy", lambda t: mix(1500, 5200, smooth(pace(t), 1.0, 3.6)) * (1 - 0.7 * smooth(t, 6.2, 8.4)))
+    overhead(film, (24.0, 9.0) if wide else (20.0, 7.0))
+
+
+COIL = ("outer", "inner", "feed", "crossing")                     # object names of the inductor's metal
 
 
 def flag(film, light, names, state="EXCLUDE"):
@@ -499,6 +519,7 @@ def flag(film, light, names, state="EXCLUDE"):
 
 
 GROUND = ("stack", "ground", "decap")      # object names of everything flat
+FLOOR = GROUND + ("silicon", "opening", "guard", "ribs", "ticks", "seal", "core", "pad", "varactors")
 
 
 def overhead(film, bright, height=300.0):
@@ -507,7 +528,7 @@ def overhead(film, bright, height=300.0):
     eye = camera_path(film.cut)[0](SECONDS)
     zoom = height / eye[2]
     centre = tuple(b + (b - e) * zoom for b, e in zip(bright, eye))
-    softbox(film, lambda t: OVERHEAD * smooth(t, 5.8, 8.9), centre, 72 if film.cut == "wide" else -10, 1 + zoom, height)
+    softbox(film, lambda t: OVERHEAD * smooth(t, 5.2, 8.6), centre, 72 if film.cut == "wide" else -10, 1 + zoom, height)
 
 
 def softbox(film, brightness, centre, angle, scale, height):
@@ -552,7 +573,7 @@ def softbox(film, brightness, centre, angle, scale, height):
     film.bake(result.node.inputs[1], "default_value", brightness)
 
 
-OVERHEAD = 1.5             # radiance of the overhead band
+OVERHEAD = 2.4             # radiance of the overhead band
 
 
 def build(film):
@@ -563,13 +584,14 @@ def build(film):
     build_slots(film, m)
     build_metal(film, m)
     build_details(film, m)
-    eye, target, focus, distance, opening = camera_path(film.cut)
-    build_field(film, m, lambda t: 0.00023 * distance(t) ** 1.0 + 0.0008)
-    film.bake_input(m["cell"], "Emission Strength", lambda t: 1.7 * (t > T_START + PERIOD / 4) * electric(t))
+    eye, target, focus, lens, opening = camera_path(film.cut)
+    span = lambda t: float(np.linalg.norm(np.subtract(eye(t), target(t)))) * 36 / lens(t)      # width of the picture at the target
+    build_field(film, m, lambda t: 0.00062 * span(t))
+    film.bake(m["cell"].node_tree.nodes["level"].outputs[0], "default_value", lambda t: 1.4 * electric(t))
     lights(film)
     for metal in (m["copper"], m["lower"]):
-        film.bake(metal.node_tree.nodes["close"].outputs[0], "default_value", lambda t: 1 - smooth(t, 2.4, 3.8))
-    film.camera(eye, target, lambda t: LENS, focus, opening)
+        film.bake(metal.node_tree.nodes["close"].outputs[0], "default_value", lambda t: 1 - smooth(pace(t), 2.4, 3.8))
+    film.camera(eye, target, lens, focus, opening)
 
 
 def anchors(film):

@@ -1,29 +1,38 @@
-"""Film "sixteen": sixteen sources, one beam. The 320 GHz SiGe transmitter with its phase-locked loop.
+"""Film "sixteen": sixteen sources, one beam, and what the beam is for. The 320 GHz SiGe transmitter with its phase-locked loop.
 
 R. Han, C. Jiang, A. Mostajeran, M. Emadi, H. Aghasi, H. Sherry, A. Cathelin, E. Afshari, "A SiGe Terahertz Heterodyne
 Imaging Transmitter With 3.3 mW Radiated Power and Fully-Integrated Phase-Locked Loop", IEEE JSSC 2015,
 doi 10.1109/JSSC.2015.2471847 (first shown at ISSCC 2015, doi 10.1109/ISSCC.2015.7063118).
+The bench at the end (sixteen_bench.py): C. Jiang et al., IEEE JSSC 2016, doi 10.1109/JSSC.2016.2599533, Fig. 32 and 33, and the
+invited paper at CICC 2019, doi 10.1109/CICC.2019.8780262, Fig. 7: a later version of this transmitter and a receiver chip look
+into a student card.
 
-One camera move, straight back from one radiator to the whole assembly. The silicon under the chip (carrier and lens) is cut
-open along the left edge of the die, so the wave shows on the cut. While the four rows run at their own frequencies it is torn
-into skewed lobes; the loop locks row after row, and the wave closes into one beam that leaves through the lens.
+One take. Low along the radiators, over the edge of the die, into the silicon under the chip (carrier and lens, cut open along the
+left edge of the die, so the wave shows on the cut). While the four rows run at their own frequencies the wave is torn into skewed
+lobes; the loop locks row after row, and it closes into one beam. Meanwhile the camera turns by a quarter: the beam, which seemed to
+run down, runs forward, leaves the silicon, is gathered by two Teflon lenses and finds chip and antenna inside a plastic card.
 
 FROM THE PAPERS  4 x 4 radiators at 220 um; die 1.6 x 1.3 mm, 250 um substrate; silicon carrier 0.3 mm thick, about
   1 cm square; silicon hemisphere 1 cm across; 317 GHz measured; the standing wave in the top slots (Fig. 9); the pattern of
   one radiator (Fig. 13); inside a row the radiators pull each other into step, without the loop the rows run at different
-  frequencies (Fig. 20); the oscillator of each row injects at its right end, the bottom one closes the loop. Layout: traced
-  from the published photographs (sixteen_data.py).
+  frequencies (Fig. 20); the oscillator of each row injects at its right end, the bottom one closes the loop; the wafer glued
+  behind a hole in the circuit board, wires bonded to the front (Fig. 18b). Layout: traced from the published photographs
+  (sixteen_data.py). Bench: 10 cm to the first Teflon lens, 3 cm to the second, 10 cm to the target, which a stage moves.
 COMPUTED  phases of the sixteen oscillators from Adler's equation. The wave on the cut: sum of the sixteen slots as line
   sources in silicon at their true places, Fresnel transmission at the sphere, Kirchhoff integral over the sphere for the
-  field in air; scalar, one pass, no reflections. Crests lie at true spacing (0.28 mm in silicon, 0.95 mm in air) and the
-  side lobes are left in. Check: in silicon the sum has its first null at 18 degrees and side lobes of -9.5 and -11 dB at 28
-  and 51 degrees; the paper's own simulation (Fig. 16) shows the null near 18 and lobes of about -9 and -11 dB near 27 and 50.
-  The beam is 17 degrees wide in silicon and 13 degrees behind the lens; the paper measured about 20 degrees.
-BY EYE  the pace (about 0.9 cycles a second), how unequal the free frequencies are, the half second from row to row, and that
-  order spreads through the silicon about eight times faster than the crests travel; the fall of brightness with distance is
-  levelled out, crests are drawn as thin lines, and the beam fades towards the edge of the picture. Metal height (5 um; the
-  paper gives 3 um), colours and light. Silicon is opaque to the eye: the wave on the cut is drawn, not seen. The circuit
-  board and its bond wires are left out, and the array is taken to sit on the lens axis.
+  field in air, then step by step through both Teflon lenses to the focus; scalar, one pass, no reflections. Crests lie at true
+  spacing (0.28 mm in silicon, 0.95 mm in air) and the side lobes are left in. Check: in silicon the sum has its first null at 18
+  degrees and side lobes of -9.5 and -11 dB at 28 and 51 degrees; the paper's own simulation (Fig. 16) shows the null near 18 and
+  lobes of about -9 and -11 dB near 27 and 50. The beam is 17 degrees wide in silicon and 13 degrees behind the lens; the paper
+  measured about 20 degrees. The focus falls on the target, 2.2 mm wide. The picture that appears on the card is the drawn metal
+  blurred by this focus.
+BY EYE  the pace (0.9 cycles a second, 2.2 where the camera is far away), how unequal the free frequencies are, the half second
+  from row to row, and that order spreads through the silicon about ten times faster than the crests travel; the fall of
+  brightness with distance is levelled out, crests are drawn as thin lines. Metal height (5 um; the paper gives 3 um), colours
+  and light; board, leads and wires; width and shape of the Teflon lenses, their mounts and the table; face, antenna and chip of
+  the card. Silicon and Teflon are cut open to show a wave nobody can see. The array is taken to sit on the lens axis.
+LEFT OUT  the receiver and its two lenses behind the card. In the experiment they measure what comes through, point by point, line
+  by line; here the picture appears on the card itself, a whole line at a time.
 
 Unit: 0.1 mm. The array centre is the origin, z = 0 is the top of the die, the beam runs along -z.
 """
@@ -31,15 +40,27 @@ import itertools
 import math
 
 import bpy
-import numpy as np
-from mathutils import Vector
-from mathutils.geometry import delaunay_2d_cdt
-
 import kit
+import numpy as np
+import sixteen_bench as bench
 import sixteen_data as D
-from kit import FPS, mix, smooth
+from kit import (
+    FPS,
+    SKY,
+    Graph,
+    cut_out,
+    fade_card,
+    grains,
+    guide,
+    mix,
+    path,
+    picture_of,
+    plate,
+    quads,
+    smooth,
+)
 
-NAME, SECONDS = "sixteen", 12
+NAME, SECONDS = "sixteen", 14.4
 
 # ---------------------------------------------------------------- measured and published numbers
 FREQ = 317e9                    # Hz, measured output (ISSCC 2015)
@@ -72,9 +93,16 @@ def reference_phase(t):
     return 2 * math.pi * PACE * (t - (SECONDS - 1 / FPS))
 
 
+def hurry(t):
+    """Turns added to every phase once the loop has locked: the farther the camera, the faster the crests, 0.9 to 2.2 a second. Nothing at the end."""
+    rate = lambda x: 1.3 * smooth(x, 7.5, 11.0)
+    steps = np.linspace(t, SECONDS - 1 / FPS, 200)
+    return -2 * math.pi * float(np.trapezoid([rate(x) for x in steps], steps))
+
+
 def lock_time(row):
     """When the loop takes hold of a row: from, to. The bottom row (3) goes first; its oscillator feeds the divider."""
-    return 4.2 + 0.5 * (3 - row), 4.9 + 0.5 * (3 - row)
+    return 3.4 + 0.45 * (3 - row), 4.1 + 0.45 * (3 - row)
 
 
 def solve_phases():
@@ -109,9 +137,9 @@ def breath(phase):
 
 
 # ---------------------------------------------------------------- the wave on the plane of the cut
-STEP_SI, STEP_AIR = 0.1, 0.6                         # sampling of the two maps
+STEP_SI, STEP_AIR = 0.05, 0.3                        # sampling of the two maps
 AREA_SI = (-50.0, 50.0, -56.0, 0.0)                  # y from, to; z from, to
-AREA_AIR = (-75.0, 75.0, -150.0, LENS_Z)
+AREA_AIR = (-130.0, 130.0, -118.0, LENS_Z)
 
 
 def grid(area, step):
@@ -230,76 +258,6 @@ def ribbon(path, width, overlap=0.0):
     return np.vstack([p + m, (p - m)[::-1]])
 
 
-def ccw(poly):
-    x, y = np.asarray(poly, float).T
-    return poly if np.sum(x * np.roll(y, -1) - y * np.roll(x, -1)) > 0 else poly[::-1]
-
-
-def cut_out(solid, holes):
-    """Edge loops of (union of `solid`) minus (union of `holes`), all given as polygons."""
-    coords, faces = [], []
-    for poly in [ccw(np.asarray(q, float)) for q in solid + holes]:
-        faces.append(tuple(range(len(coords), len(coords) + len(poly))))
-        coords += [Vector(q) for q in poly]
-    verts, _, tris, _, _, origin = delaunay_2d_cdt(coords, [], faces, 0, 1e-5, True)
-    half = {}
-    for tri, src in zip(tris, origin):
-        if any(s < len(solid) for s in src) and not any(s >= len(solid) for s in src):
-            for a, b in zip(tri, tri[1:] + tri[:1]):
-                half[(a, b)] = True
-    after = {}
-    for a, b in half:
-        if (b, a) not in half:
-            after.setdefault(a, []).append(b)
-    loops = []
-    while after:
-        start = next(iter(after))
-        loop, at = [start], after[start].pop()
-        while at != start:
-            loop.append(at)
-            at = after[at].pop()
-        after = {k: v for k, v in after.items() if v}
-        loops.append(np.array([verts[i] for i in loop]))
-    return loops
-
-
-def plate(f, name, loops, z, height, material, bevel):
-    """Flat metal with openings and rounded edges, from the loops of cut_out."""
-    c = bpy.data.curves.new(name, "CURVE")
-    c.dimensions, c.fill_mode = "2D", "BOTH"
-    c.extrude, c.bevel_depth, c.bevel_resolution, c.offset = height / 2 - bevel, bevel, 2, -bevel
-    for loop in loops:
-        sp = c.splines.new("POLY")
-        sp.points.add(len(loop) - 1)
-        sp.points.foreach_set("co", np.column_stack([loop, np.zeros(len(loop)), np.ones(len(loop))]).ravel())
-        sp.use_cyclic_u = True
-    ob = bpy.data.objects.new(name, c)
-    f.scene.collection.objects.link(ob)
-    ob.location.z = z + height / 2
-    c.materials.append(material)
-    return ob
-
-
-def quads(f, name, verts, faces, material, smooth_shading=False, attribute=None):
-    """Large mesh from numpy arrays; `attribute` is one number per vertex, read in the shader as "field"."""
-    me = bpy.data.meshes.new(name)
-    me.vertices.add(len(verts))
-    me.vertices.foreach_set("co", np.asarray(verts, "f").ravel())
-    me.loops.add(faces.size)
-    me.loops.foreach_set("vertex_index", np.asarray(faces, "i").ravel())
-    me.polygons.add(len(faces))
-    me.polygons.foreach_set("loop_start", np.arange(0, faces.size, faces.shape[1], dtype="i"))
-    if attribute is not None:
-        me.attributes.new("field", "FLOAT", "POINT").data.foreach_set("value", np.asarray(attribute, "f"))
-    me.update(calc_edges=True)
-    if smooth_shading:
-        me.shade_smooth()
-    ob = bpy.data.objects.new(name, me)
-    f.scene.collection.objects.link(ob)
-    me.materials.append(material)
-    return ob
-
-
 # ---------------------------------------------------------------- the chip
 def both_sides(path):
     return [path, [(-x, y) for x, y in path]]
@@ -411,62 +369,6 @@ def pll_and_pads(f, copper, dull, gold):
             f.trace("vco", [(x_ - s * .02, y_ + .32), (x_ + s * .07, y_ + .25), (x_ + s * .07, y_ - .22), (x_ - s * .04, y_ - .30)], .035, .015, .04, copper, .006)
 
 
-# ---------------------------------------------------------------- shader pieces
-class Graph:
-    """Short hand for a node graph: every method makes one node and returns its output."""
-
-    def __init__(self, material):
-        self.tree = material.node_tree
-        self.link = self.tree.links.new
-
-    def node(self, kind, **settings):
-        n = self.tree.nodes.new(kind)
-        for key, value in settings.items():
-            setattr(n, key, value)
-        return n
-
-    def math(self, op, *values):
-        n = self.node("ShaderNodeMath", operation=op)
-        for socket, value in zip(n.inputs, values):
-            if isinstance(value, (int, float)):
-                socket.default_value = value
-            else:
-                self.link(value, socket)
-        return n.outputs[0]
-
-    def total(self, values):
-        out = values[0]
-        for v in values[1:]:
-            out = self.math("ADD", out, v)
-        return out
-
-    def ramp(self, value, lo, hi):
-        """0 at lo, 1 at hi, smooth between."""
-        n = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHERSTEP")
-        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
-        self.link(value, n.inputs["Value"])
-        return n.outputs[0]
-
-    def picture(self, image, u, v, interpolation="Cubic"):
-        n = self.node("ShaderNodeTexImage", image=image, interpolation=interpolation, extension="EXTEND")
-        at = self.node("ShaderNodeCombineXYZ")
-        self.link(u, at.inputs[0])
-        self.link(v, at.inputs[1]) if not isinstance(v, float) else setattr(at.inputs[1], "default_value", v)
-        self.link(at.outputs[0], n.inputs[0])
-        parts = self.node("ShaderNodeSeparateColor")
-        self.link(n.outputs[0], parts.inputs[0])
-        return parts.outputs
-
-
-def picture_of(name, red, green, blue):
-    """Float image from three maps (rows from the bottom up)."""
-    h, w = red.shape
-    image = bpy.data.images.new(name, w, h, float_buffer=True, is_data=True)
-    image.pixels.foreach_set(np.stack([red, green, blue, np.ones_like(red)], -1).astype("f").ravel())
-    image.pack()
-    return image
-
-
 def levelled(fields, points, reach):
     """Divide a map by the strength of the locked wave on its axis (smoothed over a wavelength), so crests are equally bright from the chip to the
     end of the beam; angles, side lobes and what happens while unlocked keep their true proportions."""
@@ -478,7 +380,7 @@ def levelled(fields, points, reach):
     return fields / np.maximum(np.interp(r, rings, np.maximum(peak, .8 * floor)), 1e-9)
 
 
-SPREAD = 19.0  # units per second at which order spreads through the silicon (the crests themselves: 2.5)
+SPREAD = 24.0  # units per second at which order spreads through the silicon (the crests themselves: 2.5)
 
 
 class Wave:
@@ -513,7 +415,7 @@ class Wave:
         sharp = g.node("ShaderNodeValue", name="sharp").outputs[0]
         self.f.bake(sharp, "default_value", line)
         self.f.bake(now, "default_value", lambda t: t)
-        self.f.bake(turn, "default_value", reference_phase)
+        self.f.bake(turn, "default_value", lambda t: reference_phase(t) + hurry(t))
         real, imag = [], []
         for j, image in enumerate(images):
             a, b, delay = g.picture(image, u, v)[:3]
@@ -584,7 +486,7 @@ def air_light(f, wave):
     g.link(position, away.inputs[0])
     split = g.node("ShaderNodeSeparateXYZ")
     g.link(position, split.inputs[0])
-    fade = g.math("MULTIPLY", g.ramp(split.outputs[2], *BEAM_FADE[f.cut]), g.ramp(g.math("ABSOLUTE", split.outputs[1]), *SIDE_FADE[f.cut]))
+    fade = g.math("MULTIPLY", g.math("MULTIPLY", g.ramp(split.outputs[2], *BEAM_FADE), g.ramp(g.math("ABSOLUTE", split.outputs[1]), *SIDE_FADE)), bench.steep(f, g, split.outputs[1], split.outputs[2]))
     outside = g.math("GREATER_THAN", away.outputs["Value"], LENS_R + .05)
     level = g.math("MULTIPLY", g.math("MULTIPLY", wave.shade(g, "air", line_power(AIR)), outside), g.math("MULTIPLY", fade, 1.8))
     emit, clear, add, out = (g.node(k) for k in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeAddShader", "ShaderNodeOutputMaterial"))
@@ -596,8 +498,8 @@ def air_light(f, wave):
     return m
 
 
-BEAM_FADE = {"wide": (-80.0, -65.0), "tall": (-125.0, -70.0)}  # height at which the beam has faded, and from which it is full
-SIDE_FADE = {"wide": (74.0, 50.0), "tall": (56.0, 34.0)}      # the same sideways: |y| at which the side lobes have gone
+BEAM_FADE = bench.JOIN[1], bench.JOIN[0]  # height at which this sheet has faded and the beam of the bench has taken over, and from which it is full
+SIDE_FADE = 126.0, 96.0                    # |y| at which the side lobes have gone, and up to which they are full
 
 
 def slot_light(f, material):
@@ -679,58 +581,43 @@ def cut_lens(f, face_material, dome_material, chamfer=.35):
 
 
 # ---------------------------------------------------------------- one long camera move
-def spline(keys, start=0.0):
-    """C2 curve through (time, value) keys, leaving the first with slope `start` and at rest at the last."""
-    x, y = np.array([k[0] for k in keys], float), np.array([k[1] for k in keys], float)
-    n, h = len(x), np.diff(x)
-    a, rhs = np.zeros((n, n)), np.zeros(n)
-    a[0, 0] = a[-1, -1] = 1
-    rhs[0] = start
-    for i in range(1, n - 1):
-        a[i, i - 1], a[i, i], a[i, i + 1] = 1 / h[i - 1], 2 / h[i - 1] + 2 / h[i], 1 / h[i]
-        rhs[i] = 3 * ((y[i] - y[i - 1]) / h[i - 1] ** 2 + (y[i + 1] - y[i]) / h[i] ** 2)
-    m = np.linalg.solve(a, rhs)
-
-    def at(t):
-        t = min(max(t, x[0]), x[-1])
-        i = min(n - 2, int(np.searchsorted(x, t, side="right")) - 1)
-        u = (t - x[i]) / h[i]
-        return float((1 + 2 * u) * (1 - u) ** 2 * y[i] + u * (1 - u) ** 2 * h[i] * m[i] + u * u * (3 - 2 * u) * y[i + 1] + u * u * (u - 1) * h[i] * m[i + 1])
-    return at
-
-
 LENS_MM = 85
-AZIMUTH = 180 - 27  # the last picture is taken from here
+AZIMUTH = 180 - 27  # the die and the cut are lit for a camera that stands here
 
 
 def move(f):
-    """The camera backs away; `width` is what the picture spans at the subject. Aim and height angle follow from one radiator to the whole."""
+    """Low along the radiators, over the edge of the die, through the silicon with the first locked wave, and out along the beam to what
+    it is for. On the way the camera turns by a quarter: at first the chip lies on the ground, at the end its beam runs level, as on
+    the bench of the papers. `width` is what the picture spans at the subject."""
     wide = f.cut == "wide"
     if wide:
-        width = [(0, 3.6), (2.2, 7.4), (4.5, 24), (6.8, 56), (9.2, 162), (10.6, 206), (12, 213)]
+        width = [(0, 2.7), (1.7, 3.7), (3.2, 9), (4.4, 21), (5.8, 44), (7.2, 84), (8.3, 190), (9.6, 900), (10.9, 2300), (12.2, 2660), (14.4, 2600)]
+        rise = [(0, 21), (1.7, 22), (3.2, 27), (4.4, 25), (5.8, 17), (7.2, 10), (8.3, 13), (9.6, 27), (10.9, 36), (14.4, 38)]
+        around = [(0, 162), (1.7, 157), (3.2, 147), (4.4, 148), (5.8, 160), (7.2, 174), (8.3, 182), (9.6, 189), (10.9, 192), (14.4, 194)]
+        ends = (CUT, 10, -960), (CUT, 25, -1010)
     else:
-        width = [(0, 2.8), (2.2, 5.6), (4.5, 17.5), (6.8, 40), (9.2, 102), (10.6, 126), (12, 130.5)]
-    log_w = spline([(t, math.log(w)) for t, w in width], start=.22)
-    rise = spline([(0, 30), (2, 28), (4.4, 24), (6.8, 20), (9.8, 15.5), (12, 15)])
-    around = spline([(0, AZIMUTH - 8), (4.4, AZIMUTH - 4), (9.8, AZIMUTH), (12, AZIMUTH)])
-    first = CELLS[4]
-    aim = [spline([(0, first[0]), (1.4, first[0] - .1), (4.5, CUT + 2), (6.8, CUT), (12, CUT)]),
-           spline([(0, first[1] + .15), (1.4, first[1]), (4.5, 0), (6.8, 0), (12, 0)]),
-           spline([(0, 0), (1.4, 0), (4.5, -2), (6.8, -6 if wide else -9), (9.8, -29 if wide else -44), (12, -32 if wide else -47)])]
-    shift = spline([(0, 0), (4.4, .04), (9.8, .13 if wide else .07), (12, .13 if wide else .07)])  # subject to the right of the middle, in picture widths
-    distance = lambda t: math.exp(log_w(t)) * LENS_MM / 36 * (1 if wide else 1350 / 1080)
-
-    def target(t):
-        a, w = math.radians(around(t)), math.exp(log_w(t))
-        return aim[0](t) + math.sin(a) * w * shift(t), aim[1](t) - math.cos(a) * w * shift(t), aim[2](t)
+        width = [(0, 2.1), (1.7, 2.9), (3.2, 6.8), (4.4, 15), (5.8, 31), (7.2, 58), (8.3, 130), (9.6, 640), (10.9, 1660), (12.2, 1980), (14.4, 1940)]
+        rise = [(0, 21), (1.7, 22), (3.2, 27), (4.4, 25), (5.8, 17), (7.2, 11), (8.3, 15), (9.6, 33), (10.9, 45), (14.4, 47.5)]
+        around = [(0, 162), (1.7, 157), (3.2, 147), (4.4, 148), (5.8, 160), (7.2, 176), (8.3, 186), (9.6, 206), (10.9, 221), (14.4, 225)]
+        ends = (CUT - 20, 30, -940), (CUT - 30, 40, -1010)
+    log_w, rise, around = path([(t, math.log(w)) for t, w in width], start=.10, end=-.008), path(rise, end=.4), path(around, start=-3, end=.5)
+    zoom = path([(0, LENS_MM), (7.2, LENS_MM), (10.9, 52), (14.4, 52)])
+    aim = path([(0, (.9, 1.42, 0)), (1.7, (-1.35, 1.2, 0)), (3.2, (-3.4, .6, 0)), (4.4, (CUT + 1.2, 0, -1.5)), (5.8, (CUT, 0, -7)), (7.2, (CUT, 0, -29)), (8.3, (CUT, 0, -84)),
+                (9.6, (CUT, 0, -460 if wide else -330)), (10.9, ends[0]), (14.4, ends[1])], start=(-1.3, 0, 0))
+    distance = lambda t: math.exp(log_w(t)) * zoom(t) / 36 * (1 if wide else 1800 / 1440)
 
     def eye(t):
         d, a, e = distance(t), math.radians(around(t)), math.radians(rise(t))
-        x, y, z = target(t)
+        x, y, z = aim(t)
         return x + d * math.cos(e) * math.cos(a), y + d * math.cos(e) * math.sin(a), z + d * math.sin(e)
 
-    sharp = [spline([(0, first[0]), (2, first[0]), (4.4, CUT), (12, CUT)]), spline([(0, first[1] + .28), (2, first[1] + .2), (4.4, 0), (12, 0)])]
-    f.camera(eye, target, lambda t: LENS_MM, lambda t: (sharp[0](t), sharp[1](t), 0), lambda t: mix(.22, .8, smooth(t, 1.5, 7)))
+    def up(t):
+        a = math.pi / 2 * smooth(t, 3.3, 8.6 if wide else 10.6)  # on a phone the beam crosses the picture at a slant until the bench is there
+        return 0, -math.sin(a), math.cos(a)
+
+    sharp = path([(0, (.6, 1.4, 0)), (1.7, (-1.6, 1.25, 0)), (3.2, (-3.6, .6, 0)), (4.4, (CUT, 0, 0)), (7.2, (CUT, 0, -20)), (8.6, (CUT, 0, -90)), (10.9, (CUT, 0, -1300)), (14.4, (CUT, 0, -1500))], start=(-1.3, 0, 0))
+    f.camera(eye, aim, zoom, sharp, lambda t: mix(mix(.05, .40, smooth(t, 1.5, 7)), 5, smooth(t, 7.6, 11)), up)
+    return lambda t: math.exp(log_w(t)), eye, aim
 
 
 def only_for(light, objects, blockers=None):
@@ -749,38 +636,32 @@ def polar(radius, azimuth, height):
     return radius * math.cos(e) * math.cos(a), radius * math.cos(e) * math.sin(a), radius * math.sin(e)
 
 
-def fade_card(light, across, along, power=1.0):
-    """Turn a card into a graded one: `across` and `along` are (dark until, full from) in 0..1 of its two sides, so its
-    reflection has one sharp border and one that melts away (faster with a higher `power`); `along` tapers both ends."""
-    data = light.data
-    data.use_nodes = True
-    g = Graph(data)
-    emit = next(n for n in data.node_tree.nodes if n.type == "EMISSION")
-    split = g.node("ShaderNodeSeparateXYZ")
-    g.link(g.node("ShaderNodeNewGeometry").outputs["Parametric"], split.inputs[0])
-    level = g.math("POWER", g.ramp(split.outputs[0], *across), power)
-    for lo, hi in (along, (1 - along[0], 1 - along[1])):
-        level = g.math("MULTIPLY", level, g.ramp(split.outputs[1], lo, hi))
-    g.link(level, emit.inputs["Strength"])
+COPPER = ("radiator row", "inductor", "supply", "vco")              # object names of the bright metal of the chip
+WOVEN = ("metal fill", "die top", "lower ground", "capacitor")      # and of what lies between: it mirrors a blue sky
 
 
-def lights(f, chip, silicon):
+def lights(f, chip, silicon, package, eye, aim):
     """World-fixed cards. Cards marked "mirrored" stand where the camera sees them reflected in a flat face; graded, they give it a slope of light."""
     behind = AZIMUTH + 180
 
-    def set_card(position, target, size, watts, color, receivers, rise, across=None, along=(0, .5), power=1.0, blockers=None):
+    def set_card(position, target, size, watts, color, receivers, rise, across=None, along=(0, .5), power=1.0, blockers=None, bands=0):
         card = f.card(position, target, size, 1, color)
         if across:
-            fade_card(card, across, along, power)
+            fade_card(card, across, along, power, bands)
         f.bake(card.data, "energy", lambda t: watts * smooth(t, *rise))
         only_for(card, receivers, blockers)
 
     warm, cool, copper = (1, .92, .82), (.62, .79, 1), (1, .88, .74)
     middle, face = (CUT, 0, -28), 360 - AZIMUTH
-    set_card(polar(120, behind + 6, 24), (0, 0, 0), (100, 80), 6e4, copper, chip, (-.8, 1.4), across=(0, 1), along=(0, .3), power=1.6)  # mirrored by the metal of the chip
+    size, gone = (200, 98) if f.cut == "wide" else (170, 190), lambda t: 1 - .75 * smooth(t, 5.5, 8.0)
+    guide(f, eye, aim, COPPER, lambda t: 3.0 * gone(t), size, 120, (1, .90, .80), bands=3.2, low=.06)
+    guide(f, eye, aim, WOVEN, lambda t: 1.3 * gone(t), size, 120, bands=1.6, low=.12, sky=SKY)
+    set_card(polar(120, behind + 6, 24), (0, 0, 0), (110, 110), 7.5e4, copper, [ob for ob in chip if ob.name.startswith(("pad", "bond"))], (-1.6, .4), across=(0, 1), along=(0, .2), power=1.3)  # mirrored by the pads
+    set_card(polar(400, behind + 10, 22), (20, 0, 0), (420, 260), 1.1e5, copper, package, (1, 3), across=(0, 1), along=(0, .4), power=1.4)     # the board and its leads, dimly
     set_card(polar(60, behind - 50, 60), (0, 0, 0), (50, 1.6), 4e3, (.80, .88, 1), chip, (-.5, 1.5))                                    # line along every edge
     set_card((-10, 10, 80), (0, 0, 0), (60, 60), 2500, (.80, .88, 1), [ob for ob in chip if not ob.name.startswith("pad")], (-.5, 2))
     set_card(polar(420, face + 4, -8), middle, (900, 620), 1.1e6, cool, silicon, (1.5, 5), across=(0, 1), along=(0, .5), power=1.5)                # mirrored by the cut
+    set_card(polar(420, face + 4, -8), middle, (900, 620), 2.7e6, (1, .90, .76), package, (3.6, 6.0), across=(0, 1), along=(0, .5))              # the sawn edge of the board
     block = [ob for ob in silicon if ob.name == "die"]
     for height, watts in ((-20, 3.5e4), (22, 9e3)):  # mirrored by the side wall of the die, seen directly and by way of the polished carrier
         set_card(polar(160, 180 - AZIMUTH + 4, height), (0, 6, 0), (110, 70), watts, cool, block, (1.5, 4), across=(1, 0), along=(0, .3), blockers=block)
@@ -794,16 +675,47 @@ def lights(f, chip, silicon):
     set_card(polar(300, behind + 4, 14), (0, 0, 0), (400, 120), 5e4, cool, slab, (8, 10.8), across=(0, 1), power=1.5)                            # and once more for the low last picture
 
 
+BOARD = 5.15                    # upper side of the circuit board, 0.8 mm above the wafer it is glued to
+
+
+def board(f, gold):
+    """The circuit board with its hole: the wafer is glued behind it, gold wires run from the chip up to its leads (paper, Fig. 18b).
+    Cut open with the silicon, so the wires of the left column of pads are gone. Size, thickness and leads by eye."""
+    hole = (17.6, -15.4, 11.6)
+    shape = [(CUT, -150), (150, -150), (150, 150), (CUT, 150), (CUT, hole[2]), (hole[0], hole[2]), (hole[0], hole[1]), (CUT, hole[1])]
+    core, foil = f.plastic("board core", (.20, .17, .085), .55), f.metal("foil", (.80, .47, .30), .32)
+    mask = f.plastic("board mask", (.006, .050, .030), .30, coat=.4)
+    z = -DIE[2]
+    for name, height, material in (("core", 2.2, core), ("foil", .35, foil), ("core", 2.1, core), ("foil", .35, foil), ("core", 2.2, core), ("foil", .3, foil), ("mask", .15, mask)):
+        f.prism("board " + name, shape, z, height, material, .05)
+        z += height
+    pads = [photo_box(x, D.PADS_BOTTOM["y"], *D.PADS_BOTTOM["size"])[:2] for x in D.PADS_BOTTOM["x"]] + [photo_box(*p)[:2] for p in D.PADS_TOP]
+    ball = f.lathe("bond ball", [(0, .045), (.20, .05), (.27, .10), (.27, .16), (.20, .23), (.13, .27), (.125, .34)], gold)
+    f.copies(ball, [(x, y, .03) for x, y in pads])
+    for k, (x, y) in enumerate(pads):
+        low = y < 0
+        to = (-4.0 + 2.5 * k, hole[1] - 3.2) if low else (12.6 + 3.4 * (k - 12), hole[2] + 3.2)
+        out = -1 if low else 1
+        far = 6 + 11.5 * k if low else 40 + 22 * (k - 12)
+        f.trace("lead", [(to[0], to[1] - out * 2.4), (to[0], to[1] + out * 9)], 1.5, BOARD, .35, gold, .08)
+        f.trace("lead line", [(to[0], to[1] + out * 9), (to[0], to[1] + out * 14), (far, to[1] + out * 62), (far, out * 134)], 1.1, BOARD, .18, gold, .05)
+        f.trace("lead end", [(far, out * 118), (far, out * 146)], 5.2, BOARD, .35, gold, .12)
+        a, b = np.array((x, y, .30)), np.array((*to, BOARD + .42))
+        at = lambda u, h, a=a, b=b: (*(a[:2] + (b[:2] - a[:2]) * u), h)
+        f.wire("bond wire", [a, at(.0, 2.2), at(.02, 6.4), at(.22, 8.8), at(.62, 8.5), at(.90, 6.6), at(.99, BOARD + .5), b], .125, gold)
+
+
 def build(f):
     # A long shutter while the metal fill rushes past by about its own pitch per frame, where it would strobe; half a frame otherwise.
-    f.bake(f.scene.render, "motion_blur_shutter", lambda t: .5 + .4 * smooth(t, .6, 1.4) * (1 - smooth(t, 3.6, 5)))
+    f.bake(f.scene.render, "motion_blur_shutter", lambda t: .4 + .5 * smooth(t, 1.8, 2.6) * (1 - smooth(t, 3.6, 5)))
     f.scene.cycles.transparent_max_bounces = 24
-    f.scene.cycles.max_bounces, f.scene.cycles.adaptive_threshold = 5, .03
+    f.scene.cycles.max_bounces = 6
     phases = solve_phases()
     wave = Wave(f, phases)
     f.offsets = wave.offsets
-    copper = f.metal("copper", (.94, .69, .50), .17, grain=.22, grain_scale=16)
-    dull = f.metal("dull copper", (.36, .28, .22), .30, grain=.3, grain_scale=14)
+    copper = f.metal("copper", (.93, .56, .35), .10, grain=.30, grain_scale=16)
+    f.bake(grains(copper, .022, .022, .10), "default_value", lambda t: 1 - smooth(t, 2.6, 4.6))
+    dull = f.metal("dull copper", (.46, .40, .40), .20, grain=.3, grain_scale=14)
     ground = f.metal("lower ground", (.46, .33, .26), .25, grain=.4, grain_scale=14)
     gold = f.metal("gold", (1, .73, .36), .24, grain=.16, grain_scale=3)
     skin = f.metal("die surface", (.022, .014, .034), .32, film_nm=380, film_ior=1.8, grain=.3, grain_scale=2)
@@ -818,33 +730,38 @@ def build(f):
     fill_mesh(f, dull)
     radiators(f, copper, ground)
     pll_and_pads(f, copper, dull, gold)
-    chip = [ob for ob in bpy.data.objects if ob not in silicon] + [ob for ob in silicon if ob.name == "die"]
-    pulse = lambda t, k: breath(phases[min(len(phases) - 1, round(t * FPS)), k // 4, k % 4])
+    board(f, gold)
+    package = [ob for ob in bpy.data.objects if ob.name.startswith(("board", "lead"))]
+    chip = [ob for ob in bpy.data.objects if ob not in silicon + package] + [ob for ob in silicon if ob.name == "die"]
+    pulse = lambda t, k: breath(phases[min(len(phases) - 1, round(t * FPS)), k // 4, k % 4] + hurry(t))
     places = [(x, y, 0) for x, y in CELLS]
     for k, ob in enumerate(f.copies(slot_light(f, slot_material(f)), places)):
-        bake_level(f, ob, lambda t, k=k: pulse(t, k) * smooth(t, -.2, .8) * mix(3.6, 8, smooth(t, 2.0, 4.5)))
+        bake_level(f, ob, lambda t, k=k: pulse(t, k) * smooth(t, -.2, .8) * mix(5.5, 9, smooth(t, 2.0, 4.5)))
     for k, ob in enumerate(f.copies(soft_patch(f, "slot halo", (0, 156 * CELL), (561.5 * CELL, 150 * CELL), slot_material(f, additive=True)), places)):
         bake_level(f, ob, lambda t, k=k: pulse(t, k) * (.5 * smooth(t, 2.8, 5) + 1.1 * smooth(t, 5, 7) + 2.2 * smooth(t, 6.5, 10)))
     gold_light = slot_material(f, (1.0, .50, .06), additive=True)  # the locking signal: the oscillator at the end of a row lights up as the loop takes hold of it
     for row, (vx, vy) in enumerate(D.VCOS[1:]):
         start = lock_time(row)[0] - .3
         spot = soft_patch(f, "locking signal", on_die(vx, vy), (.42, .40), gold_light)
-        bake_level(f, spot, lambda t, start=start: 1.0 * breath(reference_phase(t)) * smooth(t, start, start + .4) * (1 - .6 * smooth(t, 7, 9)))
+        bake_level(f, spot, lambda t, start=start: breath(reference_phase(t) + hurry(t)) * smooth(t, start, start + .4) * (1 - .6 * smooth(t, 7, 9)))
     y0, y1, z0, z1 = AREA_AIR
     x = CUT + .03  # just behind the cut, so that the two never lie in one plane
     sheet = f.mesh("wave in air", [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], [(0, 1, 2, 3)], air_light(f, wave))
     sheet.visible_shadow = False
-    lights(f, chip, silicon)
-    move(f)
+    span, eye, aim = move(f)
+    lights(f, chip, silicon, package, eye, aim)
+    rows, card = bench.solve(lambda points: in_air(points, wave.offsets).sum(0), AIR, CUT, kit.OUT / NAME)
+    thin = lambda t: 2 * math.log(2) * (AIR / (math.pi * max(.40, .0011 * span(t)))) ** 2
+    bench.build(f, rows, card, AIR, lambda t: reference_phase(t) + hurry(t), thin, CUT)
 
 
 def anchors(f):
-    """Label points. The crests are read off the computed field: the first two below the lens on the axis of the beam, in the last frame."""
-    z = np.arange(LENS_Z - LENS_R - 2, -110, -.02)
-    field = in_air(np.stack([np.full(len(z), CUT), 0 * z, z], 1), f.offsets).sum(0)
-    crest = [float(z[i]) for i in range(1, len(z)) if field[i].real > 0 and field[i - 1].imag * field[i].imag <= 0]
-    return {"die": (0, 0, 0), "one radiator": (CELLS[8][0], CELLS[8][1] + 156 * CELL, METAL), "PLL": (*on_die(*D.INDUCTOR["centre"]), METAL),
-            "lens": (CUT, -.55 * LENS_R, LENS_Z - .4 * LENS_R), "beam crest 1": (CUT, 0, crest[0]), "beam crest 2": (CUT, 0, crest[1])}
+    """Label points in the last frame: module, silicon lens, beam between chip and first lens, Teflon lenses, focus, corners of the card."""
+    y, half = bench.card_path(SECONDS - 1 / FPS), (bench.CARD[0] / 2, bench.CARD[1] / 2)
+    corners = {f"card {n}": (sx * half[0], y + sy * half[1], bench.CARD_AT) for n, sx, sy in (("a", -1, -1), ("b", 1, -1), ("c", 1, 1), ("d", -1, 1))}
+    return {"board": (CUT, 60, 3), "die": (0, 0, 0), "silicon lens": (CUT, 0, LENS_Z - .5 * LENS_R), "beam": (CUT, 0, -560), "beam below": (CUT, 130, -560),
+            "teflon 1": (CUT, 0, bench.LENS_AT[0]), "teflon 1 foot": (CUT, bench.RADIUS, bench.LENS_AT[0]), "teflon 2": (CUT, 0, bench.LENS_AT[1]),
+            "focus": (CUT, 0, bench.CARD_AT)} | corners
 
 
 kit.main(__name__, globals())

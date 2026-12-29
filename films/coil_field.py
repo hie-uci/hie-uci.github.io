@@ -9,17 +9,16 @@ Units: 10 um, current 1, field in units of mu0 / (4 pi) per 10 um.
 Which lines are drawn, and how they move. Let psi be the share of the flux through the opening that lies
 between the axis and a point, 0 on the axis and 1 at the inner turn. A drawn line encloses a FIXED amount
 of flux, CONTOURS[k] of the peak flux, so at current i (peak 1) it sits where i * psi = CONTOURS[k]: it is born at
-the copper as the current grows, swells outward to psi = CONTOURS[k] at the peak and shrinks back. Eight
-azimuths, each an equal share of the flux, times two contours: sixteen lines, of which the film draws twelve.
+the copper as the current grows, swells outward to psi = CONTOURS[k] at the peak and shrinks back. Twelve
+azimuths, each an equal share of the flux, times two contours: 24 lines, of which the film draws eighteen.
 """
-import numpy as np
-
 import coil_data as d
+import numpy as np
 
 Z_LOW, Z_TOP = 0.35, 1.55      # underside and top of the thick metal as drawn (exaggerated, by eye)
 Z_UNDER = 0.14                 # middle of the lower metal in the crossings
 CONTOURS = (0.32, 0.48)        # flux that the two sets of lines enclose, as a share of the peak flux through the opening
-AZIMUTHS, ORDERS = 8, 2
+AZIMUTHS, ORDERS = 12, 2
 LEVELS = np.linspace(0.30, 0.90, 41)  # psi values for which lines are traced; the film interpolates
 POINTS = 72
 

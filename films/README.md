@@ -1,32 +1,69 @@
 # Films
 
-Path-traced films for the website, written in Python for Blender's Cycles renderer. Nothing here is part of the site's
-build: the finished files are in `public/films/`, two cuts each (`wide` 1920 × 816, `tall` 1080 × 1350 for phones) with a
-WebP of the last frame. `src/data/films.ts` holds their captions and labels, `src/components/FilmBand.tsx` plays them.
+Path-traced films for the website, written in Python for Blender's Cycles renderer. Nothing here is part of the site's build: the
+finished files are in `public/films/`. `src/data/films.ts` holds their captions and labels, `src/components/FilmBand.tsx` and
+`src/components/home/CardFilm.tsx` play them.
 
-| Film | Shows | Paper |
-|---|---|---|
-| `pmcw` | the 76 GHz PMCW radar die, from macro flight to die photograph | RFIC 2026, 10.1109/RFIC70222.2026.11602168 |
-| `module` | the 49–63 GHz radar module and one wavelength beside it | JSSC 2025, 10.1109/JSSC.2025.3556649 |
-| `sixteen` | sixteen 320 GHz radiators falling into step | JSSC 2015, 10.1109/JSSC.2015.2471847 |
-| `coil` | energy swinging in the class-D VCO's tank | TCAS-II 2024, 10.1109/TCSII.2024.3407842 |
-| `flight` | low over three of our chips, then six at one scale (`flight.py`, uses the models of the chip pages) | the chips' own papers |
-| `card-*` | five short films on Home's research cards (`cards.py`), all with 60 pictures a second because they play side by side: parts of the three films above, a two-stage amplifier that is placed and routed (`amplifier.py` is its drawing), a layer of PtSSe | see its docstring |
+| Film | Seconds | Shows | Paper |
+|---|---|---|---|
+| `flight` | 14.4 | low over two of our chips, up to six of them at one scale; uses the models of the chip pages | the chips' own papers |
+| `pmcw` | 10 | the 76 GHz radar chip: the reference comes in, a coded signal goes out, its echo comes back | RFIC 2026, 10.1109/RFIC70222.2026.11602168 |
+| `module` | 13 | the 49–63 GHz radar module: along the copper line to the antenna, where the wave leaves | JSSC 2025, 10.1109/JSSC.2025.3556649 |
+| `sixteen` | 14.4 | sixteen 320 GHz radiators fall into step, and their beam looks into a plastic card (`sixteen_bench.py`) | JSSC 2015, 10.1109/JSSC.2015.2471847 |
+| `coil` | 10 | energy swings between the coil and the capacitor of the class-D oscillator | TCAS-II 2024, 10.1109/TCSII.2024.3407842 |
+| `crystal` | 8.6 | a research card: electrons cross a layer of PtSSe between the gates of a tunnel transistor | TNANO 2025, named in its docstring |
+| `layout` | 8.4 | a research card: an amplifier places and routes itself, then a signal runs through it (`amplifier.py` is its drawing) | none, a made-up example |
 
 Each film's docstring says what is measured, what is computed and what is chosen by eye. Keep the caption in step with it.
+`BRIEFS.md` has the look they share and the story of each.
+
+## Files
+
+| File | Size | For |
+|---|---|---|
+| `<film>-wide-l.mp4` | 3840 × 1632, HEVC with 10 bits | sharp screens whose machine decodes it with ease (`src/lib/filmFile.ts`) |
+| `<film>-wide.mp4` | 1920 × 816, H.264 | all others; also when the large file comes in too slowly |
+| `<film>-tall.mp4` | 1080 × 1350, H.264 | phones, whose band shows hardly more points |
+| the same names as `.webp` | as the films | the last picture: before the film runs, at its end, under reduced motion |
+| `card-<name>.mp4`, `.webp` | 1440 × 612, H.264 | the five research cards on Home |
+
+All have 60 pictures a second: with two slower films in sight Chrome draws the whole page at 30. `src/data/films.test.ts` checks the files.
+
+## On the site now
+
+Drawn anew in December 2026 and live: `flight` and `coil` in every size, the phone cuts of `pmcw`, `module` and `sixteen`, the cards
+`oscillator` and `crystal`. Of `crystal` every second picture from 2.6 s on is computed from its two neighbours, because the drawing was stopped
+before they were done; its card is compressed with crf 26, the others with 23.
+
+Still the versions before: the wide cuts of `pmcw`, `module` and `sixteen` (24 pictures a second, 1920 points wide, no 4K file) and the cards
+`radar`, `thz` and `layout` (1120 points wide). Their scripts are the ones in git before 2026-12-28 and `archive/films/cards.py`. Their words
+stand in `src/data/films.ts` beside those of the new phone cuts (`onPhones`).
 
 ## Rendering
 
-    uv venv --python 3.13 venv && uv pip install --python venv/bin/python bpy==5.3.1 pillow
+    uv venv --python 3.13 venv
+    uv pip install --python venv/bin/python bpy==5.3.1 pillow numpy opencolorio openexr
     cd films
-    ../venv/bin/python pmcw.py sheet                 # contact sheet, about half a minute
-    ../venv/bin/python pmcw.py still --t 3.2         # one frame
-    ../venv/bin/python pmcw.py final --cut wide --crf 23
+    ../venv/bin/python pmcw.py sheet                             # contact sheet, about half a minute
+    ../venv/bin/python pmcw.py still --t 3.2                     # one picture
+    ../venv/bin/python pmcw.py still --t 3.2 --width 3840 --crop .35 .1 .85 .7    # fine detail as in the film
+    ../venv/bin/python pmcw.py preview                           # the whole film small and rough, to judge pace and camera
+    ../venv/bin/python pmcw.py final --cut wide                  # every picture as scene light, films/out/pmcw/frames-wide/*.exr
+    ../venv/bin/python pmcw.py final --cut tall --width 1080     # the same for phones
+    ../venv/bin/python develop.py pmcw wide                      # tone curve and compression: films and last pictures into films/out/web
+    ../venv/bin/python develop.py radar thz oscillator layout crystal              # the films on the cards
 
-`final` renders every frame (10 to 25 minutes a cut on an M3 Max; it resumes after a stop), then writes the MP4, the last
-frame and the label positions to `films/out/`, which git ignores. It needs ffmpeg and an Apple GPU; for another card change
-`compute_device_type` in `kit.py`. Settings used: `pmcw` crf 23 and 28 (wide, tall), `module` 21 and 24, `sixteen` 21 and 27,
-`coil` 22 and 26.
+`final` takes 5 to 8 seconds a 4K picture on an RTX 5070 Ti, 1 to 2 hours a wide cut, and resumes after a stop. A wide and a phone cut drawn at
+the same time share the card well: a third more pictures. `crystal` and `layout` are drawn with `--width 1920`. It needs an NVIDIA card or a Mac
+with Apple silicon, and ffmpeg for the films. git ignores `films/out/`: keep the frames elsewhere, a change of tone or compression needs nothing
+else (`develop.py --master` writes a copy almost without loss, forty times smaller than the frames). Copy the finished files to `public/films/`,
+then run `npm test`.
+
+`develop.py` puts key frames only where the picture moves fast and prints their seconds: a picture coded anew in a calm part of a film shows as a
+small jump, because all of its grain changes at once.
+
+After a change to a film's last picture, print the new places of its labels with `anchors` and look at the page from 360 to 1920 points wide:
+names must not cover each other.
 
 ## Pictures of the chips' tours
 

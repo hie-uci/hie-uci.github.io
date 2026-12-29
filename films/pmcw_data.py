@@ -8,6 +8,8 @@ Where a label or frame of the photograph covers metal, the line continues what i
 Heights are not in this file: they are not visible from above and are chosen by eye in the film.
 """
 
+from itertools import pairwise
+
 SIZE = (2061, 1325)
 MICRON = 1550 / 2061
 
@@ -15,7 +17,7 @@ MICRON = 1550 / 2061
 def _square(points):
     """Take the photograph's rotation out of points read on the untouched picture, then make near-square lines square."""
     out = [[x + (0.0072 - 0.0000028 * x) * (y - 662), y - 0.0039 * (x - 1030)] for x, y in points]
-    for a, b in zip(out, out[1:]):
+    for a, b in pairwise(out):
         if abs(a[0] - b[0]) < 6:
             b[0] = a[0]
         elif abs(a[1] - b[1]) < 6:

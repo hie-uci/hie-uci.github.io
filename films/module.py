@@ -1,4 +1,5 @@
-"""Film "module": a 49-63 GHz radar module, from its bond wires to the wave that leaves it. One unit is one millimetre.
+"""Film "module": a 49-63 GHz radar module. The camera follows the signal: out through the bond wires of the chip, along the copper
+line, over the four patches of the antenna, and backs away as the wave leaves them. One unit is one millimetre.
 
 Measured or printed (JSSC 2025, doi 10.1109/JSSC.2025.3556649; ESSCIRC 2023, doi 10.1109/ESSCIRC59616.2023.10268798):
     die 3 mm x 1.5 mm x 150 um between two antenna boards of Rogers RO4003C, 203 um thick, all glued on an FR-4 board;
@@ -15,29 +16,30 @@ Computed:
     behind it, a faint veil. Brightness follows the field (array factor of the four patches times the pattern of one patch,
     two-slot model, falling with distance). So close to the antenna the crests lie 5.6 mm apart above the patches and
     5.3 mm apart along the board; far away both become the free-space wavelength.
+    signal on the line: one bright spot for each crest that is under way to the antenna, 3.20 to 3.35 mm apart, the wavelength
+    of a microstrip line of the drawn width (effective permittivity, Balanis 14-1). It reaches the patches as a crest leaves.
     colour of the die: interference in a clear layer (index 1.5, 285 nm) on its filler metal; it moves only with the angle.
 Chosen by eye:
-    thickness of the crest line and strength of the veil, copper thickness, metal height on the die (exaggerated), wire loop
-    height, glue gaps, 0.14 mm between die and boards, landing pads and traces on the FR-4 board, board outline away from
-    the chip, the filler pattern's exact dashes (blended into one tone when the camera is far away), all finishes and light.
+    thickness of the crest line and strength of the veil, the light beside the line and round the patches, copper thickness,
+    metal height on the die (exaggerated), wire loop height, glue gaps, 0.14 mm between die and boards, landing pads and
+    traces on the FR-4 board, board outline away from the chip, the filler pattern's exact dashes (blended into one tone when
+    the camera is far away), all finishes and light.
     The wires to the FR-4 board lean less than on the photograph, so that they land between the antenna boards. Two passive
     dummy lines on each antenna board are left out.
     The paper's photograph of the whole board (Fig. 21a) shows a wider gap between the antenna boards than its text (3 mm)
     and chip photograph allow; the film follows the text.
-    At its fastest the wave is shown about 6 x 10^10 times slower than it is; time comes to a stop at the end.
+    The wave is shown about 7 x 10^10 times slower than it is; time comes to a stop at the end.
 """
 import math
+from itertools import pairwise
 
 import bpy
-import numpy as np
-from mathutils import Vector
-from mathutils.geometry import delaunay_2d_cdt
-
 import kit
 import module_data as D
-from kit import smooth
+import numpy as np
+from kit import SKY, Graph, fade_card, grains, guide, mix, only, path, smooth
 
-NAME, SECONDS = "module", 12
+NAME, SECONDS = "module", 13.0
 
 C_MM_GHZ = 299.792458
 WAVE_GHZ = 56.0
@@ -139,24 +141,6 @@ class Batch:
             right.append(p[i] - m)
         self.prism(right + left[::-1], z, h)
 
-    def plate(self, outline, holes, radius, z, h):
-        """Flat plate with round openings, each with its wall."""
-        circle = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 32, endpoint=False)]
-        loops = [list(map(tuple, self._ccw(outline)))] + [[(x + radius * c, y + radius * s) for c, s in circle[::-1]] for x, y in holes]
-        points, edges = [], []
-        for loop in loops:
-            k, n = len(points), len(loop)
-            points += [Vector(p) for p in loop]
-            edges += [(k + i, k + (i + 1) % n) for i in range(n)]
-        flat, _, faces, *_ = delaunay_2d_cdt(points, edges, [], 1, 1e-7)   # 1: triangles inside the outline
-        centres = [sum((flat[i] for i in f), Vector((0, 0))) / 3 for f in faces]
-        faces = [f for f, c in zip(faces, centres) if all((c.x - x) ** 2 + (c.y - y) ** 2 > radius**2 for x, y in holes)]
-        k = len(self.v)
-        self.v += [(*p, z + h) for p in flat] + [(*p, z) for p in points]
-        self.f += [tuple(k + i for i in f) for f in faces]
-        top, low = k, k + len(flat)
-        self.f += [(low + a, low + b, top + b, top + a) for a, b in edges]
-
     def build(self, film, name, material, bevel=0.0):
         return film.mesh(name, self.v, self.f, material, bevel)
 
@@ -168,29 +152,6 @@ def octagon(cx, cy, r):
 
 def chamfered(x0, y0, x1, y1, c):
     return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
-
-
-def spline(times, values):
-    """Smooth curve through keyed values: C2 cubic, at rest at both ends. Returns a function of time."""
-    t, y = np.asarray(times, float), np.asarray(values, float)
-    y = y.reshape(len(t), -1)
-    n, h = len(t), np.diff(t)
-    a, r = np.zeros((n, n)), np.zeros_like(y)
-    a[0, 0] = a[-1, -1] = 1  # slope zero at the ends
-    for i in range(1, n - 1):
-        a[i, i - 1], a[i, i], a[i, i + 1] = 1 / h[i - 1], 2 / h[i - 1] + 2 / h[i], 1 / h[i]
-        r[i] = 3 * ((y[i] - y[i - 1]) / h[i - 1] ** 2 + (y[i + 1] - y[i]) / h[i] ** 2)
-    slope = np.linalg.solve(a, r)
-
-    def value(s):
-        s = min(max(s, t[0]), t[-1])
-        i = min(n - 2, int(np.searchsorted(t, s, side="right")) - 1)
-        x = (s - t[i]) / h[i]
-        out = ((2 * x**3 - 3 * x**2 + 1) * y[i] + (x**3 - 2 * x**2 + x) * h[i] * slope[i]
-               + (3 * x**2 - 2 * x**3) * y[i + 1] + (x**3 - x**2) * h[i] * slope[i + 1])
-        return tuple(out) if y.shape[1] > 1 else float(out[0])
-
-    return value
 
 
 # ---------------------------------------------------------------- matter
@@ -229,15 +190,49 @@ def worn(film, name, color, rough, scale, bump, stretch=(1, 1, 1), spread=0.35, 
     return m
 
 
+def woven(film, pitch=0.42):
+    """The antenna board: RO4003C is ceramic grains and glass cloth in resin. Seen as a faint plain weave of `pitch` millimetres a yarn (a
+    common cloth has 60 yarns an inch) under fine grain; no dark gaps between the yarns, or it looks like a tiled floor."""
+    m, b = film._principled("laminate")
+    b.inputs["Specular IOR Level"].default_value = 0.42
+    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.25, 0.20
+    n = 256
+    u, v = np.meshgrid((np.arange(n) + 0.5) / n * 2, (np.arange(n) + 0.5) / n * 2)
+    a, c, over = u % 1 - 0.5, v % 1 - 0.5, (np.floor(u) + np.floor(v)) % 2 == 0
+    across, along = np.where(over, a, c), np.where(over, c, a)
+    yarn = np.cos(math.pi * across) ** 0.7 * (0.55 + 0.45 * np.cos(math.pi * along))
+    fibres = 0.5 + 0.5 * np.cos(2 * math.pi * 11 * across)
+    image = kit.picture_of("weave", yarn, np.where(over, 0.62, 0.38) + 0.38 * yarn - 0.14 * fibres, fibres)
+    g = Graph(m)
+    place = g.node("ShaderNodeTexCoord").outputs["Object"]
+    at = g.node("ShaderNodeSeparateXYZ")
+    g.link(place, at.inputs[0])
+    height, tone, _ = g.picture(image, *(g.math("FRACT", g.math("DIVIDE", at.outputs[k], 2 * pitch)) for k in (0, 1)))
+    grain = g.node("ShaderNodeTexNoise")
+    grain.inputs["Scale"].default_value, grain.inputs["Detail"].default_value = 55, 4
+    g.link(place, grain.inputs["Vector"])
+    speck = g.ramp(grain.outputs[0], 0.35, 0.65)
+    bump = g.node("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.35, 0.006
+    g.link(g.math("ADD", height, g.math("MULTIPLY", speck, 0.22)), bump.inputs["Height"])
+    g.link(bump.outputs[0], b.inputs["Normal"])
+    g.link(g.math("ADD", 0.36, g.math("MULTIPLY", speck, 0.12)), b.inputs["Roughness"])
+    colour = g.node("ShaderNodeMix", data_type="RGBA")
+    colour.inputs[6].default_value, colour.inputs[7].default_value = (0.120, 0.128, 0.142, 1), (0.215, 0.225, 0.240, 1)
+    g.link(g.math("ADD", g.math("MULTIPLY", tone, 0.55), g.math("MULTIPLY", speck, 0.45)), colour.inputs[0])
+    g.link(colour.outputs[2], b.inputs["Base Color"])
+    return m
+
+
 DIE_BASE, DIE_FILL, DIE_FAR = (0.255, 0.225, 0.19), (0.48, 0.43, 0.36), (0.33, 0.29, 0.245)   # filler metal: gaps, dashes, both blended
 
 
 def materials(film):
     return {
         "gold": worn(film, "gold", (1.0, 0.74, 0.34), 0.12, 60, 0.00004, spread=0.2),
-        "plated": worn(film, "plated", (0.98, 0.73, 0.42), 0.30, 5, 0.000002, spread=0.05, tarnish=0.08),
-        "copper": worn(film, "copper", (0.95, 0.46, 0.26), 0.25, 3, 0.000004, stretch=(1, 14, 1), spread=0.10, tarnish=0.18),
-        "laminate": worn(film, "laminate", (0.46, 0.45, 0.425), 0.55, 18, 0.0008, metallic=0.0, specular=0.25, spread=0.15),
+        "plated": worn(film, "plated", (0.98, 0.66, 0.31), 0.20, 5, 0.000002, spread=0.05, tarnish=0.08),
+        "copper": worn(film, "copper", (0.92, 0.42, 0.22), 0.10, 3, 0.000004, stretch=(1, 14, 1), spread=0.30, tarnish=0.16),
+        "laminate": woven(film),
         "mask": worn(film, "mask", (0.003, 0.014, 0.010), 0.34, 9, 0.0004, spread=0.08, metallic=0.0, specular=0.20),
         # the die is covered with filler metal under a clear layer: a muted grey-beige as on the photograph, and the
         # interference in the layer tints it only as the angle changes
@@ -265,8 +260,8 @@ def die_outline_parts():
         metal.ring(octagon(x, y, r * s), octagon(x, y, (r - w) * s), z, h)
     for x0, y0, x1, y1 in D.BLOCKS:
         metal.box(*die_xy(x0, y1), *die_xy(x1, y0), z, h)
-    for w, path in D.LINES:
-        metal.ribbon([(*die_xy(*p), w * s) for p in path], z, h * 0.8)
+    for w, run in D.LINES:
+        metal.ribbon([(*die_xy(*p), w * s) for p in run], z, h * 0.8)
     for x0, y0, x1, y1, c, w in D.VCO_RINGS:
         metal.ring([die_xy(*p) for p in chamfered(x0, y0, x1, y1, c)], [die_xy(*p) for p in chamfered(x0 + w, y0 + w, x1 - w, y1 - w, c - 1)], z, h)
     return metal
@@ -287,8 +282,8 @@ def fill_pattern():
     keep_out = [(x0 - 3, y0 - 3, x1 + 3, y1 + 3) for x0, y0, x1, y1, *_ in D.SQUARE_COILS + D.BLOCKS + D.VCO_RINGS]
     keep_out += [(x - r - 3, y - r - 3, x + r + 3, y + r + 3) for x, y, r, _ in D.ROUND_COILS]
     keep_out += [(x - 12, 10, x + 12, 34) for x, _ in D.DC_PADS] + [(x - 12, y - 12, x + 12, y + 12) for x, y, _ in D.GSG_LEFT + D.GSG_RIGHT]
-    for w, path in D.LINES:
-        keep_out += [(min(a[0], b[0]) - w, min(a[1], b[1]) - w, max(a[0], b[0]) + w, max(a[1], b[1]) + w) for a, b in zip(path, path[1:])]
+    for w, run in D.LINES:
+        keep_out += [(min(a[0], b[0]) - w, min(a[1], b[1]) - w, max(a[0], b[0]) + w, max(a[1], b[1]) + w) for a, b in pairwise(run)]
     box = np.array(keep_out, float)
     fill, step = Batch(), 6.6
     for j in range(int(384 / step * 2)):
@@ -332,9 +327,14 @@ def bond_wire(film, mat, start, end, loop, rng):
         return x0 + (x1 - x0) * u - (y1 - y0) / n * side, y0 + (y1 - y0) * u + (x1 - x0) / n * side, z
 
     top = z0 + loop
-    path = [at(0, z0 + 0.012), at(0, z0 + 0.45 * loop), at(0.015, z0 + 0.9 * loop), at(0.10, top + 0.16 * loop, lean), at(0.34, top + 0.06 * loop, lean),
-            at(0.66, z1 + 0.62 * (top - z1), lean * 0.6), at(0.88, z1 + 0.20 * (top - z1)), at(0.965, z1 + 0.030), at(1.0, z1 + 0.007), at(1.03, z1 + 0.004)]
-    return film.wire("bond wire", path, WIRE_R, mat["gold"])
+    drop = top - z1
+    way = [at(0, z0 + 0.012), at(0, z0 + 0.45 * loop), at(0.015, z0 + 0.9 * loop), at(0.10, top + 0.16 * loop, lean), at(0.34, top + 0.06 * loop, lean),
+           at(0.62, z1 + 0.66 * drop, lean * 0.6), at(0.84, z1 + 0.28 * drop + 0.004), at(0.95, z1 + 0.07 * drop + 0.006), at(1.0, z1 + 0.005), at(1.05, z1 + 0.001)]
+    wire = film.wire("bond wire", way, WIRE_R, mat["gold"], resolution=9)
+    wire.data.resolution_u = 32
+    for point, width in zip(wire.data.splines[0].points[-3:], (0.95, 0.62, 0.25)):
+        point.radius = width
+    return wire
 
 
 def wire_ends():
@@ -355,20 +355,21 @@ def wire_ends():
 
 
 def build_wires(film, mat):
-    """All bond wires with their balls and stitches; returns the objects, so that a light can be kept to them."""
+    """All bond wires, their balls (squashed on the pad, a neck where the wire leaves) and the flat stitches where they land."""
     rng = np.random.default_rng(7)
     wires = wire_ends()
-    parts = [bond_wire(film, mat, start, end, loop, rng) for start, end, loop in wires]
+    for start, end, loop in wires:
+        bond_wire(film, mat, start, end, loop, rng)
+    r = 0.029
+    ball = film.lathe("ball", [(0, 0), (0.80 * r, 0), (0.97 * r, 0.10 * r), (r, 0.30 * r), (0.93 * r, 0.55 * r), (0.70 * r, 0.74 * r), (0.52 * r, 0.84 * r), (0.45 * r, 1.05 * r), (0.43 * r, 1.4 * r)], mat["gold"], turns=40)
+    film.copies(ball, [s for s, _, _ in wires])
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1)
-    ball = bpy.context.object
-    ball.data.materials.append(mat["gold"])
-    ball.data.shade_smooth()
-    stitch = ball.copy()
-    film.scene.collection.objects.link(stitch)
-    ball.scale, stitch.scale = (0.029, 0.029, 0.014), (0.034, 0.021, 0.006)
-    parts += film.copies(ball, [(x, y, z + 0.009) for (x, y, z), _, _ in wires])
-    parts += film.copies(stitch, [(*e[:2], e[2] + 0.002, math.atan2(e[1] - s[1], e[0] - s[0])) for s, e, _ in wires])
-    return parts
+    stitch = bpy.context.object
+    stitch.name = "stitch"
+    stitch.data.materials.append(mat["gold"])
+    stitch.data.shade_smooth()
+    stitch.scale = (0.036, 0.020, 0.0045)
+    film.copies(stitch, [(*e[:2], e[2] + 0.002, math.atan2(e[1] - s[1], e[0] - s[0])) for s, e, _ in wires])
 
 
 # ---------------------------------------------------------------- the boards
@@ -402,19 +403,24 @@ def antenna_copper(side):
     return copper
 
 
-def ground_copper(side, half_depth):
+def build_ground(film, mat, side, half_depth):
     """Plated ground strip at the board edge, and the holes that tie it to the copper underneath."""
-    ground, holes = Batch(), []
+    holes = []
     x0, x1, c = ant_x(D.ANT_EDGE_X), ant_x(D.ANT_EDGE_X + D.GROUND_DEPTH), 0.12
     long_up, long_down = ant_y(D.GROUND_LONG[0]), ant_y(D.GROUND_LONG[1])
     pieces = [(ant_y(b), ant_y(a), [ant_y((a + b) / 2)]) for a, b in D.GROUND_PIECES]
     pieces += [(long_up, half_depth, [long_up + 0.24, long_up + 0.60]), (-half_depth, long_down, [long_down - 0.24, long_down - 0.60])]
+    circle = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)]
     for y0, y1, rows in pieces:
         here = [(side * ant_x(px), y) for y in rows for px in D.VIA_X]
         outline = [(side * x, y) for x, y in ((x0, y0), (x1 - c, y0), (x1, y0 + c * 0.6), (x1, y1 - c * 0.6), (x1 - c, y1), (x0, y1))]
-        ground.plate(outline, here, VIA_R, BOARD_TOP, COPPER)
+        loops = [np.array(kit.ccw(np.array(outline)))] + [np.array([(x + VIA_R * u, y + VIA_R * v) for u, v in circle[::-1]]) for x, y in here]
+        kit.plate(film, "ground strip", loops, BOARD_TOP, COPPER, mat["plated"], 0.007)
         holes += here
-    return ground, holes
+    dark = Batch()
+    for x, y in holes:
+        dark.prism([(x + 1.1 * VIA_R * u, y + 1.1 * VIA_R * v) for u, v in circle], BOARD_TOP, 0.001)
+    dark.build(film, "via holes", mat["hole"])
 
 
 def build_boards(film, mat):
@@ -425,12 +431,7 @@ def build_boards(film, mat):
         film.slab("laminate", (*centre, GLUE + 0.022), (2 * half_w, 2 * half_d, BOARD_H - 0.022), mat["laminate"], 0.006)
         film.slab("board glue", (*centre, 0), (2 * half_w + 0.06, 2 * half_d + 0.06, GLUE + 0.01), mat["glue"], 0.008)
         antenna_copper(side).build(film, "antenna", mat["copper"], 0.011)
-        ground, holes = ground_copper(side, half_d)
-        ground.build(film, "ground strip", mat["plated"], 0.007)
-        dark = Batch()
-        for x, y in holes:
-            dark.prism([(x + 1.1 * VIA_R * math.cos(a), y + 1.1 * VIA_R * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)], BOARD_TOP, 0.001)
-        dark.build(film, "via holes", mat["hole"])
+        build_ground(film, mat, side, half_d)
 
 
 def build_carrier(film, mat):
@@ -450,21 +451,22 @@ def build_carrier(film, mat):
 
 # ---------------------------------------------------------------- the wave
 CREST_STAGES = np.arange(0.30, 3.01, 0.10)     # crest ages, in periods since the crest left the patches
-CRESTS = 3
+CRESTS = range(-2, 3)                          # the last three are in the last picture
 CREST_START = 0.62                             # age of the first crest when it fades in
-WAVE_STARTS, WAVE_STOPS = 7.2, 11.9            # seconds
+WAVE_STARTS, WAVE_STOPS = 7.6, 12.8            # seconds: from here on time slows down to its stop
 CREST_END = 2.575                              # at this age the oldest crest comes down on the board at the left end of the chip
 VEIL_TURN = 1.45                               # the veil behind each crest line reaches this far round (radians)
-RIM_R = 0.013                                  # radius of the crest line, by eye
-RIM_POWER, VEIL_POWER = 3.0, 0.20              # brightness of the line and of the veil, by eye
+RIM_R = 0.018                                  # radius of the crest line, by eye
+RIM_POWER, VEIL_POWER = 5.0, 0.42              # brightness of the line and of the veil, by eye
 FOOT = 1.0                                     # the lowest part of a crest dissolves over this height, by eye
 
 
 def crest_age(t):
-    """Periods since the first crest left the patches. The wave is already running when the antenna comes into view; time
-    then slows, without a jump, to a stop for the last frame."""
-    left = min(1.0, max(0.0, (WAVE_STOPS - t) / (WAVE_STOPS - WAVE_STARTS)))
-    return CREST_END - (CREST_END - CREST_START) * left**2.2
+    """Periods since crest 0 left the patches (negative before). Time runs evenly, then slows, without a jump, to a stop."""
+    span, rise = WAVE_STOPS - WAVE_STARTS, CREST_END - CREST_START
+    if t < WAVE_STARTS:
+        return CREST_START - (WAVE_STARTS - t) * 2.2 * rise / span
+    return CREST_END - rise * max(0.0, (WAVE_STOPS - t) / span) ** 2.2
 
 
 def sum_of_patches(s, rho):
@@ -622,179 +624,186 @@ def growing(film, name, stages, turns, closed, material, age):
                 for curve in bag.fcurves:      # straight lines between keys: the default curve swings past them, and the
                     for key in curve.keyframe_points:  # crest line would then be blurred by a different amount in every frame
                         key.interpolation = "LINEAR"
-    film.bake(ob, "hide_render", lambda t: age(t) <= 0.301 or t < WAVE_STARTS)
+    film.bake(ob, "hide_render", lambda t: not 0.301 < age(t) < CREST_STAGES[-1] or t < 4.0)
     return ob
 
 
 def build_wave(film):
-    """Three crests one period apart, each a fine line in the plane of the antenna with a faint veil behind it."""
+    """Crests one period apart, each a fine line in the plane of the antenna with a faint veil behind it."""
     lines, veils = [rim_points(a) for a in CREST_STAGES], [veil_points(a) for a in CREST_STAGES]
-    for n in range(CRESTS):
+    for n in CRESTS:
         for name, stages, turns, veil, color, power in (("crest", lines, 8, False, (0.03, 0.36, 1.0), RIM_POWER), ("veil", veils, 40, True, (0.0, 0.27, 0.95), VEIL_POWER)):
             material, level = light_film(film, f"{name} {n}", color, power, veil)
             growing(film, f"{name} {n}", stages, turns, not veil, material, lambda t, n=n: crest_age(t) - n)
-            film.bake(level.outputs[0], "default_value", lambda t, n=n: smooth(crest_age(t) - n, 0.30, 0.60) * smooth(t, WAVE_STARTS, WAVE_STARTS + 1.1))
+            film.bake(level.outputs[0], "default_value", lambda t, n=n: smooth(crest_age(t) - n, 0.30, 0.60) * (1 - smooth(crest_age(t) - n, 2.62, 2.98)) * smooth(t, 4.2, 6.0))
+
+
+# ---------------------------------------------------------------- the signal on its way to the antenna
+def guided(width):
+    """Wavelength on a microstrip line of this width (mm): Balanis 14-1."""
+    return LAMBDA / math.sqrt((RO4003C_ER + 1) / 2 + (RO4003C_ER - 1) / 2 / math.sqrt(1 + 12 * BOARD_H / width))
+
+
+def feed_line():
+    """The upper transmit line from the chip to its first patch: points, widths, and how many wavelengths are left to go."""
+    keys = [(ant_x(x), ant_y(y), w * ANT_SCALE) for x, y, w in D.BAND1["feed"][::-1]]
+    keys += [(ant_x(D.BAND1["line_from"]) + 0.02, keys[-1][1], D.BAND1["line_w"] * ANT_SCALE), (ant_x(D.BAND1["patches"][0][0]), keys[-1][1], D.BAND1["line_w"] * ANT_SCALE)]
+    points = [np.array(keys[0])]
+    for a, b in pairwise(keys):
+        n = max(1, round(math.dist(a[:2], b[:2]) / 0.04))
+        points += [np.array(mix(a, b, i / n)) for i in range(1, n + 1)]
+    p = np.array(points)
+    step = np.hypot(*np.diff(p[:, :2], axis=0).T) / np.array([guided(w) for w in (p[1:, 2] + p[:-1, 2]) / 2])
+    return p, np.concatenate([np.cumsum(step[::-1])[::-1], [0]])
+
+
+SPILL = 0.36                                   # how far the light beside the copper reaches, mm
+
+
+def build_signal(film):
+    """Light on the board beside the line and at the two radiating edges of each patch, where the field leaves the copper."""
+    verts, faces, left, out = [], [], [], []
+    rows = np.array([0.0, 0.12, 0.3, 0.6, 1.0])
+
+    def strip(edge, away, to_go):
+        """One band from the copper's edge outwards: `edge` and `away` are lists of points and of unit steps."""
+        k, n = len(verts), len(rows)
+        for q, d, s in zip(edge, away, to_go):
+            verts.extend((*(q + d * SPILL * r), BOARD_TOP + 0.002) for r in rows)
+            left.extend([s] * n)
+            out.extend(rows)
+        faces.extend((k + i * n + j, k + (i + 1) * n + j, k + (i + 1) * n + j + 1, k + i * n + j + 1) for i in range(len(edge) - 1) for j in range(n - 1))
+
+    p, to_go = feed_line()
+    along = np.gradient(p[:, :2], axis=0)
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    side = np.stack([-along[:, 1], along[:, 0]], 1)
+    for sign in (1, -1):
+        strip(p[:, :2] + sign * side * p[:, 2:] / 2, sign * side, to_go)
+    for x0, y0, x1, y1 in D.BAND1["patches"]:
+        for x, way in ((x0, -1), (x1, 1)):
+            ys = np.linspace(ant_y(y0), ant_y(y1), 12)
+            strip([np.array((ant_x(x), y)) for y in ys], [np.array((way, 0.0))] * 12, [0.0] * 12)
+    m, b = film._principled("signal")
+    nt, s = m.node_tree, None
+    nt.nodes.remove(b)
+    s = Sums(nt)
+    read = {}
+    for name in ("left", "out"):
+        node = nt.nodes.new("ShaderNodeAttribute")
+        node.attribute_name, read[name] = name, node.outputs["Fac"]
+    age, level = nt.nodes.new("ShaderNodeValue"), nt.nodes.new("ShaderNodeValue")
+    crest = s("POWER", s("ADD", 0.5, s("MULTIPLY", s("COSINE", s("MULTIPLY", s("ADD", read["left"], age.outputs[0]), 2 * math.pi)), 0.5)), 3.0)
+    fall = s("MULTIPLY", s("EXPONENT", s("MULTIPLY", read["out"], -8.5)), s("SUBTRACT", 1.0, read["out"]))
+    glow, clear, add = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeAddShader")
+    glow.inputs["Color"].default_value = (0.03, 0.36, 1.0, 1)
+    nt.links.new(s("MULTIPLY", s("MULTIPLY", crest, fall), level.outputs[0]), glow.inputs["Strength"])
+    nt.links.new(glow.outputs[0], add.inputs[0])
+    nt.links.new(clear.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    film.bake(age.outputs[0], "default_value", crest_age)
+    film.bake(level.outputs[0], "default_value", lambda t: SIGNAL_POWER * smooth(t, 1.6, 3.4))
+    ob = film.mesh("signal", verts, faces, m)
+    ob.visible_shadow = False
+    for name, values in (("left", left), ("out", out)):
+        ob.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", np.array(values, "f"))
+
+
+SIGNAL_POWER = 2.2
 
 
 # ---------------------------------------------------------------- light and camera
-def soften(card, edge_u=0.5, edge_v=0.5):
-    """Let the card fade towards its edges, so that its reflection has no outline."""
-    data = card.data
-    data.use_nodes = True
-    nt = data.node_tree
-    glow = next(n for n in nt.nodes if n.type == "EMISSION")
-    s, where, uv = Sums(nt), nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(where.outputs["Parametric"], uv.inputs[0])
-    level = 1.0
-    for axis, edge in ((0, edge_u), (1, edge_v)):
-        inward = s("SUBTRACT", 0.5, s("ABSOLUTE", s("SUBTRACT", uv.outputs[axis], 0.5)))
-        x = s("MINIMUM", s("DIVIDE", inward, edge), 1.0)
-        level = s("MULTIPLY", level, s("MULTIPLY", s("MULTIPLY", x, x), s("SUBTRACT", 3.0, s("MULTIPLY", x, 2.0))))
-    nt.links.new(level, glow.inputs["Strength"])
-    return card
+METALS = ("antenna", "ground strip", "ground plane", "landing pads", "die metal", "pads", "seal ring", "bond wire", "ball", "stitch", "silicon", "die cores")
+WIRES = ("bond wire", "ball", "stitch")
+FACES = ("stack", "die fill", "laminate")
 
 
-def mirrored(point, eye, reach, normal=(0, 0, 1)):
-    """Where a card must stand, `reach` away, so that the eye sees it reflected at `point` in a surface with this normal."""
-    p, n = np.array(point, float), np.array(normal, float)
-    view = (np.array(eye, float) - p) / np.linalg.norm(np.array(eye, float) - p)
-    return tuple(p + reach * (2 * float(view @ n) * n - view))
+def lights(film, eye, target):
+    """Graded cards that go with the camera for the metal, thin lamps far out for the edges, a pool of soft light for the boards."""
+    size, start, away = (90, 38) if film.cut == "wide" else (80, 86), lambda t: smooth(t, -1.5, 1.2), lambda t: smooth(t, 7.0, 10.0)
+    guide(film, eye, target, METALS, lambda t: start(t) * mix(3.6, 7.5, away(t)), size, 45, (1, 0.85, 0.68), bands=3.0, low=0.03)
+    guide(film, eye, target, FACES, lambda t: start(t) * mix(2.4, 3.0, away(t)), size, 45, bands=1.8, low=0.20, sky=SKY)
+    for place, size, watts, colour in (((5, -40, 16), (60, 3.6), 11000, (0.80, 0.89, 1)), ((-6, 36, 11), (60, 3), 9000, (1, 0.90, 0.78))):
+        line = film.card(place, (0, 0, 0), size, watts, colour)                      # a line along every wire and edge
+        only(film, line, METALS)
+    for back_by, up_by, size, watts in ((16, 7, (40, 30), 1000), (2, 18, (64, 46), 4400)):      # dark gold in the middle of the wires, which mirror the ceiling
+        def place(t, back_by=back_by, up_by=up_by):
+            e, to = np.array(eye(t)), np.array(target(t))
+            return tuple(e - back_by * (to - e) / np.linalg.norm(to - e) + (0, 0, up_by))
+
+        tent = film.card(place(0), eye(0), size, 1, (1, 0.80, 0.56))
+        fade_card(tent, (-0.4, 0.9), (-0.2, 0.5), 1.4)
+        only(film, tent, WIRES + ("silicon",))
+        film.bake_aim(tent, place, eye)
+        film.bake(tent.data, "energy", lambda t, watts=watts: watts * smooth(t, -1.5, 0.8))
+    pool = film.card((4, -5, 24), (7, 0.5, 0), (30, 18), 1, (1, 0.95, 0.88))
+    fade_card(pool, (-0.2, 0.8), (0, 0.5), 1.0)
+    only(film, pool, FACES + ("carrier",))
+    film.bake(pool.data, "energy", lambda t: 1500 * smooth(t, 2.0, 5.0))
 
 
-def keep_to(film, light, name, objects):
-    """The black flags on the set: this light reaches only these objects."""
-    group = light.light_linking.receiver_collection = bpy.data.collections.new(name)
-    for ob in objects:
-        group.objects.link(ob)
-
-
-def named(film, *names):
-    return [ob for ob in film.scene.objects if ob.name.split(".")[0] in names]
-
-
-def build_light(film, eye, wires):
-    """Opening: a warm strip travels over the crowns of the bond wires while a low card behind them draws their flanks.
-    Then one soft card behind the module for the metal, one for the die, and a pool of light round the chip that dies away
-    along the board. Every card is fixed in the world but the strip, which makes one sweep."""
-    warm, plain = (1.0, 0.80, 0.56), (1.0, 0.95, 0.90)
-    sweep = spline([0, 3.6, 12], [-2.4, 0.9, 1.6])
-    strip = film.card((0, 1.5, 2.5), (0, 1.0, 0.2), (2.4, 0.12), 0, warm)
-    film.bake(strip, "location", lambda t: (sweep(t), 1.5, 2.5))
-    film.bake(strip.data, "energy", lambda t: 7.0 * smooth(t, -0.8, 0.8) * (1 - 0.7 * smooth(t, 4.2, 7.0)))
-    row = wires[:len(D.DC_PADS)] + [w for w in wires if w.location.y > 0.5]   # not the antenna wires in the foreground
-    keep_to(film, strip, "crowns", row + named(film, "pads"))
-    flank = soften(film.card((3.6, 7.0, 1.55), (0, 1.0, 0.25), (9.0, 3.0), 0, warm), edge_v=0.35)
-    film.bake(flank.data, "energy", lambda t: 230 * smooth(t, -0.3, 2.0) * (1 - 0.6 * smooth(t, 5.0, 8.0)))
-    keep_to(film, flank, "flanks", row + named(film, "silicon", "pads"))
-
-    end = eye(SECONDS)
-    die, middle = (0.0, 0.0, DIE_TOP), (13.0, 0.0, BOARD_TOP)
-    parts = named(film, "stack", "die metal", "die fill", "die cores", "pads", "seal ring", "silicon")
-    for at, size, power in ((6.0, (9, 5), lambda t: 340 * smooth(t, 2.6, 5.4) * (1 - smooth(t, 6.6, 9.4))), (SECONDS, (9, 7), lambda t: 380 * smooth(t, 6.6, 9.4))):
-        sheen = soften(film.card(mirrored(die, eye(at), 30), die, size, 0, plain))
-        film.bake(sheen.data, "energy", power)
-        keep_to(film, sheen, "die", parts + wires)
-    horizon = soften(film.card(mirrored(middle, end, 40), middle, (22, 7), 0, plain))
-    strips = soften(film.card(mirrored((2.1, 0.0, BOARD_TOP), end, 30), (2.1, 0.0, BOARD_TOP), (8, 5), 0, warm))
-    film.bake(strips.data, "energy", lambda t: 90 * smooth(t, 4.8, 8.8))
-    keep_to(film, strips, "strips", named(film, "ground strip", "landing pads"))
-    film.bake(horizon.data, "energy", lambda t: 620 * smooth(t, 4.6, 9.0))
-    keep_to(film, horizon, "metal", named(film, "antenna", "ground strip", "ground plane", "landing pads"))
-    front = (12.0, -1.0, BOARD_TOP)            # high in front: only the rounded front edges of foil and boards send it to the lens
-    edges = film.card(mirrored(front, end, 30, normal=(0, -0.7071, 0.7071)), front, (30, 4), 0, plain)
-    film.bake(edges.data, "energy", lambda t: 420 * smooth(t, 5.4, 9.2))
-    keep_to(film, edges, "edges", named(film, "antenna", "ground plane", "silicon"))
-    pool = film.card((-1.6, 1.8, 5.0), (0.5, -0.2, 0.2), (1.6, 1.6), 0, plain)
-    pool.data.spread = math.radians(80)        # a pool of light round the chip, dark beyond it
-    film.bake(pool.data, "energy", lambda t: 62 * smooth(t, 5.8, 9.8))
-
-
-# One camera move. For the first seconds it only drifts along the row of wires; then everything follows a single eased
-# parameter, `away`, from 0 (at the wires) to 1 (the whole module), so nothing can overshoot or turn back.
-WIDE = {"distance": (3.3, 40.0), "lens": (135, 44.8), "heading": (72, 60), "elevation": (2.6, 13), "aim": (8.35, 0.56, 2.86)}
-TALL = {"distance": (3.3, 36.0), "lens": (135, 54), "heading": (70, 34), "elevation": (2.6, 21), "aim": (9.0, 0.74, 3.05)}
+# The skim: t, eye. In the arcade of the wires, up through the gap in their row, over the edge of the antenna board, along the line
+SKIM = [(0, (-1.44, 1.06, 0.190)), (1.4, (-0.62, 1.03, 0.195)), (2.4, (0.12, 0.99, 0.225)), (3.2, (0.60, 0.92, 0.42)), (4.1, (1.35, 0.55, 0.74)), (5.2, (3.10, 0.00, 0.95)), (6.4, (5.60, -0.20, 1.35)), (7.6, (7.90, -1.60, 2.10)), (8.8, (8.60, -4.20, 3.20))]
+# The gaze: t, degrees to the left of +x, degrees up
+GAZE = [(0, 0, -1), (1.6, -2, -2), (2.6, -9, -6), (3.4, -26, -20), (4.3, -14, -23), (5.3, 12, -19), (6.4, 25, -15), (7.6, 36, -11), (8.8, 46, -9)]
+# The orbit about a centre: t, azimuth (90 = it looks along +x, 0 = along +y), degrees above the board, width of the picture, lens, centre
+WIDE = [(7.4, 60, 12, 8, 28, (13.0, 2.2, 1.2)), (9.0, 50, 17, 16, 34, (11.0, 1.6, 2.4)), (11.0, 36, 23, 28, 42, (7.4, 0.2, 2.7)), (13.0, 31, 24, 30, 44, (6.9, 0.0, 2.7))]
+TALL = [(7.4, 62, 13, 7, 28, (13.0, 2.2, 1.2)), (9.0, 60, 20, 12, 34, (11.0, 1.6, 2.8)), (11.0, 60, 28, 20, 46, (8.0, 0.4, 3.0)), (13.0, 57, 29, 21.5, 48, (7.6, 0.3, 3.0))]
 
 
 def camera_path(cut):
-    """Functions of time for one cut: eye, target, lens, focus point, width of the lens opening."""
+    """Functions of time: eye, target, lens, focus, opening."""
     keys = WIDE if cut == "wide" else TALL
+    skim = path(SKIM, start=(0.50, 0, 0), end=(0.9, 0.2, 0.6))
+    azimuth, height = (path([(k[0], k[c]) for k in keys], start=v) for c, v in ((1, -4), (2, 2)))
+    log_width, lens = path([(k[0], math.log(k[3])) for k in keys], start=0.4), path([(0, 21), (2.4, 21), (4.2, 25)] + [(k[0], k[4]) for k in keys])
+    centre = path([(k[0], k[5]) for k in keys])
+    yaw_at, dip_at = path([(k[0], k[1]) for k in GAZE]), path([(k[0], k[2] + (0 if cut == "wide" else mix(13, -7, smooth(k[0], 1.6, 4.0)))) for k in GAZE])
+    reach = path([(0, 0.42), (2.4, 0.50), (3.6, 1.0), (5.0, 2.2), (8.8, 5.0)])
 
-    def away(t):
-        return smooth(t, 2.2, 11.2)
-
-    def distance(t):
-        near, far = keys["distance"]
-        return near * (far / near) ** away(t)
-
-    def lens(t):
-        near, far = keys["lens"]
-        return near * (far / near) ** away(t)
-
-    def target(t):
-        along = kit.mix(-0.60, 0.05, smooth(t, -0.8, 5.0))      # drift along the row
-        start = np.array((along, 1.05, 0.25)) * (1 - smooth(away(t), 0.0, 0.62))
-        return tuple(start + np.array(keys["aim"]) * (distance(t) / keys["distance"][1]) ** 1.7)
+    def orbit(t):
+        e, a, r, (x, y, z) = math.radians(height(t)), math.radians(azimuth(t)), math.exp(log_width(t)) * lens(t) / 36 * (1 if cut == "wide" else 1.25), centre(t)
+        return np.array((x - r * math.cos(e) * math.sin(a), y - r * math.cos(e) * math.cos(a), z + r * math.sin(e)))
 
     def eye(t):
-        d = distance(t)
-        h = math.radians(kit.mix(*keys["heading"], smooth(t, 0.0, 10.6)))
-        e = math.radians(kit.mix(*keys["elevation"], smooth(away(t), 0.0, 0.50)))
-        x, y, z = target(t)
-        return x - d * math.cos(e) * math.cos(h), y - d * math.cos(e) * math.sin(h), z + d * math.sin(e)
+        return tuple(mix(np.array(skim(t)), orbit(max(t, keys[0][0])), smooth(t, 7.0, 10.4)))
+
+    def target(t):
+        """Gaze by its two angles: along the way, then at the middle of the module and its wave."""
+        e = np.array(eye(t))
+        to = np.array(centre(t)) - e
+        share = smooth(t, 6.8, 10.4)
+        yaw = mix(yaw_at(t), math.degrees(math.atan2(to[1], to[0])), share)
+        dip = mix(dip_at(t), math.degrees(math.atan2(to[2], math.hypot(to[0], to[1]))), share)
+        yaw, dip, far = math.radians(yaw), math.radians(dip), mix(3.0, float(np.linalg.norm(to)), share)
+        return tuple(e + far * np.array((math.cos(dip) * math.cos(yaw), math.cos(dip) * math.sin(yaw), math.sin(dip))))
 
     def focus(t):
-        row = np.array(kit.mix((-0.9, 0.75, 0.3), (0.3, 0.75, 0.3), smooth(t, 0.0, 4.0)))   # pulls from wire to wire
-        on_die = np.array(kit.mix(row, (0.4, 0.2, 0.2), smooth(away(t), 0.05, 0.30)))
-        return kit.mix(on_die, (8.0, 0.0, 0.5), smooth(away(t), 0.45, 0.95))
+        e, to = np.array(eye(t)), np.array(target(t))
+        return tuple(mix(e + (to - e) / np.linalg.norm(to - e) * reach(t), np.array((7.0, 0.5, 0.3)), smooth(t, 7.6, 10.4)))
 
-    return eye, target, lens, focus, lambda t: 0.07 * (1 - smooth(away(t), 0.45, 0.97))
-
-
-MATTE = {"wide": (0.68, 4.5), "tall": (0.70, 4.5)}  # where the fade begins (1 = edge of the picture), and how square it is
-
-
-def build_matte(film):
-    """Fade the picture to black at its edges, like a graduated filter in front of the lens, so it needs no border on the page."""
-    scene, tree = film.scene, bpy.data.node_groups.new("matte", "CompositorNodeTree")
-    share = scene.render.resolution_percentage / 100
-    w, h = int(scene.render.resolution_x * share), int(scene.render.resolution_y * share)
-    begin, square = MATTE[film.cut]
-    x, y = (np.abs(2 * (np.arange(n) + 0.5) / n - 1) for n in (w, h))
-    out = np.clip(((x[None, :] ** square + y[:, None] ** square) ** (1 / square) - begin) / (1 - begin), 0, 1)
-    pass_ = 1 - out**3 * (out * (6 * out - 15) + 10)
-    clear = np.ones((h, w, 4), np.float32)
-    clear[..., :3] = pass_[..., None]
-    mask = bpy.data.images.new("matte", w, h, float_buffer=True, is_data=True)
-    mask.pixels.foreach_set(clear.ravel())
-    tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    picture, filter_, out = tree.nodes.new("CompositorNodeRLayers"), tree.nodes.new("CompositorNodeImage"), tree.nodes.new("NodeGroupOutput")
-    multiply = tree.nodes.new("ShaderNodeMix")
-    multiply.data_type, multiply.blend_type = "RGBA", "MULTIPLY"
-    colours = {(i.name, i.type): i for i in multiply.inputs}
-    colours["Factor", "VALUE"].default_value = 1.0
-    filter_.image = mask
-    tree.links.new(picture.outputs["Image"], colours["A", "RGBA"])
-    tree.links.new(filter_.outputs["Image"], colours["B", "RGBA"])
-    tree.links.new(next(o for o in multiply.outputs if o.type == "RGBA"), out.inputs[0])
-    scene.compositing_node_group = tree
+    return eye, target, lens, focus, path([(0, 0.0014), (2.6, 0.002), (4.2, 0.0035), (6.4, 0.006), (9.0, 0.02), (13.0, 0.045)])
 
 
 def build(film):
-    film.scene.view_settings.exposure = 0.35
-    film.scene.render.motion_blur_shutter = 0.35   # a little shorter than usual: the crests stay lines while they travel
+    film.bake(film.scene.render, "motion_blur_shutter", lambda t: mix(0.18, 0.35, smooth(t, 2.5, 6.0)))   # short: wires pass near the lens, crests stay lines
+    film.scene.cycles.transparent_max_bounces = 48
     mat = materials(film)
     build_carrier(film, mat)
     build_boards(film, mat)
     build_die(film, mat)
-    wires = build_wires(film, mat)
+    build_wires(film, mat)
     build_wave(film)
-    path = camera_path(film.cut)
+    build_signal(film)
+    for name, size, tilt, streaks in (("copper", 0.012, 0.025, 0.06), ("plated", 0.010, 0.02, 0), ("gold", 0.003, 0.010, 0), ("die_metal", 0.004, 0.02, 0), ("silicon", 0.010, 0.025, 0.06)):
+        near = grains(mat[name], size, tilt, streaks)
+        film.bake(near, "default_value", lambda t: 1 - smooth(t, 7.0, 9.5))
     # far away the filler pattern is finer than two pixels: let it melt into one tone, so that it cannot shimmer
     for name, start in (("die_fill", DIE_FILL), ("die", DIE_BASE)):
-        film.bake_input(mat[name], "Base Color", lambda t, start=start: (*kit.mix(start, DIE_FAR, smooth(t, 6.6, 8.2)), 1.0))
-    build_light(film, path[0], wires)
-    film.camera(*path)
-    build_matte(film)
+        film.bake_input(mat[name], "Base Color", lambda t, start=start: (*mix(start, DIE_FAR, smooth(t, 8.4, 10.0)), 1.0))
+    eye, target, lens, focus, opening = camera_path(film.cut)
+    lights(film, eye, target)
+    film.camera(eye, target, lens, focus, opening)
 
 
 def crest_point(n, height):

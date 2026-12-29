@@ -6,19 +6,50 @@ per frame, so motion blur is right and any frame can be rendered on its own.
 
     python pmcw.py still --t 3.2            one look-dev frame   (out/<name>/still-<cut>-<t>.png)
     python pmcw.py sheet                    contact sheet of the whole film
-    python pmcw.py final --cut wide         every frame, then the MP4 and posters (resumes; queues for the GPU)
+    python pmcw.py preview                  the film small and rough, 20 pictures a second, to judge pace and camera
+    python pmcw.py final --cut wide         every frame as scene light, out/<name>/frames-<cut>/*.exr; resumes after a stop
+
+`develop.py` turns the frames of `final` into the films and pictures of the page: exposure and contrast are chosen there, so a
+change of look needs no new rendering.
 """
-import argparse, fcntl, json, math, subprocess, sys, time
+import argparse
+import json
+import math
+import shutil
+import subprocess
+import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows has no flock: start the films one after the other there
+    fcntl = None
 
 import bpy
 import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
+from mathutils.geometry import delaunay_2d_cdt
 
-FPS = 24
-CUTS = {"wide": (1920, 816), "tall": (1080, 1350)}  # desktop band and phone
+FPS = 60  # suits every screen: one picture each at 60 Hz, two each at 120 Hz
+CUTS = {"wide": (3840, 1632), "tall": (1440, 1800)}  # desktop band in 4K, and phones
+SAMPLES = 256  # at most: a point that is clear sooner stops sooner
 OUT = Path(__file__).parent / "out"
+
+
+def use_gpu(prefs):
+    """Lets Cycles use the graphics card: OptiX on NVIDIA, Metal on a Mac."""
+    for kind in ("OPTIX", "METAL"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:  # this build of Blender does not know it
+            continue
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == kind
+        if any(d.use for d in prefs.devices):
+            return kind
+    raise SystemExit("Cycles found neither an OptiX nor a Metal card; check the driver, a CPU would take days")
 
 
 # ---------------------------------------------------------------- time
@@ -28,6 +59,28 @@ def smooth(t, a, b):
     return x * x * x * (x * (6 * x - 15) + 10)
 
 
+def path(keys, start=None, end=None):
+    """A smooth way through (time, value) keys, value a number or a point: speed and acceleration never jump. It leaves the first key
+    and reaches the last at rest unless `start` or `end` gives the speed there (units a second)."""
+    t, y = np.array([k[0] for k in keys], float), np.array([np.atleast_1d(k[1]) for k in keys], float)
+    n, h = len(t), np.diff(t)
+    a, r = np.zeros((n, n)), np.zeros_like(y)
+    a[0, 0] = a[-1, -1] = 1
+    r[0], r[-1] = 0 if start is None else start, 0 if end is None else end
+    for i in range(1, n - 1):
+        a[i, i - 1], a[i, i], a[i, i + 1] = 1 / h[i - 1], 2 / h[i - 1] + 2 / h[i], 1 / h[i]
+        r[i] = 3 * ((y[i] - y[i - 1]) / h[i - 1] ** 2 + (y[i + 1] - y[i]) / h[i] ** 2)
+    m = np.linalg.solve(a, r)
+
+    def at(s):
+        s = min(max(s, t[0]), t[-1])
+        i = min(n - 2, int(np.searchsorted(t, s, side="right")) - 1)
+        u = (s - t[i]) / h[i]
+        v = (1 + 2 * u) * (1 - u) ** 2 * y[i] + u * (1 - u) ** 2 * h[i] * m[i] + u * u * (3 - 2 * u) * y[i + 1] + u * u * (u - 1) * h[i] * m[i + 1]
+        return float(v[0]) if len(v) == 1 else tuple(map(float, v))
+    return at
+
+
 def mix(a, b, u):
     return tuple(np.asarray(a, float) * (1 - u) + np.asarray(b, float) * u) if np.ndim(a) else a * (1 - u) + b * u
 
@@ -35,21 +88,20 @@ def mix(a, b, u):
 class Film:
     """The scene being built, with its cut (wide or tall), length and per-frame baking."""
 
-    def __init__(self, name, seconds, cut, width=None, samples=128):
-        self.name, self.seconds, self.cut = name, seconds, cut
+    def __init__(self, name, seconds, cut, width=None, samples=SAMPLES):
+        self.name, self.seconds, self.cut, self.guides = name, seconds, cut, 0
         self.frames = round(seconds * FPS)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = self.scene = bpy.context.scene
         s.render.engine = "CYCLES"
         prefs = bpy.context.preferences.addons["cycles"].preferences
-        prefs.compute_device_type = "METAL"
-        prefs.kernel_optimization_level = "OFF"  # no per-scene shader compile: it costs two minutes a process
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = d.type == "METAL"
+        prefs.kernel_optimization_level = "OFF"  # Metal: no per-scene shader compile, it costs two minutes a process
+        use_gpu(prefs)
         s.cycles.device = "GPU"
-        s.cycles.samples, s.cycles.use_adaptive_sampling, s.cycles.adaptive_threshold = samples, True, 0.015
+        # Measured in 4K: 512 samples and a threshold of 0.02 take two to three times as long, and the pictures differ by less (48 dB) than the compression takes away (45 dB)
+        s.cycles.samples, s.cycles.use_adaptive_sampling, s.cycles.adaptive_threshold, s.cycles.adaptive_min_samples = samples, True, 0.05, 16
         s.cycles.use_denoising, s.cycles.denoiser, s.cycles.denoising_use_gpu = True, "OPENIMAGEDENOISE", True
+        s.cycles.denoising_input_passes, s.cycles.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE"  # keeps edges and grain
         s.cycles.max_bounces, s.cycles.sample_clamp_indirect = 8, 6
         s.render.use_persistent_data = True
         w, h = CUTS[cut]
@@ -187,6 +239,13 @@ class Film:
         c.materials.append(material)
         return ob
 
+    def lathe(self, name, profile, material, turns=48):
+        """Round body about the z axis from its profile of (radius, height) points, listed from the bottom up."""
+        n = len(profile)
+        v = [(r * math.cos(a), r * math.sin(a), z) for a in np.arange(turns) * 2 * math.pi / turns for r, z in profile]
+        f = [(a * n + i, (a + 1) % turns * n + i, (a + 1) % turns * n + i + 1, a * n + i + 1) for a in range(turns) for i in range(n - 1)]
+        return self.mesh(name, v, f, material, smooth_angle=30)
+
     def copies(self, source, places):
         """The same object at many (x, y, z) or (x, y, z, rotation about z) places, sharing one mesh."""
         obs = []
@@ -212,12 +271,12 @@ class Film:
         return ob
 
     @staticmethod
-    def aim(ob, position, target):
-        """Point ob's -Z at target, its picture upright (straight down: +Y is up in the picture). Built from the
+    def aim(ob, position, target, up=(0, 0, 1)):
+        """Point ob's -Z at target, `up` upright in its picture (seen straight along +Z: +Y is up). Built from the
         axes: Vector.to_track_quat is off by up to 3 px near vertical, which shows as a jerk in a crane shot."""
         back = np.subtract(position, target).astype(float)
         back /= np.linalg.norm(back)
-        right = np.array([-back[1], back[0], 0.0])
+        right = np.cross(up, back)
         level = np.linalg.norm(right)
         right = right / level if level > 1e-9 else np.array([1.0, 0.0, 0.0])
         ob.location = position
@@ -239,28 +298,28 @@ class Film:
         node = next(n for n in material.node_tree.nodes if n.type == node_type)
         self.bake(node.inputs[socket], "default_value", fn)
 
-    def bake_aim(self, ob, position, target):
+    def bake_aim(self, ob, position, target, up=lambda t: (0, 0, 1)):
         last = None
         for f in range(-1, self.frames + 2):
             t = max(0.0, f / FPS)
-            self.aim(ob, position(t), target(t))
+            self.aim(ob, position(t), target(t), up(t))
             if last is not None and last.dot(ob.rotation_quaternion) < 0:
                 ob.rotation_quaternion.negate()
             last = ob.rotation_quaternion.copy()
             ob.keyframe_insert("location", frame=f)
             ob.keyframe_insert("rotation_quaternion", frame=f)
 
-    def camera(self, eye, target, lens, focus, blur):
-        """All five are functions of t. lens in mm on a 36 mm wide sensor; focus is the 3D point held sharp;
+    def camera(self, eye, target, lens, focus, blur, up=lambda t: (0, 0, 1)):
+        """All are functions of t. lens in mm on a 36 mm wide sensor; focus is the 3D point held sharp;
         blur is the diameter of the lens opening in scene units (0 = everything sharp)."""
         data = bpy.data.cameras.new("camera")
         data.sensor_fit, data.sensor_width = ("HORIZONTAL" if self.cut == "wide" else "VERTICAL"), 36
         data.sensor_height = 36
-        data.clip_start, data.clip_end = 0.01, 5000
+        data.clip_start, data.clip_end = 0.01, 20000
         ob = self.cam = bpy.data.objects.new("camera", data)
         self.scene.collection.objects.link(ob)
         self.scene.camera = ob
-        self.bake_aim(ob, eye, target)
+        self.bake_aim(ob, eye, target, up)
         self.bake(data, "lens", lens)
         data.dof.use_dof = True
 
@@ -280,6 +339,255 @@ class Film:
         return [round(100 * c.x, 2), round(100 * (1 - c.y), 2)]
 
 
+# ---------------------------------------------------------------- flat metal with openings, large meshes
+def ccw(poly):
+    x, y = np.asarray(poly, float).T
+    return poly if np.sum(x * np.roll(y, -1) - y * np.roll(x, -1)) > 0 else poly[::-1]
+
+
+def cut_out(solid, holes):
+    """Edge loops of (union of `solid`) minus (union of `holes`), all given as polygons."""
+    coords, faces = [], []
+    for poly in [ccw(np.asarray(q, float)) for q in solid + holes]:
+        faces.append(tuple(range(len(coords), len(coords) + len(poly))))
+        coords += [Vector(q) for q in poly]
+    verts, _, tris, _, _, origin = delaunay_2d_cdt(coords, [], faces, 0, 1e-5, True)
+    half = {}
+    for tri, src in zip(tris, origin):
+        if any(s < len(solid) for s in src) and not any(s >= len(solid) for s in src):
+            for a, b in zip(tri, tri[1:] + tri[:1]):
+                half[(a, b)] = True
+    after = {}
+    for a, b in half:
+        if (b, a) not in half:
+            after.setdefault(a, []).append(b)
+    loops = []
+    while after:
+        start = next(iter(after))
+        loop, at = [start], after[start].pop()
+        while at != start:
+            loop.append(at)
+            at = after[at].pop()
+        after = {k: v for k, v in after.items() if v}
+        loops.append(np.array([verts[i] for i in loop]))
+    return loops
+
+
+def plate(f, name, loops, z, height, material, bevel):
+    """Flat metal with openings and rounded edges, from the loops of cut_out."""
+    c = bpy.data.curves.new(name, "CURVE")
+    c.dimensions, c.fill_mode = "2D", "BOTH"
+    c.extrude, c.bevel_depth, c.bevel_resolution, c.offset = height / 2 - bevel, bevel, 2, -bevel
+    for loop in loops:
+        sp = c.splines.new("POLY")
+        sp.points.add(len(loop) - 1)
+        sp.points.foreach_set("co", np.column_stack([loop, np.zeros(len(loop)), np.ones(len(loop))]).ravel())
+        sp.use_cyclic_u = True
+    ob = bpy.data.objects.new(name, c)
+    f.scene.collection.objects.link(ob)
+    ob.location.z = z + height / 2
+    c.materials.append(material)
+    return ob
+
+
+def quads(f, name, verts, faces, material, smooth_shading=False, attribute=None):
+    """Large mesh from numpy arrays; `attribute` is one number per vertex, read in the shader as "field"."""
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(verts))
+    me.vertices.foreach_set("co", np.asarray(verts, "f").ravel())
+    me.loops.add(faces.size)
+    me.loops.foreach_set("vertex_index", np.asarray(faces, "i").ravel())
+    me.polygons.add(len(faces))
+    me.polygons.foreach_set("loop_start", np.arange(0, faces.size, faces.shape[1], dtype="i"))
+    if attribute is not None:
+        me.attributes.new("field", "FLOAT", "POINT").data.foreach_set("value", np.asarray(attribute, "f"))
+    me.update(calc_edges=True)
+    if smooth_shading:
+        me.shade_smooth()
+    ob = bpy.data.objects.new(name, me)
+    f.scene.collection.objects.link(ob)
+    me.materials.append(material)
+    return ob
+
+
+# ---------------------------------------------------------------- shader pieces
+class Graph:
+    """Short hand for a node graph: every method makes one node and returns its output."""
+
+    def __init__(self, material):
+        self.tree = material.node_tree
+        self.link = self.tree.links.new
+
+    def node(self, kind, **settings):
+        n = self.tree.nodes.new(kind)
+        for key, value in settings.items():
+            setattr(n, key, value)
+        return n
+
+    def math(self, op, *values):
+        n = self.node("ShaderNodeMath", operation=op)
+        for socket, value in zip(n.inputs, values):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                self.link(value, socket)
+        return n.outputs[0]
+
+    def total(self, values):
+        out = values[0]
+        for v in values[1:]:
+            out = self.math("ADD", out, v)
+        return out
+
+    def ramp(self, value, lo, hi):
+        """0 at lo, 1 at hi, smooth between."""
+        n = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHERSTEP")
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
+        self.link(value, n.inputs["Value"])
+        return n.outputs[0]
+
+    def picture(self, image, u, v, interpolation="Cubic"):
+        n = self.node("ShaderNodeTexImage", image=image, interpolation=interpolation, extension="EXTEND")
+        at = self.node("ShaderNodeCombineXYZ")
+        self.link(u, at.inputs[0])
+        self.link(v, at.inputs[1]) if not isinstance(v, float) else setattr(at.inputs[1], "default_value", v)
+        self.link(at.outputs[0], n.inputs[0])
+        parts = self.node("ShaderNodeSeparateColor")
+        self.link(n.outputs[0], parts.inputs[0])
+        return parts.outputs
+
+
+def grains(material, size, tilt=.03, streaks=.0, name="close"):
+    """Metal as it looks from very near: crystal grains about `size` units across, each leaning a little its own way (`tilt`), so each
+    catches the light at another moment; `streaks` adds the upright marks that etching leaves on side walls. Both are finer than a
+    pixel from afar: the returned value fades them, 1 = near, 0 = far."""
+    g = Graph(material)
+    bsdf = next(n for n in g.tree.nodes if n.type == "BSDF_PRINCIPLED")
+    near = g.node("ShaderNodeValue", name=name)
+    near.outputs[0].default_value = 1
+    at, shape = g.node("ShaderNodeTexCoord").outputs["Object"], g.node("ShaderNodeNewGeometry")
+    cells = g.node("ShaderNodeTexVoronoi")
+    cells.inputs["Scale"].default_value = 1 / size
+    wobble = g.node("ShaderNodeTexNoise")
+    wobble.inputs["Scale"].default_value, wobble.inputs["Detail"].default_value = 2.2 / size, 2
+    g.link(at, wobble.inputs["Vector"])
+    bent = g.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")          # grain boundaries are not straight
+    g.link(wobble.outputs["Color"], bent.inputs[0])
+    bent.inputs[1].default_value = (size * .8,) * 3
+    g.link(at, bent.inputs[2])
+    g.link(bent.outputs[0], cells.inputs["Vector"])
+    lean = g.node("ShaderNodeVectorMath", operation="SUBTRACT")
+    g.link(cells.outputs["Color"], lean.inputs[0])
+    lean.inputs[1].default_value = (.5, .5, .5)
+    if streaks:
+        thin = g.node("ShaderNodeMapping")
+        thin.inputs["Scale"].default_value = (5 / size, 5 / size, .35 / size)
+        g.link(at, thin.inputs["Vector"])
+        marks = g.node("ShaderNodeTexNoise")
+        marks.inputs["Scale"].default_value, marks.inputs["Detail"].default_value = 1, 3
+        g.link(thin.outputs[0], marks.inputs["Vector"])
+        side = g.node("ShaderNodeSeparateXYZ")
+        g.link(shape.outputs["Normal"], side.inputs[0])
+        wall = g.ramp(g.math("ABSOLUTE", side.outputs["Z"]), .75, .35)
+        push = g.node("ShaderNodeVectorMath", operation="SUBTRACT")
+        g.link(marks.outputs["Color"], push.inputs[0])
+        push.inputs[1].default_value = (.5, .5, .5)
+        scaled = g.node("ShaderNodeVectorMath", operation="SCALE")
+        g.link(push.outputs[0], scaled.inputs[0])
+        g.link(g.math("MULTIPLY", wall, streaks / tilt), scaled.inputs["Scale"])
+        both = g.node("ShaderNodeVectorMath", operation="ADD")
+        g.link(lean.outputs[0], both.inputs[0])
+        g.link(scaled.outputs[0], both.inputs[1])
+        lean = both
+    amount = g.node("ShaderNodeVectorMath", operation="SCALE")
+    g.link(lean.outputs[0], amount.inputs[0])
+    g.link(g.math("MULTIPLY", near.outputs[0], tilt), amount.inputs["Scale"])
+    turned = g.node("ShaderNodeVectorMath", operation="ADD")
+    g.link(shape.outputs["Normal"], turned.inputs[0])
+    g.link(amount.outputs[0], turned.inputs[1])
+    unit = g.node("ShaderNodeVectorMath", operation="NORMALIZE")
+    g.link(turned.outputs[0], unit.inputs[0])
+    g.link(unit.outputs[0], bsdf.inputs["Normal"])
+    return near.outputs[0]
+
+
+def fade_card(light, across, along, power=1.0, bands=0, low=.06, stripes=0, colours=None):
+    """Turn a card into a graded one: `across` and `along` are (dark until, full from) in 0..1 of its two sides, so its
+    reflection has one sharp border and one that melts away (faster with a higher `power`); `along` tapers both ends.
+    `bands` soft stripes, down to `low` between them, wander over the metal as the camera moves; `stripes` are the same across the other
+    side: they run along a wire that leads away from the lens. `colours`, a list of (place 0..1, colour), tints the card from end to end."""
+    data = light.data
+    data.use_nodes = True
+    g = Graph(data)
+    emit = next(n for n in data.node_tree.nodes if n.type == "EMISSION")
+    split = g.node("ShaderNodeSeparateXYZ")
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Parametric"], split.inputs[0])
+    level = g.math("POWER", g.ramp(split.outputs[0], *across), power)
+    for lo, hi in (along, (1 - along[0], 1 - along[1])):
+        level = g.math("MULTIPLY", level, g.ramp(split.outputs[1], lo, hi))
+    for count, slant in ((bands, g.math("ADD", split.outputs[1], g.math("MULTIPLY", split.outputs[0], .35))), (stripes, split.outputs[0])):
+        if count:
+            wave = g.math("ADD", .5, g.math("MULTIPLY", g.math("COSINE", g.math("MULTIPLY", slant, 2 * math.pi * count)), .5))
+            level = g.math("MULTIPLY", level, g.math("ADD", low, g.math("MULTIPLY", wave, 1 - low)))
+    g.link(level, emit.inputs["Strength"])
+    if colours:
+        ramp = g.node("ShaderNodeValToRGB")
+        ramp.color_ramp.interpolation = "EASE"
+        while len(ramp.color_ramp.elements) < len(colours):
+            ramp.color_ramp.elements.new(.5)
+        for stop, (place, colour) in zip(ramp.color_ramp.elements, colours):
+            stop.position, stop.color = place, (*colour, 1)
+        g.link(split.outputs[1], ramp.inputs[0])
+        g.link(ramp.outputs[0], emit.inputs["Color"])
+
+
+def mirrored(eye, target, reach, wall=False):
+    """Place, as a function of t, of a card that level metal in the middle of the picture mirrors into the lens: straight ahead, as high
+    as the camera looks down. With `wall` the place that an upright wall facing the lens mirrors: behind the camera, as deep as it looks down."""
+    turned = (-1, -1, 1) if wall else (1, 1, -1)
+
+    def at(t):
+        e, to = np.array(eye(t), float), np.array(target(t), float)
+        return tuple(to + reach * (to - e) / np.linalg.norm(to - e) * turned)
+    return at
+
+
+# Blue to violet: what the tops of the dies mirror, against the gold and the copper. Goes into `guide` as `sky`.
+SKY = [(0.0, (0.05, 0.10, 0.55)), (0.3, (0.16, 0.34, 1.0)), (0.55, (0.72, 0.86, 1.0)), (0.8, (0.30, 0.30, 1.0)), (1.0, (0.16, 0.08, 0.5))]
+
+
+def guide(film, eye, target, names, light, size, reach, colour=(1, 1, 1), bands=2.0, low=.2, sky=None):
+    """A graded card that goes with the camera, `reach` away, where the level faces of the objects `names` mirror it: so they never go
+    out on the way. `light(t)` is its brightness, whatever its size."""
+    film.guides += 1
+    place = mirrored(eye, target, reach * (1 + film.guides / 100))  # no two at one distance: of two lights in one place Cycles shows only the first
+    card = film.card(place(0), target(0), size, 1, colour)
+    fade_card(card, (-0.8, 0.6), (-0.1, 0.35), 1.0, bands=bands, low=low, colours=sky)
+    only(film, card, names)
+    film.bake_aim(card, place, target)
+    film.bake(card.data, "energy", lambda t: size[0] * size[1] * light(t))
+    return card
+
+
+def only(film, light, names):
+    """This light falls on the objects whose names begin like this, and on nothing else (light linking)."""
+    chosen = bpy.data.collections.new("lit")
+    film.scene.collection.children.link(chosen)
+    for ob in film.scene.collection.objects:
+        if ob.name.startswith(names):
+            chosen.objects.link(ob)
+    light.light_linking.receiver_collection = chosen
+
+
+def picture_of(name, red, green, blue):
+    """Float image from three maps (rows from the bottom up)."""
+    h, w = red.shape
+    image = bpy.data.images.new(name, w, h, float_buffer=True, is_data=True)
+    image.pixels.foreach_set(np.stack([red, green, blue, np.ones_like(red)], -1).astype("f").ravel())
+    image.pack()
+    return image
+
+
 # ---------------------------------------------------------------- command line
 def _render(film, frame, path):
     film.scene.frame_set(frame)
@@ -287,69 +595,105 @@ def _render(film, frame, path):
     bpy.ops.render.render(write_still=True)
 
 
-def _encode(folder, target, cut, crf):
-    size = CUTS[cut]
-    background = ["/usr/sbin/taskpolicy", "-b"] if sys.platform == "darwin" else ["nice", "-n", "19"]  # leave the machine usable
-    subprocess.run([*background, "ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(folder / "%04d.png"), "-vf", f"scale={size[0]}:{size[1]}:flags=lanczos",
-                    "-c:v", "libx264", "-threads", "4", "-preset", "veryslow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
-                    "-color_trc", "bt709", "-movflags", "+faststart", "-an", str(target)], check=True)
+def _ffmpeg():
+    """The system's ffmpeg, or the one that comes with the Python package imageio-ffmpeg."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def _sheet(film, here, cut, n):
+    """`n` pictures spread over the film, side by side."""
+    from PIL import Image, ImageDraw
+    pics = []
+    for i in range(n):
+        f = round(i * (film.frames - 1) / (n - 1))
+        _render(film, f, here / f"_sheet-{cut}-{i}.png")
+        pics.append(Image.open(here / f"_sheet-{cut}-{i}.png").convert("RGB"))
+        ImageDraw.Draw(pics[-1]).text((6, 4), f"{f / FPS:.1f} s", fill="#fff")
+        (here / f"_sheet-{cut}-{i}.png").unlink()
+    w, h = pics[0].size
+    cols = 3 if cut == "wide" else 6
+    sheet = Image.new("RGB", (cols * (w + 6), -(-n // cols) * (h + 6)), "#444")
+    for i, p in enumerate(pics):
+        sheet.paste(p, (i % cols * (w + 6), i // cols * (h + 6)))
+    sheet.save(here / f"sheet-{cut}.jpg", quality=88)
+
+
+def _preview(film, here, cut, part, parts, every=3):
+    """Small rough film with every third picture. `parts` processes can share it; the last one to finish joins the pictures."""
+    folder = here / f"preview-{cut}"
+    folder.mkdir(exist_ok=True)
+    wanted = range(0, film.frames, every)
+    for i, f in enumerate(wanted):
+        if i % parts == part:
+            _render(film, f, folder / f"{i:04d}.png")
+    if len(list(folder.glob("*.png"))) >= len(wanted):
+        subprocess.run([_ffmpeg(), "-v", "error", "-y", "-framerate", str(FPS // every), "-i", str(folder / "%04d.png"), "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", str(here / f"preview-{cut}.mp4")], check=True)
+
+
+def _final(film, folder, only):
+    """Every frame as scene light in half floats. Each sixteenth frame comes first, then those between, so a fault shows early. A file
+    named STOP in films/out ends the work after the frame in hand; the same command goes on from there."""
+    folder.mkdir(exist_ok=True)
+    kind = film.scene.render.image_settings
+    kind.file_format, kind.color_mode, kind.color_depth, kind.exr_codec, kind.quality = "OPEN_EXR", "RGB", "16", "DWAA", 97
+    order = sorted(range(film.frames), key=lambda f: (next(k for k, step in enumerate((16, 8, 4, 2, 1)) if f % step == 0), f))
+    with open(OUT / "gpu.lock", "w") as lock:
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # one final render at a time; the others wait here
+        for f in only or order:
+            if (OUT / "STOP").exists():
+                raise SystemExit("stopped: films/out/STOP is there; delete it and run the same command to go on")
+            if not (folder / f"{f:04d}.exr").exists():
+                started = time.time()
+                _render(film, f, folder / f"{f:04d}.part.exr")
+                (folder / f"{f:04d}.part.exr").rename(folder / f"{f:04d}.exr")
+                print(f"{film.name} {film.cut} {f:04d} {time.time() - started:.1f} s, {len(list(folder.glob('????.exr')))} of {film.frames}", flush=True)
+
+
+DRAFT = {"still": (48, 960, 540), "sheet": (32, 480, 270), "preview": (24, 960, 540)}  # samples, width of the wide and of the tall picture
 
 
 def main(run_as, film_module):
     if run_as != "__main__":
         return
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["still", "sheet", "final", "anchors"])
+    ap.add_argument("what", choices=["still", "sheet", "preview", "final", "anchors"])
     ap.add_argument("--cut", choices=list(CUTS), default="wide")
     ap.add_argument("--t", type=float, nargs="+", default=[0.0])
     ap.add_argument("--width", type=int, default=None)
     ap.add_argument("--samples", type=int, default=None)
+    ap.add_argument("--crop", type=float, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"), help="still: only this part of the picture, in shares of it, to look at fine detail quickly")
     ap.add_argument("--n", type=int, default=12, help="pictures on the sheet")
-    ap.add_argument("--crf", type=int, default=21)
+    ap.add_argument("--part", type=int, nargs=2, default=[0, 1], help="preview: this process, of how many")
+    ap.add_argument("--frames", type=int, nargs="+", help="final: only these")
     a = ap.parse_args()
     name, seconds = film_module["NAME"], film_module["SECONDS"]
-    draft = a.what in ("still", "sheet")
-    samples = a.samples or (32 if a.what == "sheet" else 48 if draft else 128)
-    width = a.width or ((480 if a.what == "sheet" else 960) if draft and a.cut == "wide" else (270 if a.what == "sheet" else 540) if draft else None)
-    film = Film(name, seconds, a.cut, width, samples)
+    samples, *widths = DRAFT.get(a.what, (SAMPLES, None, None))
+    film = Film(name, seconds, a.cut, a.width or widths[a.cut == "tall"], a.samples or samples)
     film_module["build"](film)
     here = OUT / name
     here.mkdir(parents=True, exist_ok=True)
     started = time.time()
-
     if a.what == "still":
+        if a.crop:
+            r = film.scene.render
+            r.use_border = r.use_crop_to_border = True
+            r.border_min_x, r.border_max_y, r.border_max_x, r.border_min_y = a.crop[0], 1 - a.crop[1], a.crop[2], 1 - a.crop[3]
         for t in a.t:
-            _render(film, min(film.frames - 1, round(t * FPS)), here / f"still-{a.cut}-{t:05.2f}.png")
+            _render(film, min(film.frames - 1, round(t * FPS)), here / f"still-{a.cut}-{t:05.2f}{'-crop' if a.crop else ''}.png")
     elif a.what == "sheet":
-        from PIL import Image, ImageDraw
-        times = [i * (film.frames - 1) / (a.n - 1) for i in range(a.n)]
-        pics = []
-        for i, f in enumerate(times):
-            _render(film, round(f), here / f"_sheet{i}.png")
-            pics.append(Image.open(here / f"_sheet{i}.png").convert("RGB"))
-        w, h = pics[0].size
-        cols = 3 if a.cut == "wide" else 6
-        sheet = Image.new("RGB", (cols * (w + 6), -(-a.n // cols) * (h + 6)), "#444")
-        for i, (p, f) in enumerate(zip(pics, times)):
-            ImageDraw.Draw(p).text((6, 4), f"{f / FPS:.1f} s", fill="#fff")
-            sheet.paste(p, (i % cols * (w + 6), i // cols * (h + 6)))
-            (here / f"_sheet{i}.png").unlink()
-        sheet.save(here / f"sheet-{a.cut}.jpg", quality=88)
+        _sheet(film, here, a.cut, a.n)
+    elif a.what == "preview":
+        _preview(film, here, a.cut, *a.part)
     if a.what in ("anchors", "final") and "anchors" in film_module:
         points = {k: film.where(p, seconds - 1 / FPS) for k, p in film_module["anchors"](film).items()}
         (here / f"anchors-{a.cut}.json").write_text(json.dumps(points, indent=1))
         print(points)
     if a.what == "final":
-        folder = here / f"frames-{a.cut}"
-        folder.mkdir(exist_ok=True)
-        with open(OUT / "gpu.lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)  # one final render at a time; the others wait here
-            for f in range(film.frames):
-                if not (folder / f"{f:04d}.png").exists():
-                    _render(film, f, folder / f"{f:04d}.part.png")
-                    (folder / f"{f:04d}.part.png").rename(folder / f"{f:04d}.png")
-            _encode(folder, here / f"{name}-{a.cut}.mp4", a.cut, a.crf)
-        from PIL import Image
-        Image.open(folder / f"{film.frames - 1:04d}.png").convert("RGB").save(here / f"{name}-{a.cut}.webp", quality=86)
-        print("mp4", (here / f"{name}-{a.cut}.mp4").stat().st_size // 1024, "KB")
+        _final(film, here / f"frames-{a.cut}", a.frames)
     print(f"done in {time.time() - started:.0f} s")

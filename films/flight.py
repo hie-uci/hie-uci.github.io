@@ -1,178 +1,286 @@
-"""The film that opens "Our Fabricated Chips" on Home: three flights low over our chips, then six of them side by side at one scale.
+"""Film "flight": the one that opens "Our Fabricated Chips" on Home. One take, low over two of our chips, up to six of them side by side.
 
-    npx tsx films/closeup_export.ts                       the chips as plain shapes, as for the chip pages
-    venv/bin/python films/flight.py look  [wide|tall]     a few small frames of every shot, films/out/flight/look-<cut>.jpg
-    venv/bin/python films/flight.py wide|tall             all frames, films/out/flight/<cut>-60/, about half an hour each
-    venv/bin/python films/flight.py encode                public/films/flight-<cut>.mp4 and .webp
-    venv/bin/python films/flight.py rest                  public/films/flight-wide-l.webp, the last picture for sharp screens
-    venv/bin/python films/flight.py labels                where the names stand on the last frame, for src/data/films.ts
+Subject: six chips of the lab, each as on its page (public/chips3d/<chip>.json by way of closeup_export.ts). 1 film unit = 0.1 mm.
 
-Same models, metals and lamps as the pictures of the chip pages (closeup.py). True: the plans and, in the last shot, the sizes.
+True: the plans, traced from the photographs or drawn from the layouts' top metal, and the size of every die beside the others.
+By eye: all heights, the metals' colours, grains and wear, the lattice of filling metal, the arch of the bond wires and where they
+land, the gold fingers on the table, one thickness for all dies, the light. The chips lie far apart from each other in life.
+Camera: it waits in front of the bond wires of the first chip, passes between two of them, rushes low over the chip, slips over the
+wires on the far side, slows down above the coils of the second chip, then climbs and backs away, turning, until all six are in the
+picture. The phone cut keeps looking the same way, so that the rows stand upright in its narrow picture.
+
+    npx tsx films/closeup_export.ts        the chips as plain shapes, after a change to a model
+    python flight.py sheet                 and the other commands of kit.py
 """
 import json
 import math
-import subprocess
-import sys
-from pathlib import Path
 
 import bpy
+import closeup
+import kit
 import numpy as np
-from mathutils import Vector
-from PIL import Image
+from kit import SKY, Graph, fade_card, grains, guide, mirrored, mix, only, path, smooth
 
-sys.path.insert(0, str(Path(__file__).parent))
-import closeup as c
-
-OUT = c.ROOT / "films/out/flight"
-FPS, FADE = 60, 24  # 60 pictures a second suit every screen: one each at 60 Hz, two each at 120 Hz
-SIZE = {"wide": (1920, 816), "tall": (1080, 1350)}
-FOV = {"wide": 23, "tall": 34}
-
-# A flight goes from one place to the other at even speed. Place: x to the right, z towards the viewer, in units of a tenth of the die's
-# width from its middle; lean from straight above and turn in degrees. Light: parts of the tour, one after the other.
-FLIGHTS = [
-    {"chip": "dual-band-mimo-radar", "frames": 210, "light": [2, 3], "from": (-1.5, 1.3, 63, 36, 8.0), "to": (1.9, -0.1, 57, 14, 9.4)},
-    {"chip": "110-142-ghz-power-amplifier", "frames": 195, "light": [1, 3, 5, 6], "from": (-2.6, 0.1, 64, -38, 8.2), "to": (1.9, 0.0, 58, -16, 9.2)},
-    {"chip": "76-82-ghz-vco", "frames": 195, "light": [2, 4, 7], "from": (-1.7, -1.8, 30, 30, 9.6), "to": (-0.4, -0.2, 55, -10, 13.2)},
-]
-FAMILY = {"frames": 240, "mm": {}, "wide": [("49-63-ghz-fmcw-radar", -1.55, -0.98), ("dual-band-mimo-radar", 1.62, -0.98), ("320-ghz-transmitter", -2.63, 0.88), ("doppler-pmcw-radar", -0.72, 0.76), ("110-142-ghz-power-amplifier", 1.05, 0.8), ("76-82-ghz-vco", 2.5, 0.76)],
-          "tall": [("49-63-ghz-fmcw-radar", 0, -2.0), ("dual-band-mimo-radar", -0.62, -0.1), ("76-82-ghz-vco", 1.28, -0.38), ("320-ghz-transmitter", -0.92, 1.78), ("doppler-pmcw-radar", 1.02, 1.3), ("110-142-ghz-power-amplifier", 1.02, 2.5)]}
-UNIT = 1.6  # scene units for a millimetre on the last shot's table
+NAME, SECONDS = "flight", 14.4
+MM = 10                      # film units in a millimetre
+THICK = 2.2                  # of every die
+TABLE = -THICK - 0.03
+DIES = {"wide": {"49-63-ghz-fmcw-radar": (-15.5, 9.8), "dual-band-mimo-radar": (16.2, 9.8), "320-ghz-transmitter": (-26.3, -10.8),
+                 "doppler-pmcw-radar": (-7.2, -10.2), "110-142-ghz-power-amplifier": (10.5, -10.8), "76-82-ghz-vco": (25.6, -10.4)},
+        "tall": {"49-63-ghz-fmcw-radar": (-17.5, 10.0), "dual-band-mimo-radar": (17.5, 10.0), "320-ghz-transmitter": (-27.5, -11.0),
+                 "doppler-pmcw-radar": (-6.6, -10.6), "110-142-ghz-power-amplifier": (13.2, -11.0), "76-82-ghz-vco": (30.2, -10.6)}}
 
 
-def chip_of(slug):
-    return json.loads((c.SCENES / f"{slug}.json").read_text())
+# ---------------------------------------------------------------- the chips
+def size_of(slug):
+    return [MM * v for v in json.loads((closeup.PUBLIC / f"{slug}.json").read_text())["mm"]]
 
 
-def millimetres(slug):
-    return json.loads((c.PUBLIC / f"{slug}.json").read_text())["mm"]
+def round_at(solid, x, y):
+    """Diameter of a traced bond ball standing at (x, y), or 0 for any other shape."""
+    ring = np.array(solid["outer"])
+    near = np.hypot(*(ring.mean(0) - (x, y))) < 0.05
+    return float(np.ptp(ring, axis=0).mean()) if near and len(ring) > 8 and np.ptp(ring, axis=0).max() < 0.5 else 0.0
 
 
-def forget():
-    """Drops what the frame before left behind: its camera, its lamps and its light."""
-    for group, names in ((bpy.data.cameras, ("camera",)), (bpy.data.worlds, ("studio",)), (bpy.data.images, ("studio", "light"))):
-        for item in [i for i in group if i.name.split(".")[0] in names]:
-            group.remove(item)
+def strand(start, end, top):
+    """Middle line of a bond wire: straight up out of the ball, over an arch, down to a flat foot on its finger."""
+    a, b = np.array(start, float), np.array(end, float)
+    out = b - a
+    keys = [(0, a[2]), (0, a[2] + 0.35 * (top - a[2])), (0.10, a[2] + 0.88 * (top - a[2])), (0.27, top), (0.50, mix(top, b[2], 0.16)), (0.74, mix(top, b[2], 0.50)), (0.93, mix(top, b[2], 0.90)), (1.0, b[2]), (1.05, b[2])]
+    return [(a[0] + out[0] * s, a[1] + out[1] * s, z) for s, z in keys]
 
 
-def stand(a, b, u, cut):
-    x, z, lean, turn, distance = (p + (q - p) * u for p, q in zip(a, b))
-    return {"x": x, "z": z, "lean": lean, "turn": turn, "distance": distance, "fov": FOV[cut], "middle": {"x": 0.5, "y": 0.52}, "areas": [{"x": x - 1, "z": z - 0.8, "w": 2, "d": 1.6}]}
+def bonds(film, chip, k, at, gold, finger):
+    """Balls, wires and landing fingers of one die. Where a ball stands and how wide it is comes from the photograph."""
+    lift, rest = THICK / closeup.SLAB, []
+    for x0, y0, wire in ((w[0][0], w[0][1], w) for w in chip["wires"]):
+        across = max(round_at(o, x0, y0) for o in chip["solids"]) * k
+        x, y, z, r = at[0] + x0 * k, at[1] + y0 * k, 0.15 * lift, across / 2
+        body = [(0, 0), (0.80 * r, 0), (0.97 * r, 0.10 * r), (r, 0.30 * r), (0.93 * r, 0.55 * r), (0.70 * r, 0.74 * r), (0.52 * r, 0.84 * r), (0.45 * r, 1.05 * r), (0.42 * r, 1.4 * r)]
+        ball = film.lathe("ball", body, gold, turns=40)
+        ball.location = (x, y, z)
+        end = at[0] + wire[-1][0] * k, at[1] + wire[-1][1] * k, TABLE + 0.12
+        rest.append((x, y, *end))
+        way = math.atan2(end[1] - y, end[0] - x)
+        height = 1.36 + 0.10 * math.sin(7 * x0 + 3 * y0)                       # no two loops are quite alike
+        film.wire("wire", strand((x, y, z + 1.2 * r), end, height), 0.42 * r, gold, resolution=9).data.resolution_u = 32
+        pad = film.slab("finger", (0, 0, 0), (1.5, 0.36, 0.07), finger, 0.02)
+        pad.location, pad.rotation_euler = (end[0] + 0.25 * math.cos(way), end[1] + 0.25 * math.sin(way), TABLE), (0, 0, way)
+    chip["solids"] = [o for o in chip["solids"] if not any(round_at(o, w[0][0], w[0][1]) for w in chip["wires"])]
+    chip["wires"] = []
+    return rest
 
 
-def flight(shot, cut, frames, size, samples, folder):
-    scene, chip = c.new_scene(size, samples), chip_of(shot["chip"])
-    c.build(scene, chip)
-    c.make_dimmable(chip)
-    parts = [c.light_on(chip, chip["stops"]["wide"][i]["areas"]) for i in shot["light"]]
-    for n in frames:
-        u = n / (shot["frames"] - 1)
-        at = min(u * len(parts), len(parts) - 1e-6)
-        k, rest = int(at), at - int(at)
-        w = max(0.0, (rest - 0.6) / 0.4) if k + 1 < len(parts) else 0.0  # the light moves on during the last part of its stay
-        w = w * w * (3 - 2 * w)
-        forget()
-        c.dim(parts[k] * (1 - w) + parts[min(k + 1, len(parts) - 1)] * w)
-        c.aim(scene, chip, stand(shot["from"], shot["to"], u, cut))
-        c.render(scene, folder(n))
+def die(film, slug, at):
+    """One chip on the table, with the shapes of closeup.py at its true size and the finish of a very near view."""
+    chip = json.loads((closeup.SCENES / f"{slug}.json").read_text())
+    k = size_of(slug)[0] / chip["width"]
+    old = set(bpy.data.materials)
+    gold, finger = film.metal("wire gold", (0.98, 0.66, 0.27), 0.13), film.metal("finger", (0.80, 0.55, 0.26), 0.26, grain=0.4, grain_scale=9)
+    grains(gold, 0.05, 0.03)
+    bonds(film, chip, k, at, gold, finger)
+    before = set(film.scene.collection.objects)
+    closeup.build(film.scene, chip)
+    for ob in set(film.scene.collection.objects) - before:
+        kind = ob.name.split(".")[0]
+        if kind == "table":
+            bpy.data.objects.remove(ob)
+            continue
+        ob.name = f"{kind} {slug}"
+        ob.scale = [s * f for s, f in zip(ob.scale, (k, k, THICK / closeup.SLAB))]
+        ob.location = (ob.location.x * k + at[0], ob.location.y * k + at[1], ob.location.z * THICK / closeup.SLAB)
+    for m in set(bpy.data.materials) - old:
+        finish(m, k)
 
 
-def family(cut, frames, size, samples, folder):
-    """Six dies on one table, each as large as it is beside the others."""
-    scene = c.new_scene(size, samples)
-    flat = millimetres("dual-band-mimo-radar")[0] / 10 * UNIT  # one thickness for all
-    for i, (slug, x, z) in enumerate(FAMILY[cut]):
-        before, chip = set(scene.collection.objects), chip_of(slug)
-        c.build(scene, chip)
-        k = millimetres(slug)[0] / 10 * UNIT
-        for ob in set(scene.collection.objects) - before:
-            if ob.name.split(".")[0] == "table":
-                if i:
-                    bpy.data.objects.remove(ob)
-                else:
-                    ob.location.z = (c.SLAB + 0.01) * (1 - flat)
-                continue
-            ob.scale = [s * f for s, f in zip(ob.scale, (k, k, flat))]
-            ob.location = (ob.location.x * k + x * UNIT, ob.location.y * k - z * UNIT, ob.location.z * flat)
-    whole = {"width": 7 * UNIT, "depth": (3.8 if cut == "wide" else 6.4) * UNIT}
-    for n in frames:
-        u = n / (FAMILY["frames"] - 1)
-        u = 1 - (1 - u) ** 2.2  # comes to rest
-        forget()
-        near, far = ((1.9, -1.0, 64, 34, 9.5), (-0.1, 0.1, 50, 14, 14.8)) if cut == "wide" else ((-0.6, -0.4, 60, 30, 9), (0, 0.5, 42, 9, 17.4))
-        s = stand(near, far, u, cut)
-        c.aim(scene, whole, {**s, "areas": []})
-        c.render(scene, folder(n))
-    return scene
+COLOURS = {"copper": (0.88, 0.40, 0.21), "gold": (0.95, 0.62, 0.25), "aluminium": (0.62, 0.61, 0.60)}
 
 
-def shots():
-    return [(s["frames"], lambda *a, s=s: flight(s, *a)) for s in FLIGHTS] + [(FAMILY["frames"], family)]
+def finish(material, k):
+    """closeup's materials as the lens sees them from a tenth of a millimetre: crystal grains, saw marks, raised filling metal."""
+    kind = material.name.split(".")[0]
+    bsdf = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    if kind in COLOURS:
+        for link in list(bsdf.inputs["Base Color"].links):
+            material.node_tree.links.remove(link)
+        bsdf.inputs["Base Color"].default_value = (*COLOURS[kind], 1)
+        grains(material, 0.07 / k, 0.022, 0.03)
+    elif kind == "silicon":
+        grains(material, 0.12 / k, 0.03, 0.10)
+    elif kind in ("bare", "field"):
+        g = Graph(material)
+        tiles = next(n for n in g.tree.nodes if n.type == "TEX_BRICK")
+        bump = g.node("ShaderNodeBump", invert=True)
+        bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, 0.03
+        g.link(tiles.outputs["Fac"], bump.inputs["Height"])
+        g.link(bump.outputs[0], bsdf.inputs["Normal"])
 
 
-def look(cut):
-    size, tiles = tuple(v // 3 for v in SIZE[cut]), []
-    for i, (count, draw) in enumerate(shots()):
-        picks = [0, count // 2, count - 1]
-        path = lambda n, i=i: OUT / f"look/{cut}-{i}-{n}.png"
-        draw(cut, picks, size, 40, path)
-        tiles.append([Image.open(path(n)).convert("RGB") for n in picks])
-    sheet = Image.new("RGB", (3 * (size[0] + 4), len(tiles) * (size[1] + 4)), (70, 70, 70))
-    for r, row in enumerate(tiles):
-        for k, t in enumerate(row):
-            sheet.paste(t, (k * (size[0] + 4), r * (size[1] + 4)))
-    sheet.save(OUT / f"look-{cut}.jpg", quality=88)
+# ---------------------------------------------------------------- camera
+# The skim, from the middle of the first die and then of the second: t, (x, y, z). The gaze is in camera_path
+FIRST = [(0, (-21.1, -0.5, 1.05)), (1.7, (-18.1, -0.5, 1.25)), (3.0, (-12.0, -0.2, 1.75)), (4.5, (4.5, 0.2, 2.1))]
+SECOND = [(5.8, (-15.4, -0.2, 2.5)), (7.2, (-8.0, -0.6, 2.3)), (8.6, (-3.8, -0.6, 3.2))]
+# The orbit about a centre: t, azimuth (90 = it looks along +x, 0 = along +y), degrees above the table, width of the picture, lens, centre
+WIDE = [(7.0, 88, 9, 10, 25, (18, 10)), (8.6, 72, 20, 22, 29, (18, 9)), (10.2, 36, 34, 48, 40, (9, 4)), (12.4, -3, 46, 77, 58, (-1.6, -0.9)), (14.4, -7, 47, 78, 60, (-1.9, -1.0))]
+TALL = [(7.0, 90, 9, 9, 25, (19, 10)), (8.6, 90, 20, 18, 29, (16, 7)), (10.2, 88, 36, 32, 42, (4, 3)), (12.4, 86, 53, 52, 60, (-4.6, 0.2)), (14.4, 85, 55, 52.5, 62, (-4.8, 0.2))]
 
 
-def frames(cut):
-    for i, (count, draw) in enumerate(shots()):
-        path = lambda n, i=i: OUT / f"{cut}-{FPS}/{i}-{n:03d}.png"
-        left = [n for n in range(count) if not path(n).exists()]
-        if left:
-            draw(cut, left, SIZE[cut], 48, path)
+def camera_path(cut):
+    """Functions of time: eye, target, lens, focus, opening."""
+    keys = WIDE if cut == "wide" else TALL
+    first, second = (np.array((*DIES[cut][slug], 0)) for slug in ("49-63-ghz-fmcw-radar", "dual-band-mimo-radar"))
+    skim = path([(t, tuple(first + p)) for t, p in FIRST] + [(t, tuple(second + p)) for t, p in SECOND], start=(1.4, 0, 0.05), end=(2.5, 0, 0.9))
+    azimuth, height = (path([(k[0], k[c]) for k in keys], start=v) for c, v in ((1, -2), (2, 5)))
+    log_width, lens = path([(k[0], math.log(k[3])) for k in keys], start=0.4), path([(0, 27), (3.0, 24)] + [(k[0], k[4]) for k in keys])
+    centre = path([(k[0], (*k[5], 0)) for k in keys])
+
+    def orbit(t):
+        e, a, r, (x, y, z) = math.radians(height(t)), math.radians(azimuth(t)), math.exp(log_width(t)) * lens(t) / 36 * (1 if cut == "wide" else 1.25), centre(t)
+        return np.array((x - r * math.cos(e) * math.sin(a), y - r * math.cos(e) * math.cos(a), z + r * math.sin(e)))
+
+    def eye(t):
+        return tuple(mix(np.array(skim(t)), orbit(max(t, keys[0][0])), smooth(t, 7.0, 10.0)))
+
+    def target(t):
+        """Gaze by its two angles: ahead and a little down, then at the middle of the table."""
+        e = np.array(eye(t))
+        to = np.array(centre(t)) - e
+        share = smooth(t, 6.6, 10.4)
+        yaw = mix(ahead(t), math.degrees(math.atan2(to[1], to[0])), share)
+        dip = mix(down(t), math.degrees(math.atan2(to[2], math.hypot(to[0], to[1]))), share)
+        yaw, dip, far = math.radians(yaw), math.radians(dip), mix(8.0, float(np.linalg.norm(to)), share)
+        return tuple(e + far * np.array((math.cos(dip) * math.cos(yaw), math.cos(dip) * math.sin(yaw), math.sin(dip))))
+
+    down = path([(0, -5), (2.0, -9), (3.6, -13), (5.0, -12), (6.4, -13.5), (8.6, -16)]) if cut == "wide" else path([(0, -13), (2.0, -18), (3.6, -24), (5.0, -21), (6.4, -24), (8.6, -26)])
+    ahead = path([(0, 0), (3.0, 1.5), (5.2, -2.0), (7.0, 0), (8.6, 3)])
+    reach = path([(0, 4.2), (1.7, 4.5), (3.0, 6.0), (5.0, 8.0), (6.4, 6.5), (8.6, 9.0)])
+
+    def focus(t):
+        e, to = np.array(eye(t)), np.array(target(t))
+        return tuple(mix(e + (to - e) / np.linalg.norm(to - e) * reach(t), np.array(centre(t)), smooth(t, 7.4, 10.4)))
+
+    return eye, target, lens, focus, path([(0, 0.022), (3.0, 0.016), (6.4, 0.022), (10.2, 0.12), (14.4, 0.12)])
 
 
-def encode():
-    """Joins the shots with short cross-fades and writes the film and the picture it rests on."""
-    for cut, size in SIZE.items():
-        joined, n = OUT / f"{cut}-{FPS}-joined", 0
-        joined.mkdir(parents=True, exist_ok=True)
-        runs = [[OUT / f"{cut}-{FPS}/{i}-{k:03d}.png" for k in range(count)] for i, (count, _) in enumerate(shots())]
-        for i, run in enumerate(runs):
-            for k, path in enumerate(run[: len(run) - (FADE if i + 1 < len(runs) else 0)]):
-                if i and k < FADE:
-                    a, b = Image.open(runs[i - 1][len(runs[i - 1]) - FADE + k]).convert("RGB"), Image.open(path).convert("RGB")
-                    Image.blend(a, b, (k + 1) / (FADE + 1)).save(joined / f"{n:04d}.png")
-                else:
-                    Image.open(path).convert("RGB").save(joined / f"{n:04d}.png")
-                n += 1
-        target = c.ROOT / f"public/films/flight-{cut}"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(joined / "%04d.png"), "-c:v", "libx264", "-preset", "veryslow", "-crf", "30", "-pix_fmt", "yuv420p", "-level:v", "4.2", "-colorspace", "bt709",
-                        "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", "-an", f"{target}.mp4"], check=True)
-        Image.open(runs[-1][-1]).convert("RGB").resize(size, Image.LANCZOS).save(f"{target}.webp", quality=82, method=6)
-        print(cut, n, "frames", round(Path(f"{target}.mp4").stat().st_size / 1e6, 2), "MB")
+# ---------------------------------------------------------------- light
+TOPS = ("bare", "plate", "window", "top")
+METALS = ("wire", "ball", "finger", "copper", "gold", "aluminium", "dark", "body")
 
 
-def rest():
-    """The picture the wide film rests on, for sharp screens: twice as many points as it is wide on the page."""
-    path = OUT / "rest.png"
-    family("wide", [FAMILY["frames"] - 1], (2880, 1224), 160, lambda n: path)
-    Image.open(path).convert("RGB").save(c.ROOT / "public/films/flight-wide-l.webp", quality=80, method=6)
+def lights(film):
+    eye, target, *_ = camera_path(film.cut)
+
+    size, start, end = (340, 140) if film.cut == "wide" else (300, 330), lambda t: smooth(t, -1.5, 1.2), lambda t: smooth(t, 8.0, 11.0)
+    guide(film, eye, target, METALS, lambda t: start(t) * mix(6.6, 12.0, end(t)), size, 170, (1, 0.86, 0.70), bands=3.0, low=0.15)
+    guide(film, eye, target, TOPS, lambda t: 5.0 * start(t) * (1 - end(t)), size, 170, bands=1.6, low=0.22, sky=SKY)
+    guide(film, eye, target, TOPS, lambda t: 11.0 * end(t), size, 170, (0.80, 0.88, 1), bands=1.6, low=0.30)       # at the end each die has the colours of its photograph
+    side = film.card((20, -150, 60), (0, 0, 0), (200, 14), 1.6e5, (0.80, 0.89, 1))         # a cool line along every wire and edge
+    only(film, side, METALS)
+    back = film.card((-40, 130, 40), (0, 5, 0), (200, 10), 1.2e5, (1, 0.90, 0.78))
+    only(film, back, METALS)
+    floor(film, eye, target)
+
+    def behind(t):
+        """Over the camera's left shoulder."""
+        e, to = np.array(eye(t)), np.array(target(t))
+        view = (to - e) / np.linalg.norm(to - e)
+        return tuple(e - 40 * view + 30 * np.array((-view[1], view[0], 0)) + (0, 0, 24))
+
+    front = film.card(behind(0), target(0), (110, 60), 1, (1, 0.90, 0.78))                  # what turns to us is not left black
+    fade_card(front, (0, 1), (0, 0.4), 1.6)
+    only(film, front, METALS)
+    film.bake_aim(front, behind, target)
+    for name, back_by, up_by, size, watts in (("core", 60, 25, (150, 110), 14000), ("roof", 8, 70, (240, 170), 62000)):       # dark gold in the middle of the wires, which mirror the ceiling
+        tent = film.card(behind(0), target(0), size, 1, (1, 0.80, 0.56))
+        tent.name = name
+        fade_card(tent, (-0.4, 0.9), (-0.2, 0.5), 1.4, stripes=5 if name == "roof" else 0, low=0.10)
+        only(film, tent, ("wire", "ball", "body"))
+
+        def place(t, back_by=back_by, up_by=up_by):
+            e, to = np.array(eye(t)), np.array(target(t))
+            return tuple(e - back_by * (to - e) / np.linalg.norm(to - e) + (0, 0, up_by))
+
+        film.bake_aim(tent, place, eye)
+        film.bake(tent.data, "energy", lambda t, watts=watts: watts * smooth(t, -1.5, 0.8))
+    film.bake(front.data, "energy", lambda t: 46000 * smooth(t, -1.5, 0.8) * (1 - 0.6 * smooth(t, 7.5, 10)))
+    sweep(film, eye)
 
 
-def labels():
-    from bpy_extras.object_utils import world_to_camera_view
-    for cut in SIZE:
-        scene = family(cut, [FAMILY["frames"] - 1], tuple(v // 6 for v in SIZE[cut]), 4, lambda n: OUT / "labels.png")
-        for slug, x, z in FAMILY[cut]:
-            front = Vector((x * UNIT, -(z + millimetres(slug)[1] / 2 + 0.17) * UNIT, 0))
-            p = world_to_camera_view(scene, scene.camera, front)
-            print(cut, slug, round(100 * p.x, 1), round(100 * (1 - p.y), 1))
-        for x in {"wide": (-3.3, -2.3), "tall": (-1.7, -0.7)}[cut]:  # a bar of one millimetre in front of the dies
-            p = world_to_camera_view(scene, scene.camera, Vector((x * UNIT, -{"wide": 2.4, "tall": 3.25}[cut] * UNIT, 0)))
-            print(cut, "bar", round(100 * p.x, 1), round(100 * (1 - p.y), 1))
+TABLE_LIGHT, WALL_LIGHT = 0.06, 2.6
 
 
-if __name__ == "__main__":
-    what = sys.argv[1]
-    look(sys.argv[2] if len(sys.argv) > 2 else "wide") if what == "look" else encode() if what == "encode" else rest() if what == "rest" else labels() if what == "labels" else frames(what)
+def floor(film, eye, target):
+    """Light for what would stay black: the table, which mirrors a dim blue dusk, and the sawn sides of the dies."""
+    away, high, rise = 170, 300, (0.0, 0.5)                 # an upright screen; it begins at the horizon with nothing, so the table has no visible end
+
+    def dip(t):
+        """Sine of the angle at which the middle of the picture looks down on the table."""
+        return max(0.05, (eye(t)[2] - target(t)[2]) / math.dist(eye(t), target(t)))
+
+    def screen(t):
+        e, to = eye(t), target(t)
+        far = math.hypot(to[0] - e[0], to[1] - e[1])
+        return e[0] + away * (to[0] - e[0]) / far, e[1] + away * (to[1] - e[1]) / far, TABLE + high / 2
+
+    def level(t):
+        """The same brightness in the middle of the picture at every angle: a table mirrors much at a low one and little from above."""
+        up = dip(t) / math.sqrt(1 - dip(t) ** 2) * away / high
+        return TABLE_LIGHT / (0.01 + (1 - dip(t)) ** 5) / max(0.02, smooth(up, *rise))
+
+    dusk = film.card(screen(0), target(0), (560, high), 1, (0.30, 0.50, 1.0))
+    fade_card(dusk, (0, 0.35), rise, 1.0)
+    data = dusk.data
+    only(film, dusk, "table")
+    film.bake_aim(dusk, screen, lambda t: (*eye(t)[:2], TABLE + high / 2))
+    film.bake(data, "energy", lambda t: 560 * high * level(t))
+    under = mirrored(eye, target, 60, wall=True)
+    wall = film.card(under(0), target(0), (170, 120), 1, (0.55, 0.70, 1.0))
+    fade_card(wall, (-0.1, 0.9), (0, 0.35), 1.2)
+    only(film, wall, "body")
+    film.bake_aim(wall, lambda t: tuple(np.array(under(t)) - (0, 0, 24)), target)
+    film.bake(wall.data, "energy", lambda t: 170 * 120 * WALL_LIGHT)
+
+
+def sweep(film, eye, height=130.0):
+    """A long narrow lamp under the ceiling runs over the table while the camera comes to rest. A point p of the table mirrors the
+    ceiling at p + (p - eye) * height / eye.z, so the lamp is moved to where its reflection crosses the dies one after the other."""
+    way = path([(10.3, -58), (14.2, 60)], start=22, end=14)
+
+    def place(t):
+        e = eye(t)
+        x, y = way(t), 0.0
+        return x + (x - e[0]) * height / e[2], y + (y - e[1]) * height / e[2], height
+
+    lamp = film.card(place(12), (0, 0, 0), (26, 420), 1, (1, 0.93, 0.84))
+    only(film, lamp, METALS + TOPS)
+    film.bake_aim(lamp, place, lambda t: (*place(t)[:2], 0), up=lambda t: (0, 1, 0))
+    film.bake(lamp.data, "energy", lambda t: SWEEP * smooth(t, 10.3, 11.2) * (1 - smooth(t, 13.4, 14.2)))
+
+
+SWEEP = 2.5e5
+
+
+def build(film):
+    film.scene.cycles.use_light_tree = True
+    table = film.metal("table", (0.010, 0.011, 0.014), 0.22, grain=0.5, grain_scale=0.35)
+    top = film.mesh("table", [(-600, -600, TABLE), (600, -600, TABLE), (600, 600, TABLE), (-600, 600, TABLE)], [(0, 1, 2, 3)], table)
+    top.visible_glossy = top.visible_shadow = False         # the sides of the dies mirror a card that stands below the table, see `floor`
+    for slug, at in DIES[film.cut].items():
+        die(film, slug, at)
+    lights(film)
+    eye, target, lens, focus, opening = camera_path(film.cut)
+    film.camera(eye, target, lens, focus, opening)
+
+
+def anchors(film):
+    """Where the names stand, in front of each die, and a bar of one millimetre."""
+    points = {}
+    for slug, (x, y) in DIES[film.cut].items():
+        w, d = size_of(slug)
+        points[slug] = (x, y - d / 2 - 1.7, TABLE) if film.cut == "wide" else (x - w / 2 - 1.7, y, TABLE)
+    a, b = ((-33, -21, TABLE), (-23, -21, TABLE)) if film.cut == "wide" else ((-34, 14, TABLE), (-34, 4, TABLE))
+    return points | {"bar from": a, "bar to": b}
+
+
+kit.main(__name__, globals())

@@ -20,6 +20,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from kit import use_gpu
 from mathutils import Matrix, Vector
 from PIL import Image
 
@@ -39,11 +40,8 @@ def new_scene(size, samples):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "METAL"
-    prefs.kernel_optimization_level = "OFF"  # no per-scene shader compile
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = d.type == "METAL"
+    prefs.kernel_optimization_level = "OFF"  # Metal: no per-scene shader compile
+    use_gpu(prefs)
     c = s.cycles
     c.device, c.samples, c.use_adaptive_sampling, c.adaptive_threshold = "GPU", samples, True, 0.012
     c.use_denoising, c.denoiser, c.denoising_use_gpu, c.denoising_input_passes = True, "OPENIMAGEDENOISE", True, "RGB"

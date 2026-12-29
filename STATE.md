@@ -22,8 +22,15 @@ Last updated: 2026-12-28
 > **2026-12-27, sixth release, live** (branch `feature/cards-play`, fast-forwarded into `main`): every research card on Home plays as soon
 > as it is seen, and all five films have 60 pictures a second.
 
-> **2026-12-28, live:** all fourteen chips lie on the fingertip of the Chip Gallery, the largest first ("Fourteen chips, one
+> **2026-12-28, live** (`7bc9053`): the 110–142 GHz chip is called a power amplifier everywhere, as the maintainer wants it; and the film band no
+> longer lays its still picture over a running film when a reader scrolled past while it was loading.
+
+> **2026-12-28, live** (`87d44be`): all fourteen chips lie on the fingertip of the Chip Gallery, the largest first ("Fourteen chips, one
 > fingertip"), and the die of the two oscillators is cut in two there, on Home and in every list, as the maintainer asked.
+
+> **2026-12-28, evening, live:** the films drawn anew so far, at 60 pictures a second with new storyboards: the film on Home and `coil` in 4K,
+> all five films for phones, the research cards on oscillators and on new devices. The maintainer then stopped the drawing. The wide `pmcw`,
+> `module` and `sixteen` and the cards on radar, THz and layout are still those of 2026-12-27: `films/README.md`, "On the site now".
 
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
@@ -162,7 +169,10 @@ line in `ToolView.tsx` (the type checker asks for it).
   paper pages carry Google Scholar's `citation_` tags; `searchName` in `tools.ts` is a tool's title in search results.
   `public/facultydev.sites.uci.edu/…` forwards an address of the old site that search engines still list.
 - `FilmBand` plays a film once when half of it is on screen and rests on its last frame with labels. Films are rendered
-  offline with Blender's Cycles from Python; see `films/README.md`.
+  offline with Blender's Cycles from Python; see `films/README.md`. A band that shows clearly more than 1920 screen points gets the 4K file, where
+  there is one (`sharp` in `films.ts`), if the browser says that it decodes it with ease (`src/lib/filmFile.ts`); when that file is slow to
+  begin or has to stop for data, the small one goes on from the same second. Phones have one file, and words of their own (`onPhones`)
+  where their film shows other scenes than the wide one.
 
 - `src/components/` — Navbar (two-tier, fixed), Footer, ThemeSwitcher
   (next-themes, dark/light), `CircuitBackground` (the subpage heroes' 2D canvas), and the
@@ -248,7 +258,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **155 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **160 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
@@ -301,6 +311,9 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
   sends too many requests, and a campus network can share one address.
 - **Do not crawl the live site with the full page scan.** It got our own address blocked with 429 on 2026-12-27. Scan a local
   build; on the live site check a few pages, one at a time.
+- **A film has to say that its brightness follows the sRGB curve** (`iec61966-2-1`, tested). With the usual BT.709 mark Chrome and Safari show it
+  6 to 10 of 255 steps brighter than the still picture that takes its place.
+- **`navigator.connection.downlink` says nothing about a line:** Chrome gives every new visitor about 1.5 Mbit/s. Use `saveData` and `effectiveType`.
 - **First-screen text must not wait for scripts.** Framer Motion's `initial={{ opacity: 0 }}` hides it until hydration; use the CSS
   classes `rise` and `rise-in` above the fold.
 - **Round computed positions in server-rendered markup** (`toFixed`): Node and Chrome can differ in the last digit of a logarithm.
@@ -351,6 +364,9 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
 
 ## Open
 
+- [ ] Films not drawn anew: the wide `pmcw`, `module` and `sixteen`, the cards `radar`, `thz` and `layout`. Scripts, storyboards and
+      player are ready; it takes about five hours on a fast graphics card (`films/README.md`). When they come, their words move from
+      `onPhones` to the film itself, and their names leave `SLOW` in `films.test.ts`.
 - [ ] Team: Mahdi Alesheikh is among the PhD alumni since 2026-12-28. Still missing: the start year (the card says "Ph.D., 2026"
       until then) and the present position.
 - [ ] `AGENTS.md`'s "Content Data Locations" duplicates the table above — one of the two
