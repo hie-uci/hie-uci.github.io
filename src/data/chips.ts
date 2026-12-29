@@ -10,7 +10,7 @@ export interface ChipSpec {
   note?: string;
 }
 
-/** A block on the die: its box in percent of the photo, from the top left. */
+/** A block on the die: its box in percent of the photo of the die, from the top left. */
 export interface ChipBlock {
   label: string;
   x: number;
@@ -19,6 +19,9 @@ export interface ChipBlock {
   h: number;
 }
 
+/** Address and size in px. */
+type DiePhoto = Pick<Chip, 'image' | 'width' | 'height'>;
+
 export interface Chip {
   slug: string;
   name: string;
@@ -26,9 +29,12 @@ export interface Chip {
   frequency: string;
   dieSize?: string;
   category: string;
+  /** The photo for every list: this circuit alone. */
   image: string;
   width: number;
   height: number;
+  /** The photo of the whole die, where another circuit shares it. The chip's own page explains the whole die. */
+  wholeDie?: DiePhoto;
   summary: string[];
   /** Measured results as printed in `papers`; empty for a chip without a paper. */
   specs: ChipSpec[];
@@ -41,6 +47,9 @@ export interface Chip {
   /** A figure of the paper rebuilt as an experiment, shown on the chip's page. */
   experiment?: 'ghostTargets';
 }
+
+/** The photo that `blocks` and the boxes of the tour are measured on. */
+export const diePhotoOf = (chip: Chip): DiePhoto => chip.wholeDie ?? chip;
 
 /**
  * Every fabricated chip, in gallery order. Numbers and block functions come from the papers named in
@@ -225,9 +234,10 @@ export const chips: Chip[] = [
     frequency: '76–82 GHz',
     dieSize: '0.5 mm × 0.5 mm with pads',
     category: 'VCOs & Oscillators',
-    image: '/images/chips/die/76-82-ghz-vco.png',
+    image: '/images/chips/die/76-82-ghz-vco-half.png',
     width: 616,
-    height: 547,
+    height: 261,
+    wholeDie: { image: '/images/chips/die/76-82-ghz-vco.png', width: 616, height: 547 },
     summary: [
       'A compact oscillator that delivers its second harmonic at 76–82 GHz.',
       'It shapes the voltage waveforms at the transistors to lower phase noise while still extracting useful harmonic power.',

@@ -6,7 +6,7 @@ import { useInView } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import Contained from '@/components/Contained';
 import Lightbox from '@/components/Lightbox';
-import type { Chip } from '@/data/chips';
+import { diePhotoOf, type Chip } from '@/data/chips';
 import type { ChipTour as Tour, FlowKind } from '@/data/chipTours';
 import { BASE_PATH } from '@/lib/basePath';
 import type { Cut } from '@/lib/chipViews';
@@ -175,6 +175,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
   const touched = useRef(false);
 
   const photo = view !== 'model';
+  const die = diePhotoOf(chip);
   const last = tour.parts.length;
   const stops: Words[] = useMemo(() => [{ title: 'What is on the chip', text: tour.lead, note: 'A simplified 3D model. Widths and heights are not to scale.', facts: [], flows: (['out', 'back', 'reference'] as const).filter((kind) => marks.wide.flows.some((f) => f.kind === kind)) }, ...tour.parts.map((p) => ({ title: p.name, text: p.text, circuit: p.circuit, facts: p.facts }))], [tour, marks]);
   const settled = live === 'working' ? rest : photo ? -1 : stop;
@@ -243,7 +244,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
         <div ref={stage} className="tour-picture relative overflow-hidden [container-type:size]">
           {near && live !== 'none' && (
             <Contained onFail={onFail}>
-              <ChipCanvas slug={chip.slug} name={chip.name} image={chip.image} parts={tour.parts} cut={wide ? 'wide' : 'tall'} stop={photo ? -1 : stop} photoAt={photoAt} onArrive={onArrive} onLeave={onLeave} onFail={onFail} />
+              <ChipCanvas slug={chip.slug} name={chip.name} image={die.image} parts={tour.parts} cut={wide ? 'wide' : 'tall'} stop={photo ? -1 : stop} photoAt={photoAt} onArrive={onArrive} onLeave={onLeave} onFail={onFail} />
             </Contained>
           )}
           <div className="pointer-events-none absolute left-1/2 top-1/2 h-[max(100cqh,125cqw)] w-[max(100cqw,80cqh)] -translate-x-1/2 -translate-y-1/2 lg:h-[max(100cqh,55.556cqw)] lg:w-[max(100cqw,180cqh)]">
@@ -260,7 +261,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
             {(['wide', 'tall'] as const).map((cut) => <Tags key={cut} tour={tour} marks={marks} cut={cut} shown={settled === 0} onChoose={byHand} />)}
           </div>
           <div className={`absolute inset-x-5 bottom-5 top-4 grid place-items-center [container-type:size] transition-opacity duration-300 lg:bottom-28 lg:left-[37%] lg:right-[3%] lg:top-10 ${settled === -1 ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
-            <div ref={photoBox} style={{ width: `min(100cqw, calc(100cqh * ${(chip.width / chip.height).toFixed(4)}))` }}>
+            <div ref={photoBox} style={{ width: `min(100cqw, calc(100cqh * ${(die.width / die.height).toFixed(4)}))` }}>
               <DiePhoto chip={chip} parts={tour.parts} active={stop - 1} onChoose={(i) => byHand(i + 1)} />
             </div>
           </div>
@@ -308,7 +309,7 @@ export default function ChipTour({ chip, tour, marks }: ChipTourProps) {
           </div>
         </div>
       </div>
-      <Lightbox isOpen={zoomed} onClose={() => setZoomed(false)} src={imageVariant(chip.image, 1600)} alt={`Die photograph of the ${chip.name}`} title={chip.name} description={chip.process} />
+      <Lightbox isOpen={zoomed} onClose={() => setZoomed(false)} src={imageVariant(die.image, 1600)} alt={`Die photograph of the ${chip.name}`} title={chip.name} description={chip.process} />
     </section>
   );
 }

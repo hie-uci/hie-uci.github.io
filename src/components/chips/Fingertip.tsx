@@ -3,21 +3,30 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '@/components/Link';
-import { chips } from '@/data/chips';
-import { FINGERTIP } from '@/data/fingertip';
+import { chips, diePhotoOf, type ChipBlock } from '@/data/chips';
+import { FINGERTIP, type FingertipChip } from '@/data/fingertip';
 import { BASE_PATH } from '@/lib/basePath';
 import { imageVariant } from '@/lib/imageLoader';
 import { useMotionMode } from '@/lib/useMotionMode';
 import { FingertipScene, type FingertipDie } from './fingertipScene';
 
+/** The boxes that lie in the part of the photo that is shown, in percent of that part. */
+function inPart(blocks: ChipBlock[], [left, top, right, bottom]: NonNullable<FingertipChip['part']>): ChipBlock[] {
+  const [w, h] = [right - left, bottom - top];
+  return blocks
+    .map((b) => ({ ...b, x: (b.x - 100 * left) / w, y: (b.y - 100 * top) / h, w: b.w / w, h: b.h / h }))
+    .filter((b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= 100 && b.y + b.h <= 100);
+}
+
 const DIES: FingertipDie[] = FINGERTIP.map((f) => {
   const chip = chips.find((c) => c.slug === f.slug);
   if (!chip) throw new Error(`No chip has the slug "${f.slug}"; fix src/data/fingertip.ts.`);
-  return { ...f, src: imageVariant(chip.image, 1600), ratio: f.ratio ?? chip.height / chip.width, blocks: chip.blocks };
+  const { image, width, height } = diePhotoOf(chip);
+  return { ...f, src: imageVariant(image, 1600), ratio: f.ratio ?? height / width, blocks: f.part ? inPart(chip.blocks, f.part) : chip.blocks };
 });
 const BUTTON = 'min-h-11 rounded-md border border-[#ffffff]/30 bg-[#060a12]/50 px-4 text-sm font-semibold text-[#ffffff] hover:border-[#ffffff]';
 
-/** All dies of known size on one fingertip. It opens inside a coil and pulls back; a die can be flown to and read. */
+/** Every chip of the gallery on one fingertip. It opens inside a coil and pulls back; a die can be flown to and read. */
 export default function Fingertip() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handle = useRef<FingertipScene | null>(null);
@@ -57,14 +66,14 @@ export default function Fingertip() {
     <section aria-labelledby="fingertip" className="relative isolate flex flex-col overflow-hidden border-b border-[#ffffff]/10 bg-[#060a12] text-[#f1f5f9] lg:block lg:h-[min(calc(100svh-7rem),860px)] lg:min-h-[600px]">
       {/* A column beside the picture; on a phone the words stand above it at a fixed height, so that it never jumps, and the buttons below. */}
       <div className="contents lg:absolute lg:left-[max(5vw,1.25rem)] lg:top-1/2 lg:z-10 lg:block lg:w-[min(27vw,380px)] lg:-translate-y-1/2">
-        <h2 id="fingertip" className="px-5 pt-12 text-3xl font-semibold leading-tight text-[#ffffff] lg:p-0 lg:text-[2.75rem]">Eleven chips, one fingertip</h2>
+        <h2 id="fingertip" className="px-5 pt-12 text-3xl font-semibold leading-tight text-[#ffffff] lg:p-0 lg:text-[clamp(2rem,3.05vw,2.75rem)]">Fourteen chips, one fingertip</h2>
         <div className="mt-4 min-h-[9.75rem] px-5 lg:min-h-0 lg:p-0">
-          <p className={`text-[17px] leading-relaxed text-[#b6c2d3] ${die ? 'hidden lg:block' : ''}`}>Every chip at the same scale, on a fingerprint with its ridges half a millimeter apart. Choose one to fly in.</p>
+          <p className={`text-balance text-[17px] leading-relaxed text-[#b6c2d3] ${die ? 'hidden lg:block' : ''}`}>Every chip at the same scale, on a fingerprint with its ridges half a millimeter apart. Choose one to fly in.</p>
           <div className="lg:mt-5 lg:min-h-40" aria-live="polite">
             {die && (
               <>
                 <h3 className="text-xl font-semibold text-uci-gold">{die.label[0].toUpperCase() + die.label.slice(1)}</h3>
-                <p className="mt-1 tabular-nums text-[#b6c2d3]">{die.size}</p>
+                {die.size && <p className="mt-1 tabular-nums text-[#b6c2d3]">{die.size}</p>}
                 <p className="mt-2 text-[17px]">{die.fact}</p>
                 <p className="mt-2">
                   <Link href={`/chip-gallery/${die.slug}`} className="font-semibold text-[#ffffff] underline decoration-current/40 underline-offset-4 hover:decoration-current">Open its page</Link>
@@ -83,11 +92,11 @@ export default function Fingertip() {
         </div>
       </div>
       <div className="relative h-[108vw] max-h-[620px] lg:absolute lg:inset-0 lg:h-full lg:max-h-none">
-        {stage === 'flat' && <Image src="/fingertip/still.webp" alt="Eleven chips drawn at one scale on a fingerprint" fill unoptimized className="object-cover object-[78%_50%] lg:object-center" />}
+        {stage === 'flat' && <Image src="/fingertip/still.webp" alt="Fourteen chips drawn at one scale on a fingerprint" fill unoptimized className="object-cover object-[78%_50%] lg:object-center" />}
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label="Eleven chips drawn at one scale on a fingerprint"
+          aria-label="Fourteen chips drawn at one scale on a fingerprint"
           className={`absolute inset-0 h-full w-full touch-pan-y transition-opacity duration-700 ${stage === 'drawn' ? '' : 'opacity-0'} ${stage === 'flat' ? 'hidden' : ''}`}
         />
       </div>

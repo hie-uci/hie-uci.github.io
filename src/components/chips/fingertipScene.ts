@@ -5,7 +5,6 @@ import { FingertipPainter, type Box, type Rgba, type Texture } from './fingertip
 
 export interface FingertipDie extends FingertipChip {
   src: string;
-  /** Height of the photo over its width. */
   ratio: number;
   blocks: ChipBlock[];
 }
@@ -40,10 +39,16 @@ const mixed = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, 
 
 const lengthOf = (mm: number) => (mm >= 1 ? `${mm} mm` : `${Math.round(mm * 1000)} µm`);
 
-async function decoded(src: string): Promise<ImageBitmap> {
+/** A photo, or the part of it that is shown. */
+async function decoded(src: string, part?: FingertipChip['part']): Promise<ImageBitmap> {
   const answer = await fetch(src);
   if (!answer.ok) throw new Error(`Fingertip: ${src} answered ${answer.status}.`);
-  return createImageBitmap(await answer.blob());
+  const picture = await createImageBitmap(await answer.blob());
+  if (!part) return picture;
+  const [left, top, right, bottom] = part.map((share, i) => Math.round(share * (i % 2 ? picture.height : picture.width)));
+  const shown = await createImageBitmap(picture, left, top, right - left, bottom - top);
+  picture.close();
+  return shown;
 }
 
 /**
@@ -128,13 +133,13 @@ export class FingertipScene {
   /** The coil comes first, so that there is something to look at; the opening waits for all. */
   private async load() {
     const { painter, o } = this;
-    const put = (src: string, keep: (t: Texture) => void) =>
-      decoded(src).then((picture) => {
+    const put = (src: string, keep: (t: Texture) => void, part?: FingertipChip['part']) =>
+      decoded(src, part).then((picture) => {
         if (!this.gone && painter === this.painter) keep(painter.picture(picture));
         picture.close();
         this.wake();
       }).catch((e: unknown) => console.error(e));
-    const photo = (i: number) => put(o.dies[i].src, (t) => (this.photos[i] = t));
+    const photo = (i: number) => put(o.dies[i].src, (t) => (this.photos[i] = t), o.dies[i].part);
     const first = o.dies.findIndex((d) => d.slug === START_SLUG);
     await Promise.all([put(o.print, (t) => (this.print = t)), photo(first)]);
     if (this.gone) return;
@@ -246,7 +251,7 @@ export class FingertipScene {
       const [photo, box] = [this.photos[i], this.boxOf(i)];
       if (!photo || box.x > size.w || box.y > size.h || box.x + box.w < 0 || box.y + box.h < 0) return;
       const lit = this.glow[i];
-      painter.die(photo, box, die.cut ?? 0, mixed(faded(WHITE, 0.5), GOLD, lit), 0.8 + 1.7 * lit);
+      painter.die(photo, box, mixed(faded(WHITE, 0.5), GOLD, lit), 0.8 + 1.7 * lit);
       if (names > 0.02) {
         painter.word(...this.nameOf(die), box.x + box.w / 2, box.y + box.h + 5, faded(mixed(WHITE, GOLD, lit), names), !this.trip);
       }

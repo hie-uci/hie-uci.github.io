@@ -73,7 +73,6 @@ void main() {
 /** A die photo with a thin edge and a blurred shadow. Enlarged photos are resampled with Catmull-Rom, small ones from mipmaps. */
 const DIE = `${HEAD}
 uniform vec2 uSize;
-uniform vec2 uCrop;
 uniform vec4 uEdge;
 uniform float uLine;
 uniform sampler2D uPhoto;
@@ -90,7 +89,7 @@ vec2 past(vec2 v) { return 1.0 / (1.0 + exp(-0.34 * v)); }
 
 void main() {
   vec2 p = vAt - ${PAD}.0, q = abs(p - 0.5 * uSize) - 0.5 * uSize, size = vec2(textureSize(uPhoto, 0));
-  vec2 uv = vec2(uCrop.x + p.x / uSize.x * uCrop.y, p.y / uSize.y), low = p - vec2(0.0, 3.0), shade = past(low) - past(low - uSize);
+  vec2 uv = p / uSize, low = p - vec2(0.0, 3.0), shade = past(low) - past(low - uSize);
   float d = max(q.x, q.y), grain = length(fwidth(uv) * size);
   vec3 photo = mix(enlarged(uv, size), texture(uPhoto, uv).rgb, smoothstep(0.8, 1.6, grain));
   colour = vec4(0.0, 0.0, 0.0, 0.75 * shade.x * shade.y);
@@ -212,9 +211,9 @@ export class FingertipPainter {
     this.tools.finger.draw({ x: 0, y: 0, w, h }, { uCanvas: this.canvas, uDpr: this.dpr, uFocus: focus, uEye: eye, uNear: near }, print);
   }
 
-  die(photo: Texture, { x, y, w, h }: Box, cut: number, edge: Rgba, line: number) {
+  die(photo: Texture, { x, y, w, h }: Box, edge: Rgba, line: number) {
     const box = { x: x - PAD, y: y - PAD, w: w + 2 * PAD, h: h + 2 * PAD };
-    this.tools.die.draw(box, { uCanvas: this.canvas, uDpr: this.dpr, uSize: [w, h], uCrop: [cut, 1 - 2 * cut], uEdge: edge, uLine: line }, photo);
+    this.tools.die.draw(box, { uCanvas: this.canvas, uDpr: this.dpr, uSize: [w, h], uEdge: edge, uLine: line }, photo);
   }
 
   /** `line` 0 fills the box; `dash` 0 draws a full line. */

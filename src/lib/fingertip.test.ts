@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { HERO_DIE_DIR, HERO_DIES } from '../components/home/heroDies';
 import { chips } from '../data/chips';
 import { FINGERTIP, NAMES, type FingertipChip } from '../data/fingertip';
 import records from '../data/paperRecords.json';
@@ -8,25 +9,54 @@ import { flight, glide, zoomPath, type View } from './zoomPath';
 
 const chipOf = (slug: string) => chips.find((c) => c.slug === slug)!;
 const heightOf = (f: FingertipChip) => f.mm * (f.ratio ?? chipOf(f.slug).height / chipOf(f.slug).width);
-const numbers = (text: string) => (text.match(/[\d.]+/g) ?? []).map(Number);
-/** The size as the paper prints it, where chips.ts has none or gives that of another part of the die. */
-const PRINTED: Record<string, string> = {
-  '110-142-ghz-power-amplifier': records['jssc26-pa'].abstract.match(/core area of ([\d.]+× [\d.]+) mm/)![1],
-  '76-82-ghz-vco': '1 × 1', // about, from the coil's published size and the pads
-};
+const numbers = (text = '') => (text.match(/[\d.]+/g) ?? []).map(Number);
+/** The size as the paper prints it, where chips.ts gives that of another part of the die. */
+const PRINTED: Record<string, string> = { '110-142-ghz-power-amplifier': records['jssc26-pa'].abstract.match(/core area of ([\d.]+× [\d.]+) mm/)![1] };
+/** Copies of a circuit that lie side by side on its piece; the paper prints the size of one. */
+const COPIES: Record<string, number> = { '76-82-ghz-vco': 2 };
 
-test('the sizes on the page are those of the papers', () => {
-  for (const f of FINGERTIP) assert.deepEqual(numbers(f.size), numbers(PRINTED[f.slug] ?? chipOf(f.slug).dieSize ?? ''), f.slug);
+test('every chip of the gallery lies on the fingertip, the largest first', () => {
+  assert.deepEqual(FINGERTIP.map((f) => f.slug).sort(), chips.map((c) => c.slug).sort(), 'add a new chip to FINGERTIP with its real size');
+  assert.equal(FINGERTIP.length, 14, 'the heading and two descriptions in Fingertip.tsx say fourteen: change them too');
+  FINGERTIP.slice(1).forEach((f, i) => assert.ok(f.mm <= FINGERTIP[i].mm, f.slug));
+});
+
+test('the sizes on the page are those of the papers, and a chip without a paper has none', () => {
+  for (const f of FINGERTIP) assert.deepEqual(numbers(f.size), numbers(PRINTED[f.slug] ?? chipOf(f.slug).dieSize), f.slug);
+  for (const f of FINGERTIP) assert.equal(f.size === undefined, chipOf(f.slug).papers.length === 0, f.slug);
 });
 
 test('the dies are drawn at that size: at least as wide as printed, and as wide and high as the 3D model says', () => {
-  for (const f of FINGERTIP) {
-    const [width] = numbers(f.size);
-    if (!f.size.startsWith('core')) assert.ok(f.mm > 0.99 * width && f.mm < 1.09 * width, `${f.slug}: drawn ${f.mm} mm, printed ${width} mm`); // a photo may show some of what lies beside the die
+  for (const f of FINGERTIP.filter((g) => g.size)) {
+    const width = numbers(f.size)[0] * (COPIES[f.slug] ?? 1);
+    if (!f.size!.startsWith('core')) assert.ok(f.mm > 0.99 * width && f.mm < 1.09 * width, `${f.slug}: drawn ${f.mm} mm, printed ${width} mm`); // a photo may show some of what lies beside the die
     const { mm } = JSON.parse(readFileSync(`public/chips3d/${f.slug}.json`, 'utf8')) as { mm: [number, number] };
-    assert.ok(Math.abs(f.mm / mm[0] - 1) < 0.03, `${f.slug}: ${f.mm} mm here, ${mm[0]} mm in 3D`);
-    assert.ok(Math.abs(heightOf(f) / f.mm / (mm[1] / mm[0]) - 1) < 0.03, `${f.slug}: proportions`);
+    const [left, top, right, bottom] = f.part ?? [0, 0, 1, 1];
+    assert.ok(Math.abs(f.mm / (right - left) / mm[0] - 1) < 0.03, `${f.slug}: ${f.mm} mm here, ${mm[0]} mm in 3D`);
+    assert.ok(Math.abs(heightOf(f) / (bottom - top) / mm[1] - 1) < 0.04, `${f.slug}: ${heightOf(f)} mm high here, ${mm[1]} mm in 3D`);
   }
+});
+
+test('the two oscillators are the halves of one die, cut without a gap or a strip shown twice', () => {
+  const [upper, lower] = ['76-82-ghz-vco', 'class-d-vco'].map((slug) => FINGERTIP.find((f) => f.slug === slug)!);
+  assert.ok(Math.abs(heightOf(upper) + heightOf(lower) - heightOf(upper) / upper.part![3]) < 0.01);
+  assert.equal(upper.x, lower.x);
+  assert.ok(upper.y < lower.y);
+});
+
+test('the lists and the hero of Home show the same half of that die as the fingertip', () => {
+  const pixels = (image: string) => {
+    const png = readFileSync(`public${image}`);
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+  for (const { image, width, height } of chips.flatMap((c) => (c.wholeDie ? [c, c.wholeDie] : [c]))) assert.deepEqual(pixels(image), [width, height], image);
+  const shared = chips.filter((c) => c.wholeDie);
+  assert.deepEqual(shared.map((c) => c.slug), ['76-82-ghz-vco']);
+  for (const { slug, width, height, wholeDie } of shared) {
+    const [left, top, right, bottom] = FINGERTIP.find((f) => f.slug === slug)!.part!;
+    assert.ok(Math.abs(width - (right - left) * wholeDie!.width) < 1 && Math.abs(height - (bottom - top) * wholeDie!.height) < 1, slug);
+  }
+  for (const { file } of HERO_DIES) assert.ok(chips.some((c) => c.image === HERO_DIE_DIR + file), `${file} is not the photo that the lists show`);
 });
 
 test('no two dies touch, their names included, on a large screen, a laptop and a phone', () => {

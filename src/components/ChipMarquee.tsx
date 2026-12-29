@@ -17,7 +17,8 @@ function ChipCard({ chip, copy }: { chip: Chip; copy: boolean }) {
       tabIndex={copy ? -1 : undefined}
       className="group relative h-[120px] w-[160px] shrink-0 overflow-hidden rounded-lg border border-panel-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uci-blue-light"
     >
-      <Image src={chip.image} alt={chip.name} width={160} height={120} className="h-full w-full object-cover" />
+      {/* The photo fills the card's height: a wide one has to be fetched wider than the card to be sharp. */}
+      <Image src={chip.image} alt={chip.name} width={Math.max(160, Math.round((120 * chip.width) / chip.height))} height={120} className="h-full w-full object-cover" />
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 truncate bg-eng-blue/85 px-2 py-1 text-[11px] font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
         {chip.name}
       </span>

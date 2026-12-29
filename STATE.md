@@ -22,6 +22,9 @@ Last updated: 2026-12-28
 > **2026-12-27, sixth release, live** (branch `feature/cards-play`, fast-forwarded into `main`): every research card on Home plays as soon
 > as it is seen, and all five films have 60 pictures a second.
 
+> **2026-12-28, live:** all fourteen chips lie on the fingertip of the Chip Gallery, the largest first ("Fourteen chips, one
+> fingertip"), and the die of the two oscillators is cut in two there, on Home and in every list, as the maintainer asked.
+
 > **Preview any visual change with the maintainer before deploying it.** They like the existing style (palette, glass
 > panels, centred headings, chip backgrounds) and want more animation, never over the content. A full redesign was
 > deployed and reverted on 2026-09-24 (branch `redesign/signal-and-silicon`). UCI's official colours were previewed on
@@ -200,7 +203,8 @@ line in `ToolView.tsx` (the type checker asks for it).
   `useElementWidth.ts`, `useMediaQuery.ts`,
   `useMotionMode.ts`, and `basePath.ts` and `metadata.ts`.
 - `public/images/` — 21 member photos, 40 research images, 5 composite chip images,
-  14 die photos in `chips/die/` (cropped to the die; older crops in `archive/images/`), and the logo's files.
+  15 die photos of 14 chips in `chips/die/` (cropped to the die; the die of the two oscillators also as its upper half; older crops in
+  `archive/images/`), and the logo's files.
 
 ### Added in the third release
 
@@ -211,7 +215,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
 |---|---|---|
 | Home, before "Join" | the page clocks the reader's scrolling | `components/home/ScrollDoppler.tsx` |
 | Chip pages | the die photograph stands up into a 3D model; a tour then flies to every part, names it and explains it, and the ways of the signal run over the chip (gold sent, blue received, white reference) | `components/chips/ChipTour.tsx` (page), `chipStage.ts` (camera, flights), `chipScene.ts`, `chipShader.ts`, `studioLight.ts` (light); in `lib/`: `chipModel.ts` (outlines), `chipViews.ts` (cameras), `focusLight.ts`, `tagLayout.ts`, all tested; models in `public/chips3d/<slug>.json` |
-| Chip Gallery | eleven dies at one scale on a fingertip | `components/chips/Fingertip.tsx`, `fingertipScene.ts` (motion, input), `fingertipPaint.ts` (WebGL 2), paths and pace in `lib/zoomPath.ts` (tested), sizes in `data/fingertip.ts` (tested against `chips.ts`); `public/fingertip/print.webp` is computed, nobody's: alpha holds the ridges, colour the ink |
+| Chip Gallery | all fourteen chips at one scale on a fingertip, the largest first (maintainer, 2026-12-28: all that have a die). The die of the two oscillators is cut in two; the two chips without a paper are drawn at their real size, but no number is printed. A new chip belongs there too: a test asks for it | `components/chips/Fingertip.tsx`, `fingertipScene.ts` (motion, input), `fingertipPaint.ts` (WebGL 2), paths and pace in `lib/zoomPath.ts` (tested), sizes in `data/fingertip.ts` (tested against `chips.ts`); `public/fingertip/print.webp` is computed, nobody's: alpha holds the ridges, colour the ink |
 | `/spectrum` | 7,753 papers by year and by the frequency in their titles, our chips as gold stars | `components/spectrum/PaperSky.tsx`, `paperSkyScene.ts`, `data/paperSky.ts`; `public/data/paper-sky.json` (tested: whole titles, none of ours) |
 | Everywhere | the new logo, chosen by the maintainer from ten (2026-12-27); two more ideas are kept in `archive/images/logo/ideas/` | `components/Logo.tsx`, `app/icon.svg` |
 | `/topics/`, "Explore" in the menu | the eleven figures as one story in four chapters, linked from Home, RF Toolbox and Teaching | `app/topics/page.tsx`, `data/explore.ts`, `components/home/ExploreStrip.tsx`; pictures in `public/images/topics/` |
@@ -222,7 +226,7 @@ distance with the visitor's speaker and microphone. The site plays no sound.
   pieces are left out. Nothing about a process belongs into this repository: no drawing, no name or number of a layer, no inside of a
   device, no supplied cell. `chipModel.test.ts` fails on words from a process; look at the shapes as well before a push. How the models
   are made, and what the maintainer still has to decide about them, is in the maintainer's private notes.
-- **A chip without a paper shows no more than its photograph** (maintainer, 2026-12-27): the page of the MEMS TIA has the photo and no
+- **A chip without a paper shows no more than its photograph** (maintainer, 2026-12-27; on the fingertip at its real size, 2026-12-28): the page of the MEMS TIA has the photo and no
   tour (`PHOTO_ONLY` in `chipTours.test.ts`), and the model of the 50–60 GHz radar is traced from its photo.
 - **Words and picture must agree.** A tour says "in the photo" or "in the 3D view" where only one of the two shows a thing.
 - **Three sizes of every wide picture:** 3840, 2400 and 1200 points; the browser takes the one its screen needs, phones take `tall`.
@@ -231,17 +235,20 @@ distance with the visitor's speaker and microphone. The site plays no sound.
   pictures: `films/README.md` says which.
 - **What a tour says was checked against the paper, twice.** Where no paper or photo label settles a thing the text says so, or leaves it
   out. The maintainer has the source of every sentence and the open questions per chip; they are not in this repository.
+- **The two oscillators on one die are two chips everywhere** (maintainer, 2026-12-28): in `chips.ts` `image` shows a circuit alone, for
+  every list and for the hero of Home. Only the page of the 76–82 GHz VCO explains the whole die: its boxes, its 3D model and the
+  fingertip are measured on `wholeDie`.
 - `blocks` in `chips.ts` (names on the fingertip) are the larger boxes of the tours; a test compares them.
 - **A new paper needs a news line:** `papers.test.ts` fails when a journal or conference paper since 2026 is not in `news.ts`.
 - Each added part sits in `components/Contained.tsx`: if its file does not load or its shader fails, the page stays and only the part is missing.
 - Papers named under a research thrust: `src/data/thrustPapers.ts`, linked to their own pages.
 
-## Quality gates — green as of 2026-12-27
+## Quality gates — green as of 2026-12-28
 
 | | |
 |---|---|
 | `npm run lint`, `npm run typecheck` | clean |
-| `npm test` | **152 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
+| `npm test` | **155 tests, 0 fail** (node:test over `src/lib/*.test.ts` and `src/data/*.test.ts`) |
 | `npm run build` | 116 pages; every page at 1440 and 390 px without console errors, no dead internal link |
 | A chip's tour | 60 frames a second at 1440 × 900 on a 2x screen, about 1.5 ms of work a frame (M3 Max); 1.4 MB to open, 2.5 MB when every part was seen; works in WebKit, without WebGL and with reduced motion; words fit windows from 1024 × 768 |
 | Lighthouse, mobile, local build | Home 99, Research 100 (live before: 68 and 54); largest paint 2.0 s and 1.2 s (26 s and 48 s) |
@@ -365,7 +372,7 @@ element grid size and travelling rings are decorative, the FMCW magnifier states
       subtitle promises VNA calibration videos that do not exist yet; three alumni photos
       may be swapped against the names.
 - [ ] More visuals, not started: our results against the published state of the art (each point checked by hand), citations of
-      a paper over the years, all chips at one scale (three die sizes missing).
+      a paper over the years.
 
 Superseded history lives in `archive/PROGRESS.md` (design-change log, Feb–May 2026) and
 is not linked from anywhere active.

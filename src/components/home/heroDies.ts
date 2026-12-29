@@ -27,7 +27,7 @@ export const HERO_DIES: HeroDie[] = [
   { file: '110-142-ghz-power-amplifier.png', width: 190, top: 42, left: 2, opacity: 0.14, blurPx: 0.5, rotateDeg: 3 },
   { file: '88-ghz-oscillator.png', width: 140, top: 55, left: 14, opacity: 0.1, blurPx: 1.5, rotateDeg: -10 },
   // Middle-right
-  { file: '76-82-ghz-vco.png', width: 210, top: 38, right: 3, opacity: 0.16, blurPx: 0.5, rotateDeg: -5 },
+  { file: '76-82-ghz-vco-half.png', width: 210, top: 38, right: 3, opacity: 0.16, blurPx: 0.5, rotateDeg: -5 },
   { file: 'mems-pnt-tia.png', width: 150, top: 52, right: 16, opacity: 0.11, blurPx: 1, rotateDeg: 7 },
   // Bottom-left
   { file: '480-ghz-doubler.png', width: 180, bottom: 18, left: 6, opacity: 0.13, blurPx: 1, rotateDeg: 9 },
